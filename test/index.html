@@ -78,7 +78,9 @@ h1,h2{margin:0;font-weight:700;line-height:1.1}
 #torii-release-demo .kgPic .nums img{width:100%}
 #torii-release-demo .kgKind{font-size:16px;color:#fff3cf;letter-spacing:.08em}
 #torii-release-demo .kgNew{font-size:15px;color:#c5e4e3;font-family:system-ui,sans-serif}
-#torii-release-demo .kgBtns{display:flex;flex-direction:column;gap:8px;width:80%;margin-top:8px}
+#torii-release-demo .kgBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:88%;margin-top:8px}
+#torii-release-demo .kgBtns .torii-retry{grid-column:1/-1;margin:0}
+#torii-release-demo .kgBtns .kgBack{background:#2a4d55;border-color:#9fc7c2}
 #torii-release-demo .kgBtns button{font:500 17px system-ui;color:#fff3cf;border:1px solid #c5a66c;background:#142a2a;border-radius:8px;min-height:48px;padding:8px 12px}
 #torii-release-demo .kgBtns .kgUse{background:#8a6a2a;border-color:#e6c77e}
 #torii-release-demo .kgBtns button[hidden]{display:none}
@@ -87,6 +89,17 @@ h1,h2{margin:0;font-weight:700;line-height:1.1}
 .kgbox .kgProg{margin-top:8px;font-size:15px;color:var(--sub)}
 .kgx{position:absolute;right:3px;bottom:2px;font-style:normal;font-size:13px;font-weight:700;background:#fffd;color:#6d4a10;border-radius:6px;padding:0 4px;line-height:1.4}
 #optGrid button,#optNum button{position:relative}
+.got li.awg{display:block;padding:10px 14px;border-color:var(--shu)}
+.got .awgT{font-size:17px;font-weight:700;color:var(--shu);margin-bottom:4px}
+.got .awgI{padding:7px 0;border-top:1px dashed light-dark(#e3c2b8,#5a3a32)}
+.got .awgI b{display:block;font-size:20px;color:var(--ink)}
+.got .awgI small{display:block;font-size:15px;color:var(--sub);margin-top:2px}
+.got .awgI.hid b{color:#a07a12}
+.opts .rarH{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin:10px 0 2px;color:var(--sub)}
+.opts .rarH:first-child{margin-top:0}
+.opts .rarH::after{content:"";flex:1;border-top:2px solid currentColor;opacity:.5}
+.opts .rarH.R{color:#2d6fd6}.opts .rarH.U{color:#b8860b}
+
 
 </style>
 </head>
@@ -564,15 +577,15 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
     <div class="torii-flash"></div>
     <button type="button" class="torii-touch cursor-interaction" aria-label="画面に触れて自由に動かし、指を離すと召喚"></button>
     <div class="torii-prompt" aria-live="polite">
-      <div class="torii-instruction">魔法陣に触れる</div>
-      <div class="torii-hint">タップでも、なぞっても</div>
+      <div class="torii-instruction">――祈りを込めて――</div>
+      <div class="torii-hint"></div>
     </div>
     <div class="torii-end" aria-hidden="true">
       <div class="kgRar"></div>
       <div class="kgPic"></div>
       <div class="kgKind"></div>
       <div class="kgNew"></div>
-      <div class="kgBtns"><button type="button" class="kgUse">これを使う</button><button type="button" class="torii-retry cursor-interaction">もう一回引く</button><button type="button" class="kgBack">着せ替えにもどる</button></div>
+      <div class="kgBtns"><button type="button" class="kgUse">これを使う</button><button type="button" class="kgBack">もどる</button><button type="button" class="torii-retry cursor-interaction">もう一回引く</button></div>
     </div>
   </div>
  </div>
@@ -678,6 +691,8 @@ const KG_RATE={N:55,R:40,U:5},KG_RAR={"g1": "N", "n1": "N", "g12": "R", "g9": "R
 const kgId=(t,n)=>t==='n'?'n'+n:(n<=25?'g'+n:'c'+(n-25));
 const KG_ITEMS=[...[...Array(34).keys()].map(i=>({t:'g',n:i+1})),...[...Array(23).keys()].map(i=>({t:'n',n:i+1}))].map(x=>({...x,id:kgId(x.t,x.n)}));
 const kgRar=id=>KG_RAR[id]||'N';
+/* おためし版では回数を気にせず何回でも引ける（本番に入れるときは KG_FREE を偽に） */
+const KG_FREE=TEST;
 const kgHas=(t,n)=>!!(S.kg&&S.kg.own[kgId(t,n)]);
 
 const stampUrl=i=>i>600?'stamp/u'+(i-600)+'.webp':i>500?'stamp/r'+(i-500)+'.webp':i>400?'stamp/n'+(i-400)+'.webp':i>300?'stamp/s'+(i-300)+'.webp':i>200?'stamp/b'+(i-200)+'.webp':i>100?'stamp/k'+String(i-100).padStart(2,'0')+'.webp':'stamp/'+i+'.webp';
@@ -771,10 +786,15 @@ function renderSnd(){
 }
 const numOk=n=>!n||S.test||(GACHA?kgHas('n',n):!!S.awards[UNLOCK_NUM[n]]),gridOk=n=>!n||S.test||(GACHA?kgHas('g',n):!!S.awards[UNLOCK_GRID[n]]);
 const awName=id=>(AWID[id]||{}).desc||'';
+/* 称号の条件を「〜した」の形にする（クリア画面用） */
+const pastDesc=d=>{d=d.replace(/（.*?）$/,'');
+  for(const [a,b] of [[/解く$/,'解いた'],[/集める$/,'集めた'],[/手に入れる$/,'手に入れた'],[/出る$/,'出た'],[/もらう$/,'もらった'],[/以内$/,'以内に解いた'],[/問$/,'問解いた'],[/更新$/,'更新した'],[/回$/,'回とった']])if(a.test(d))return d.replace(a,b);return d};
 function renderSkin(){renderSnd();
   const cnt=(t,n)=>GACHA&&n&&(S.kg.own[kgId(t,n)]||0)>1?`<em class="kgx">×${S.kg.own[kgId(t,n)]}</em>`:'';
-  $('optNum').innerHTML=[...Array(NUM_N+1).keys()].map(n=>`<button data-num="${n}" class="${S.skin.num===n?'on':''}${numOk(n)?'':' lock'}" aria-label="数字ボタン ${n||'ふつう'}">${n?`<img src="num/${n}_5.webp" alt="" loading="lazy">`:'5'}${cnt('n',n)}</button>`).join('');
-  $('optGrid').innerHTML=[...Array(GRID_N).keys()].map(n=>`<button data-grid="${n}" class="${TEST?'gth ':''}${S.skin.grid===n?'on':''}${gridOk(n)?'':' lock'}">${TEST?`<img src="${gridThumb(n)}" alt="" loading="lazy">`:''}${GACHA&&!GRID_NAMES[n]?'':`<span>${GRID_NAMES[n]}</span>`}${cnt('g',n)}</button>`).join('');
+  const grp=(t,arr,f)=>{if(!GACHA)return arr.map(f).join('');const R={N:'ノーマル',R:'レア',U:'ウルトラレア'};
+    return ['N','R','U'].map(k=>{const a=arr.filter(n=>(n?kgRar(kgId(t,n)):'N')===k);return a.length?`<div class="rarH ${k}">${R[k]}</div>`+a.map(f).join(''):''}).join('')};
+  $('optNum').innerHTML=grp('n',[...Array(NUM_N+1).keys()],n=>`<button data-num="${n}" class="${S.skin.num===n?'on':''}${numOk(n)?'':' lock'}" aria-label="数字ボタン ${n||'ふつう'}">${n?`<img src="num/${n}_5.webp" alt="" loading="lazy">`:'5'}${cnt('n',n)}</button>`);
+  $('optGrid').innerHTML=grp('g',[...Array(GRID_N).keys()],n=>`<button data-grid="${n}" class="${TEST?'gth ':''}${S.skin.grid===n?'on':''}${gridOk(n)?'':' lock'}">${TEST?`<img src="${gridThumb(n)}" alt="" loading="lazy">`:''}${GACHA&&!GRID_NAMES[n]?'':`<span>${GRID_NAMES[n]}</span>`}${cnt('g',n)}</button>`);
   if(GACHA)kgRender();
   $('optGrid').classList.toggle('thumbs',TEST);
 }
@@ -966,8 +986,9 @@ function finish(){
   if(newIds.some(x=>x.startsWith('m-'))){const ks=kaikinStamp(d);
     got.push(`<li class="sp"><img src="${stampUrl(ks)}" alt="" style="height:48px;width:48px"><span>皆勤賞<b>${+d.slice(5,7)}月の皆勤賞！</b>「${STAMPS.find(x=>x[0]===ks)[1]}」のハンコ</span></li>`);
     for(const id of checkAwards())newIds.push(id)}
+  const awg=[];
   for(const id of newIds){const a=AWID[id];if(!a)continue;
-    got.push(a.hid?`<li class="sp"><span>隠し称号！<b>${esc(a.name)}</b>${a.desc}</span></li>`:`<li><span>称号<b>${esc(a.name)}</b>${a.desc}</span></li>`);
+    if(TEST)awg.push(a);else got.push(a.hid?`<li class="sp"><span>隠し称号！<b>${esc(a.name)}</b>${a.desc}</span></li>`:`<li><span>称号<b>${esc(a.name)}</b>${a.desc}</span></li>`);
     if(!GACHA)for(const [n,u] of Object.entries(UNLOCK_NUM))if(u===id)got.push(TEST?`<li class="item"><img src="num/${n}_5.webp" alt="" style="height:48px"><span>🎁 着せ替えがふえた<b>数字ボタン</b></span><button class="go" data-go="skn">着せ替えへ</button></li>`:`<li><img src="num/${n}_5.webp" alt="" style="height:48px"><span>着せ替え<b>数字ボタンが解放</b>設定で選べます</span></li>`);
     if(!GACHA)for(const [n,u] of Object.entries(UNLOCK_GRID))if(u===id&&GRID_NAMES[n])got.push(TEST?`<li class="item"><span>🎁 着せ替えがふえた<b>${GRID_NAMES[n]}の罫線</b></span><button class="go" data-go="skn">着せ替えへ</button></li>`:`<li><span>着せ替え<b>筆の罫線が解放</b>設定で選べます</span></li>`)}
   if(GACHA)got.push(`<li class="item"><span>🎁 着せ替えガチャ<b>1回引けるようになりました（のこり${S.kg.t}回）</b></span><button class="go" data-go="gacha">ガチャへ</button></li>`);
@@ -977,6 +998,7 @@ function finish(){
   if(g.ta){const ts=[...Array(TA_N).keys()].map(i=>S.daily[g.daily+':ta'+(i+1)]).filter(x=>x!==undefined);
     if(ts.length===TA_N)$('clMs').textContent=(ms?$('clMs').textContent+'　':'')+'3問の平均 '+fmt(ts.reduce((a,b)=>a+b,0)/TA_N)}
   if(TEST)got.sort((x,y)=>y.includes('class="item"')-x.includes('class="item"'));
+  if(awg.length)got.push(`<li class="awg"><div class="awgT">🏅 称号獲得${awg.length>1?'（'+awg.length+'こ）':''}</div>${awg.map(a=>`<div class="awgI${a.hid?' hid':''}"><b>${esc(a.name)}</b><small>${a.hid?'隠し称号・':''}${pastDesc(a.desc)}</small></div>`).join('')}</li>`);
   $('clGot').innerHTML=got.join('');$('clear').classList.toggle('many',got.length>0);
   if(g.ta)delete S.taCur[g.daily+':'+g.ta];
   S.cur=null;save();
@@ -1374,19 +1396,30 @@ let kgOpen=()=>{},kgRender=()=>{};
 if(GACHA)(()=>{
 const ov=$('kgOv');
 const KG_VID={N:'normal',R:'fox'},RLAB={N:'ノーマル',R:'レア',U:'ウルトラレア'};
+/* ガチャ専用の音楽：ふだんの音楽の6割くらいの大きさ（ユーザーの希望）。
+   ふだんの音楽は volume .22（iPhoneは volume が効かず元の大きさ）。ガチャの曲は元が約4.9dB大きいので、その分も下げる */
+let kgBuf=null,kgSrc=null,kgPlaying=false,kgLoad=null;
+const volWorks=(()=>{try{const a=new Audio();a.volume=.5;return a.volume===.5}catch(e){return true}})();
+const KG_GAIN=(volWorks?.22:1)*Math.pow(10,-4.9/20)*.6;
+function kgMusic(on){kgPlaying=on;
+  if(!on){if(kgSrc){try{kgSrc.stop()}catch(e){}kgSrc=null}return}
+  if(!S.snd.bgm)return;audioStart();if(!ac)return;
+  const go=()=>{if(!kgPlaying||kgSrc||!kgBuf)return;const src=ac.createBufferSource(),g=ac.createGain();src.buffer=kgBuf;src.loop=true;g.gain.value=KG_GAIN;src.connect(g).connect(ac.destination);src.start();kgSrc=src};
+  if(kgBuf)go();else if(!kgLoad)kgLoad=fetch('gacha/bgm_gacha.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>ac.decodeAudioData(b,ok,ng))).then(buf=>{kgBuf=buf;go()}).catch(()=>{kgLoad=null})}
 function kgPull(){
   const r=Math.random()*(KG_RATE.N+KG_RATE.R+KG_RATE.U);let k=r<KG_RATE.U?'U':r<KG_RATE.U+KG_RATE.R?'R':'N';
   let pool=KG_ITEMS.filter(i=>kgRar(i.id)===k);if(!pool.length){k='N';pool=KG_ITEMS.filter(i=>kgRar(i.id)==='N')}
   const it=pool[Math.floor(Math.random()*pool.length)];
   /* 動画を流す前に結果を保存しておく（途中で閉じても当たりは消えない・二重にもらえない） */
-  S.kg.t=Math.max(0,(S.kg.t||0)-1);S.kg.own[it.id]=(S.kg.own[it.id]||0)+1;
+  if(!KG_FREE)S.kg.t=Math.max(0,(S.kg.t||0)-1);S.kg.own[it.id]=(S.kg.own[it.id]||0)+1;
   S.kg.log.push({id:it.id,r:k,at:Date.now()});if(S.kg.log.length>300)S.kg.log.shift();save();
   return {it,k,count:S.kg.own[it.id],video:KG_VID[k]||(Math.random()<.5?'phoenix':'goddess')};
 }
-kgRender=()=>{const b=$('kgBox');b.hidden=false;const t=S.kg.t||0;
-  $('kgCnt').innerHTML=t?`のこり <b>${t}</b> 回`:'いまは引けません';$('kgGo').disabled=!t;$('kgGo').textContent=t?'ガチャを引く':'1問解くと引けます';
+const kgCan=()=>KG_FREE||S.kg.t>0,kgLeftTxt=()=>KG_FREE?'おためし版：何回でも引けます':'のこり '+(S.kg.t||0)+' 回';
+kgRender=()=>{const b=$('kgBox');b.hidden=false;const t=KG_FREE?1:S.kg.t||0;
+  $('kgCnt').innerHTML=KG_FREE?'おためし版は何回でも引けます':t?`のこり <b>${t}</b> 回`:'いまは引けません';$('kgGo').disabled=!t;$('kgGo').textContent=t?'ガチャを引く':'1問解くと引けます';
   const own=KG_ITEMS.filter(i=>S.kg.own[i.id]).length;$('kgProg').textContent=`あつめた着せ替え　${own} ／ ${KG_ITEMS.length}`};
-$('kgGo').onclick=()=>{if(S.kg.t>0)kgOpen()};
+$('kgGo').onclick=()=>{if(kgCan())kgOpen()};
 
 const root=document.getElementById('torii-release-demo');
 const stage=root.querySelector('.torii-stage'), art=root.querySelector('.torii-art'), canvas=root.querySelector('.torii-canvas'), touch=root.querySelector('.torii-touch');
@@ -1474,9 +1507,9 @@ function showPrize(note){const p=prize;if(!p)return;const it=p.it;
   pic.innerHTML=it.t==='n'?`<div class="nums">${[1,2,3,4,5,6,7,8,9].map(d=>`<img src="num/${it.n}_${d}.webp" alt="">`).join('')}</div>`:`<img src="${GRID_IMG[it.n]||gridThumb(it.n)}" alt="">`;
   root.querySelector('.kgKind').textContent=it.t==='n'?'数字ボタン':'罫線';
   root.querySelector('.kgNew').textContent=note||(p.count===1?'はじめて手に入れました！':`もう持っています（${p.count}こめ）`);
-  const t=S.kg.t||0;retry.hidden=!t;retry.textContent=`もう一回引く（のこり${t}回）`;
+  const t=S.kg.t||0;retry.hidden=!kgCan();retry.textContent=KG_FREE?'もう一回引く':`もう一回引く（のこり${t}回）`;
   const use=root.querySelector('.kgUse'),on=it.t==='n'?S.skin.num===it.n:S.skin.grid===it.n;use.disabled=on;use.textContent=on?'使っています':'これを使う';
-  $('kgLeft').textContent='のこり '+t+' 回';$('kgClose').disabled=false;
+  $('kgLeft').textContent=kgLeftTxt();$('kgClose').disabled=false;
 }
 function finish(v){if(v!==currentVideo||!['opening','video'].includes(phase))return;clearPlaybackTimers();phase='finished';stage.classList.add('finished');resume.hidden=true;end.setAttribute('aria-hidden','false');flash.style.opacity='0';showPrize();}
 for(const v of Object.values(videos)){
@@ -1487,9 +1520,9 @@ for(const v of Object.values(videos)){
 }
 resumeButton.addEventListener('click',playSelected);
 function complete(){
- if(phase!=='idle')return;if(!(S.kg.t>0)){instruction.textContent='いまは引けません';return}
+ if(phase!=='idle')return;if(!kgCan()){instruction.textContent='いまは引けません';return}
  phase='opening';openAt=performance.now();releaseStamp=openAt;sequence++;prize=kgPull();selected=prize.video;currentVideo=videos[selected];total=tau;active=null;tip=null;touch.disabled=true;mode.disabled=true;stage.classList.add('opening');instruction.textContent='召喚';hint.textContent='';
- $('kgClose').disabled=true;$('kgLeft').textContent='のこり '+S.kg.t+' 回';
+ $('kgClose').disabled=true;$('kgLeft').textContent=kgLeftTxt();
  try{currentVideo.muted=!S.snd.se;currentVideo.currentTime=0}catch{}
  flash.style.opacity='1';
  for(let i=0;i<10;i++){let p=pointAt(i*tau/10);addSparks(p.x,p.y,7,true)}
@@ -1497,10 +1530,10 @@ function complete(){
  playSelected();
 }
 let strokeID=0;
-touch.addEventListener('pointerdown',e=>{if(phase!=='idle'||active!==null||e.button>0)return;wakeAudio();e.preventDefault();let p=pos(e);active=e.pointerId;touch.setPointerCapture(e.pointerId);tip=p;total=tau*.76;strokeID++;trail.push({...p,at:performance.now(),id:strokeID});instruction.textContent='指を離すと召喚';hint.textContent='触れている間は自由になぞれます';addSparks(p.x,p.y,10)});
+touch.addEventListener('pointerdown',e=>{if(phase!=='idle'||active!==null||e.button>0)return;wakeAudio();e.preventDefault();let p=pos(e);active=e.pointerId;touch.setPointerCapture(e.pointerId);tip=p;total=tau*.76;strokeID++;trail.push({...p,at:performance.now(),id:strokeID});instruction.textContent='――祈りを込めて――';hint.textContent='';addSparks(p.x,p.y,10)});
 touch.addEventListener('pointermove',e=>{if(active!==e.pointerId||phase!=='idle')return;let p=pos(e);if(!tip||Math.hypot(p.x-tip.x,p.y-tip.y)>1){trail.push({...p,at:performance.now(),id:strokeID});if(trail.length>130)trail.shift();addSparks(p.x,p.y,2)}tip=p;});
 function release(e){if(active!==e.pointerId||phase!=='idle')return;let id=e.pointerId;active=null;tip=null;complete();if(touch.hasPointerCapture(id))touch.releasePointerCapture(id)}
-function cancel(e){if(active!==e.pointerId)return;active=null;tip=null;total=0;trail=[];instruction.textContent='魔法陣に触れる';hint.textContent='タップでも、なぞっても';if(touch.hasPointerCapture(e.pointerId))touch.releasePointerCapture(e.pointerId)}
+function cancel(e){if(active!==e.pointerId)return;active=null;tip=null;total=0;trail=[];instruction.textContent='――祈りを込めて――';hint.textContent='';if(touch.hasPointerCapture(e.pointerId))touch.releasePointerCapture(e.pointerId)}
 touch.addEventListener('pointerup',release);touch.addEventListener('pointercancel',cancel);touch.addEventListener('lostpointercapture',cancel);
 touch.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&phase==='idle'){e.preventDefault();wakeAudio();complete()}});
 
@@ -1509,14 +1542,14 @@ function reset(){
  stage.classList.remove('finished','opening','playing');end.setAttribute('aria-hidden','true');flash.style.opacity='0';resume.hidden=true;
  const old=currentVideo;currentVideo=null;selected=null;if(old){old.pause();try{old.currentTime=0}catch{}}
  for(const v of Object.values(videos))v.classList.remove('visible');
- mode.disabled=false;touch.disabled=false;instruction.textContent='魔法陣に触れる';hint.textContent='タップでも、なぞっても';
- $('kgLeft').textContent='のこり '+(S.kg.t||0)+' 回';$('kgClose').disabled=false;
+ mode.disabled=false;touch.disabled=false;instruction.textContent='――祈りを込めて――';hint.textContent='';
+ $('kgLeft').textContent=kgLeftTxt();$('kgClose').disabled=false;
 }
-retry.addEventListener('click',()=>{if(S.kg.t>0)reset()});
-function close(){if(phase==='opening'||phase==='video')return;reset();ov.hidden=true;kgOn=false;bgmUpdate();renderSkin();renderHome()}
+retry.addEventListener('click',()=>{if(kgCan())reset()});
+function close(){if(phase==='opening'||phase==='video')return;reset();kgMusic(false);ov.hidden=true;kgOn=false;bgmUpdate();renderSkin();renderHome()}
 $('kgClose').onclick=close;root.querySelector('.kgBack').onclick=close;
 root.querySelector('.kgUse').onclick=()=>{const it=prize&&prize.it;if(!it)return;if(it.t==='n')S.skin.num=it.n;else S.skin.grid=it.n;save();preloadAll();showPrize();toast('変更しました')};
-kgOpen=()=>{if(!(S.kg.t>0))return;
+kgOpen=()=>{if(!kgCan())return;kgMusic(true);
   if(!art.getAttribute('src'))art.src=art.dataset.src;
   for(const v of Object.values(videos))if(!v.getAttribute('src')){v.src=v.dataset.src;v.load()}
   reset();ov.hidden=false;kgOn=true;bgmUpdate();last=performance.now();if(!raf)raf=requestAnimationFrame(draw);setTimeout(resize,0)};
