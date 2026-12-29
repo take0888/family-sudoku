@@ -89,13 +89,22 @@ h1,h2{margin:0;font-weight:700;line-height:1.1}
 .kgbox .kgProg{margin-top:8px;font-size:15px;color:var(--sub)}
 .kgx{position:absolute;right:3px;bottom:2px;font-style:normal;font-size:13px;font-weight:700;background:#fffd;color:#6d4a10;border-radius:6px;padding:0 4px;line-height:1.4}
 #optGrid button,#optNum button{position:relative}
+.dl button small .chosen{display:block;width:92%;max-width:110px;height:auto;margin:3px auto 0}
+.aw li.cpend{position:relative;padding-right:74px}
+.awCoin{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:1px;font-weight:700;font-size:16px;color:#6d4a10;background:#fbf0cf;border:2px solid #d8b75a;border-radius:12px;padding:4px 8px;animation:awC 1.6s ease-in-out infinite}
+.awCoin small{font-size:11px;font-weight:700}
+.awCoin.got{animation:awGot .7s ease-out forwards}
+@keyframes awC{0%,100%{transform:translateY(-50%) scale(1)}50%{transform:translateY(-50%) scale(1.06)}}
+@keyframes awGot{to{opacity:0;transform:translateY(-140%) scale(1.3)}}
+.zrk{margin:12px auto 0;min-height:48px;font-size:17px;padding:8px 18px}
+.tbtns{display:grid;gap:8px;margin:8px 0}.tbtns .btn{min-height:48px;font-size:16px}
+
 #home header{position:relative}
 .coinRow{display:flex;justify-content:flex-end;padding-top:8px;margin-bottom:-14px;position:relative;z-index:2}.coinRow[hidden]{display:none}
 .coinBox{display:flex;align-items:center;gap:5px;padding:4px 10px 4px 6px;border-radius:999px;background:var(--paper);border:2px solid #d8b75a;box-shadow:0 1px 3px #0002;font-size:17px;font-weight:700;color:#6d4a10;font-variant-numeric:tabular-nums;z-index:2}
-.coinI{display:inline-block;flex:none;width:22px;height:22px;border-radius:50%;position:relative;vertical-align:middle;background:radial-gradient(circle at 32% 28%,#fff6c2 0,#f2c94c 38%,#c8900f 100%);box-shadow:inset 0 0 0 2px #b8840f,0 1px 2px #0003}
-.coinI::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%);background:#fbf3d6;border:1.5px solid #9a6a0a;border-radius:1px}
+.coinI{display:inline-block;flex:none;width:24px;height:24px;vertical-align:middle;background:url(mk_coin.webp) center/contain no-repeat}
 .kgbox .kgCnt{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.kgbox .kgCnt small{font-size:13px;color:var(--sub);width:100%}
-.got li.coin .coinI{width:34px;height:34px}.got li.coin .coinI::after{width:11px;height:11px}
+.got li.coin .coinI{width:38px;height:38px}
 #cal [data-day]{cursor:pointer}#cal .d.pick{outline:3px solid var(--shu);outline-offset:-3px;border-radius:8px}
 .calRk{margin-top:12px;border-top:2px dashed var(--thin);padding-top:10px}
 .calRk .crH{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:19px}
@@ -443,7 +452,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 </section>
 <section id="skn" class="view pg">
   <div class="sbar"><button data-back>‹ もどる</button><b>着せ替え</b></div>
-  <div class="sec kgbox" id="kgBox" hidden><h2>着せ替えガチャ</h2><div class="kgCnt" id="kgCnt"></div><div class="kgGos"><button class="btn main kgGo" id="kgGo">1回引く</button><button class="btn main kgGo" id="kgGo10">10回まとめて</button></div><p class="note">1回にコイン1枚。コインは問題を解くともらえます（やさしい1枚・ふつう2枚・むずかしい3枚・達人5枚・今日のタイムアタック3問で3枚・ランキング1位で5枚）。</p><div class="kgProg" id="kgProg"></div></div>
+  <div class="sec kgbox" id="kgBox" hidden><h2>着せ替えガチャ</h2><div class="kgCnt" id="kgCnt"></div><div class="kgGos"><button class="btn main kgGo" id="kgGo">1回引く</button><button class="btn main kgGo" id="kgGo10">10回まとめて</button></div><p class="note">1回にコイン1枚。コインは問題を解くともらえます（やさしい1枚・ふつう2枚・むずかしい3枚・達人4枚。それぞれ1日3回まで。今日のタイムアタック3問で3枚・ランキング1位で5枚・称号1つで1枚）。</p><div class="kgProg" id="kgProg"></div></div>
   <div id="skinHome"></div>
   <button class="btn back2" data-back>‹ もどる</button>
 </section>
@@ -473,6 +482,20 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
     <h2>ニックネームと誕生日</h2>
     <div class="streak" id="profNow"></div>
     <button class="btn" id="profEdit" style="width:100%;margin-top:8px">変える</button>
+  </div>
+  <div class="sec" id="testSec" hidden>
+    <h2>おためし用</h2>
+    <div class="lab">すぐには見られないものを、ここで出せます（おためし版の記録だけが変わります）</div>
+    <div class="tbtns">
+      <button class="btn" data-tt="yd">昨日の結果発表を出す（本当のランキング）</button>
+      <button class="btn" data-tt="yd1">結果発表の見本：1位のとき</button>
+      <button class="btn" data-tt="yd3">結果発表の見本：3位のとき</button>
+      <button class="btn" data-tt="mk">新しい印（NEW・電球・赤丸）を出す</button>
+      <button class="btn" data-tt="aw">称号のコイン受け取りを出す</button>
+      <button class="btn" data-tt="c10">コインを10枚ふやす</button>
+      <button class="btn" data-tt="cap">今日のコインの回数をもとにもどす</button>
+    </div>
+    <div class="lab">問題をすぐ終わらせたいときは、メモのボタンを10秒長押しすると、1マスだけ残して埋まります。</div>
   </div>
   <div class="sec" id="famSec" hidden>
     <h2>家族ランキング</h2>
@@ -618,6 +641,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
   <div id="zDate" class="zdate"></div>
   <img id="zImg" class="zimg" alt="ハンコ">
   <div id="zPct" class="zpct"></div>
+  <button class="btn zrk" id="zRk" hidden>この日のランキング</button>
   <div class="zclose">タップでとじる</div>
 </div></div>
 <style>
@@ -777,8 +801,8 @@ if(GACHA){for(let i=1;i<=12;i++)GRID_IMG[13+i]='grid_g'+String(i).padStart(2,'0'
 const GRID_N=GACHA?35:GRID_NAMES.length,NUM_N=GACHA?23:5;
 const gridThumb=n=>!n?'thumb_grid_plain.webp':GRID_COLOR[n]?'thumb_grid_plain_'+['pink','blue','yellow'][n-26]+'.webp':'thumb_'+GRID_IMG[n];
 const gridM=n=>GRID_M[n]||.0254;
-/* コインのもらえ方（ユーザーの希望なので変えるときは要確認）。達人はユーザー未指定のため仮に5枚 */
-const COIN_LV={e:1,n:2,h:3,x:5},COIN_TA3=3,COIN_RK1=5;
+/* コインのもらえ方（ユーザーの希望なので変えるときは要確認）：ふつうに遊ぶは難易度ごとに1日3回まで。称号はタップで1枚 */
+const COIN_LV={e:1,n:2,h:3,x:4},COIN_CAP=3,COIN_TA3=3,COIN_RK1=5,COIN_AW=1;
 const KG_RATE={N:55,R:40,U:5},KG_RAR={"g1": "N", "n1": "N", "g12": "R", "g9": "R", "g8": "R", "g7": "R", "g6": "N", "g11": "N", "g14": "R", "g15": "R", "g17": "R", "g16": "U", "g18": "U", "g19": "U", "g20": "R", "g21": "R", "g23": "U", "g22": "U", "g25": "U", "g24": "U", "n3": "R", "n10": "R", "n11": "R", "n12": "U", "n13": "R", "n16": "U", "n17": "R", "n19": "R", "n18": "U", "n23": "R", "n5": "R"};
 const kgId=(t,n)=>t==='n'?'n'+n:(n<=25?'g'+n:'c'+(n-25));
 const KG_ITEMS=[...[...Array(34).keys()].map(i=>({t:'g',n:i+1})),...[...Array(23).keys()].map(i=>({t:'n',n:i+1}))].map(x=>({...x,id:kgId(x.t,x.n)}));
@@ -859,7 +883,7 @@ function renderHome(){
   const d=today();$('dayDate').textContent=fmtD(d);
   const ts=[];
   $('dailyList').innerHTML=[...Array(TA_N).keys()].map(i=>{const n=i+1,t=S.daily[d+':ta'+n],pk=S.taCur[d+':'+n],playing=!!pk;if(t!==undefined)ts.push(t);
-    return `<button data-dk="${n}" class="${t!==undefined?'done':''}">${n}問目<small>${t!==undefined?fmt(t):playing?'とちゅう '+fmt(pk.t):'挑戦する'}</small></button>`}).join('');
+    return `<button data-dk="${n}" class="${t!==undefined?'done':''}">${n}問目<small>${t!==undefined?fmt(t):playing?'とちゅう '+fmt(pk.t):TEST?'<img class="chosen" src="mk_chosen.webp" alt="挑戦求む">':'挑戦する'}</small></button>`}).join('');
   $('taAvg').innerHTML=ts.length?`${ts.length===TA_N?TA_N+'問の平均':'いまの平均（'+ts.length+'問）'} <b>${fmt(ts.reduce((a,b)=>a+b,0)/ts.length)}</b>`:'3問解いて、平均タイムで勝負！';
   $('taAvg').classList.toggle('all',ts.length===TA_N);$('toRk').hidden=!rkView();
   {const m=today().slice(0,7);$('calSub').textContent='今月 '+S.stamps.filter(d=>d.startsWith(m)).length+'日';
@@ -885,7 +909,7 @@ const awName=id=>(AWID[id]||{}).desc||'';
 const NEWMARK=TEST;
 const stOwn=()=>Object.keys(S.stampCnt||{}).filter(k=>S.stampCnt[k]>0);
 function seenInit(){S.seen={kg:Object.keys(S.kg.own),aw:Object.keys(S.awards),bg:[...(S.bgOwned||[])],st:stOwn(),rec:S.hist.length,cal:S.stamps.length}}
-const NW={kg:()=>Object.keys(S.kg.own).filter(k=>S.kg.own[k]&&!S.seen.kg.includes(k)),aw:()=>Object.keys(S.awards).filter(k=>!S.seen.aw.includes(k)),
+const NW={kg:()=>Object.keys(S.kg.own).filter(k=>S.kg.own[k]&&!S.seen.kg.includes(k)),aw:()=>Object.keys(S.awards).filter(k=>!S.seen.aw.includes(k)||(S.kg.awp||{})[k]),
   bg:()=>(S.bgOwned||[]).filter(k=>!S.seen.bg.includes(k)),st:()=>stOwn().filter(k=>!S.seen.st.includes(k)),
   rec:()=>S.hist.length>S.seen.rec,cal:()=>S.stamps.length>S.seen.cal};
 /* 着せ替え：開いた時点で新しかったものだけ、出るときに「見た」にする（ガチャで今当てたものは、次に開くまで新しいまま） */
@@ -903,7 +927,9 @@ const nwSet=k=>new Set(NEWMARK&&S.seen?NW[k]().map(String):[]);
 function kgCoin(g,k){S.kg.ta3=S.kg.ta3||{};
   if(g.ta){const d=g.daily,done=[1,2,3].filter(n=>S.daily[d+':ta'+n]!==undefined).length;
     if(done<TA_N)return{n:0,left:TA_N-done};if(S.kg.ta3[d])return{n:0};S.kg.ta3[d]=1;S.kg.t=(S.kg.t||0)+COIN_TA3;return{n:COIN_TA3,why:'今日のタイムアタック3問クリア'}}
-  const n=COIN_LV[k]||0;S.kg.t=(S.kg.t||0)+n;return{n,why:lvOf(k).name+'をクリア'}}
+  const d=today();if(!S.kg.dc||S.kg.dc.d!==d)S.kg.dc={d,c:{}};const c=S.kg.dc.c;
+  if((c[k]||0)>=COIN_CAP)return{n:0,cap:lvOf(k).name};c[k]=(c[k]||0)+1;
+  const n=COIN_LV[k]||0;S.kg.t=(S.kg.t||0)+n;return{n,why:lvOf(k).name+'をクリア（今日'+c[k]+'/'+COIN_CAP+'回目）'}}
 /* 称号の条件を「〜した」の形にする（クリア画面用） */
 const pastDesc=d=>{d=d.replace(/（.*?）$/,'');
   for(const [a,b] of [[/解く$/,'解いた'],[/集める$/,'集めた'],[/手に入れる$/,'手に入れた'],[/出る$/,'出た'],[/もらう$/,'もらった'],[/以内$/,'以内に解いた'],[/問$/,'問解いた'],[/更新$/,'更新した'],[/回$/,'回とった']])if(a.test(d))return d.replace(a,b);return d};
@@ -917,7 +943,7 @@ function renderSkin(){renderSnd();
   if(GACHA)kgRender();
   $('optGrid').classList.toggle('thumbs',TEST);
 }
-function renderCal(){if(calOff)calSel='';$('calRk').hidden=!calSel;
+function renderCal(){
   const now=new Date(),base=new Date(now.getFullYear(),now.getMonth()+calOff,1);
   const y=base.getFullYear(),m=base.getMonth();
   $('calTitle').textContent=(calOff?y+'年'+(m+1)+'月':'今月')+'のハンコ';
@@ -1111,6 +1137,7 @@ function finish(){
     if(!GACHA)for(const [n,u] of Object.entries(UNLOCK_NUM))if(u===id)got.push(TEST?`<li class="item"><img src="num/${n}_5.webp" alt="" style="height:48px"><span>🎁 着せ替えがふえた<b>数字ボタン</b></span><button class="go" data-go="skn">着せ替えへ</button></li>`:`<li><img src="num/${n}_5.webp" alt="" style="height:48px"><span>着せ替え<b>数字ボタンが解放</b>設定で選べます</span></li>`);
     if(!GACHA)for(const [n,u] of Object.entries(UNLOCK_GRID))if(u===id&&GRID_NAMES[n])got.push(TEST?`<li class="item"><span>🎁 着せ替えがふえた<b>${GRID_NAMES[n]}の罫線</b></span><button class="go" data-go="skn">着せ替えへ</button></li>`:`<li><span>着せ替え<b>筆の罫線が解放</b>設定で選べます</span></li>`)}
   if(coin&&coin.n)got.push(`<li class="item coin"><i class="coinI"></i><span>コイン ＋${coin.n}枚<b>${coin.why}</b>いま ${S.kg.t}枚</span><button class="go" data-go="gacha">ガチャへ</button></li>`);
+  else if(coin&&coin.cap)got.push(`<li class="item coin"><i class="coinI"></i><span>コイン<b>今日の${coin.cap}のぶんは${COIN_CAP}回もらいました</b>また明日もらえます</span></li>`);
   else if(coin&&coin.left)got.push(`<li class="item coin"><i class="coinI"></i><span>今日のタイムアタック<b>あと${coin.left}問でコイン${COIN_TA3}枚</b></span></li>`);
   if(nb)got.push(TEST?`<li class="item"><img src="thumb/${String(nb).padStart(2,'0')}.webp" alt=""><span>🎁 背景がふえた${BG_RARE.includes(nb)?'（レア）':''}<b>新しい背景</b></span><button class="go" data-go="col">コレクションへ</button></li>`:`<li${BG_RARE.includes(nb)?' class="sp"':''}><img src="thumb/${String(nb).padStart(2,'0')}.webp" alt=""><span>背景${BG_RARE.includes(nb)?'（レア）':''}<b>新しい背景をもらった</b>コレクションで見られます</span></li>`);
   const ms=MILESTONES.includes(S.hist.length);
@@ -1172,8 +1199,8 @@ function checkAwards(){const d=today(),out=[];
   const st=new Set(S.stamps),months=new Set(S.stamps.map(x=>x.slice(0,7)));
   for(const m of months){const id='m-'+m;if(S.awards[id])continue;const [y,mo]=m.split('-').map(Number),n=new Date(y,mo,0).getDate();
     let ok=true;for(let i=1;i<=n;i++)if(!st.has(m+'-'+String(i).padStart(2,'0'))){ok=false;break}
-    if(ok){S.awards[id]=d;out.push(id);const last=m+'-'+String(n).padStart(2,'0'),ks=kaikinStamp(last);S.stampImg[last]=ks;S.stampCnt[ks]=(S.stampCnt[ks]||0)+1}}
-  for(let pass=0;pass<2;pass++){const c=ctx();for(const a of AW)if(!S.awards[a.id]&&a.ok(c)){S.awards[a.id]=d;out.push(a.id)}}
+    if(ok){S.awards[id]=d;out.push(id);if(GACHA)(S.kg.awp=S.kg.awp||{})[id]=1;const last=m+'-'+String(n).padStart(2,'0'),ks=kaikinStamp(last);S.stampImg[last]=ks;S.stampCnt[ks]=(S.stampCnt[ks]||0)+1}}
+  for(let pass=0;pass<2;pass++){const c=ctx();for(const a of AW)if(!S.awards[a.id]&&a.ok(c)){S.awards[a.id]=d;out.push(a.id);if(GACHA&&S.kg)(S.kg.awp=S.kg.awp||{})[a.id]=1}}
   return out}
 function maybeNewBg(){const un=[...Array(BG_N).keys()].map(i=>i+1).filter(i=>!S.bgOwned.includes(i));
   if(!un.length||Math.random()>=BG_GET_P)return 0;
@@ -1200,7 +1227,12 @@ let awNew=new Set();
 function awItem(a,c){const g=S.awards[a.id];
   if(!g&&a.hid)return `<li><span class="md">？</span><span><b>？？？</b><small>隠し称号</small></span></li>`;
   let pr='';if(!g&&a.prog){const [cur,tg,u]=a.prog(c);pr=`<div class="prog sm"><i style="width:${Math.min(100,Math.round(cur/tg*100))}%"></i></div><small>いま ${Math.min(cur,tg)} / ${tg}${u}</small>`}
-  return `<li class="${g?'got':''}${a.hid?' hid':''}${awNew.has(a.id)?' nw':''}"><span class="md">${g?(a.hid?'秘':'賞'):'？'}</span><span style="flex:1"><b>${g?esc(a.name):'？？？'}</b><small>${a.desc}${g?'　'+fmtD(g):''}</small>${pr}</span></li>`}
+  const cp=g&&GACHA&&(S.kg.awp||{})[a.id];
+  return `<li class="${g?'got':''}${a.hid?' hid':''}${awNew.has(a.id)?' nw':''}${cp?' cpend':''}"${cp?` data-aw="${a.id}"`:''}>${cp?'<span class="awCoin"><i class="coinI"></i>＋1<small>タップ</small></span>':''}<span class="md">${g?(a.hid?'秘':'賞'):'？'}</span><span style="flex:1"><b>${g?esc(a.name):'？？？'}</b><small>${a.desc}${g?'　'+fmtD(g):''}</small>${pr}</span></li>`}
+$('awList').onclick=e=>{const li=e.target.closest('li[data-aw]');if(!li||!GACHA)return;const id=li.dataset.aw;if(!(S.kg.awp||{})[id])return;
+  delete S.kg.awp[id];S.kg.t=(S.kg.t||0)+COIN_AW;if(S.seen&&!S.seen.aw.includes(id))S.seen.aw.push(id);save();
+  li.classList.remove('cpend','nw');li.removeAttribute('data-aw');const b=li.querySelector('.awCoin');if(b){b.classList.add('got');setTimeout(()=>b.remove(),700)}
+  toast('コイン ＋'+COIN_AW+'枚（いま '+S.kg.t+'枚）')};
 function renderAwd(){
   const r=rankOf(points()),nx=r.next,c=ctx();
   $('rankBox').innerHTML=`<details class="acc"><summary><span class="at">段位</span><b class="rkn">${r.name}</b><span class="arw" aria-hidden="true">▼</span></summary>
@@ -1214,7 +1246,7 @@ function renderAwd(){
     const list=AW.filter(a=>a.c===cat),got=list.filter(a=>S.awards[a.id]),rest=list.filter(a=>!S.awards[a.id]);
     const showRest=cat==='隠し称号'||cat==='早解き'||cat==='コレクション'||cat==='自己ベスト'||cat==='誕生日'||cat==='月間クリア日数'?rest:rest.slice(0,2);
     const more=rest.length-showRest.length;
-    const extra=cat==='月間クリア日数'&&months.length?months.map(m=>`<li class="got${awNew.has(m)?' nw':''}"><span class="md">皆</span><span><b>${m.slice(2,4)}年${+m.slice(5)}月の皆勤賞</b><small>ひと月毎日解いた</small></span></li>`).join(''):'';
+    const extra=cat==='月間クリア日数'&&months.length?months.map(m=>{const cp=GACHA&&(S.kg.awp||{})[m];return `<li class="got${awNew.has(m)?' nw':''}${cp?' cpend':''}"${cp?` data-aw="${m}"`:''}>${cp?'<span class="awCoin"><i class="coinI"></i>＋1<small>タップ</small></span>':''}<span class="md">皆</span><span><b>${m.slice(2,4)}年${+m.slice(5)}月の皆勤賞</b><small>ひと月毎日解いた</small></span></li>`}).join(''):'';
     const hasNew=list.some(a=>awNew.has(a.id))||(cat==='月間クリア日数'&&months.some(m=>awNew.has(m)));
     return `<div class="sec"><details class="acc"><summary><span class="at">${cat}${hasNew?'<span class="mk mkDot in" aria-label="新しい称号"></span>':''}</span><span class="ac">${got.length} / ${cat==='隠し称号'?'？':list.length}</span><span class="arw" aria-hidden="true">▼</span></summary><ul class="aw">${extra}${got.concat(showRest).map(a=>awItem(a,c)).join('')}</ul>${more>0?`<p class="note">ほか${more}個の称号があります</p>`:''}</details></div>`}).join('');
 }
@@ -1274,6 +1306,7 @@ function zoomStamp(k){
   im.src=stampUrl(S.stampImg[k]);const ang=a??-12,rot=`rotate(${ang}deg)`;im.style.transform=rot;
   const [yy,mm,dd]=k.split('-');$('zDate').textContent=(+mm)+'月'+(+dd)+'日';
   $('zPct').textContent=a===undefined?'':'まっすぐ度 '+fmtStraight(a);
+  $('zRk').hidden=!(TEST&&rkView()&&rkSelf().code);$('zRk').onclick=e=>{e.stopPropagation();openRkDay(k)};
   z.classList.add('on');
   im.animate([{transform:rot+' scale(1.5)',opacity:0},{transform:rot+' scale(.94)',opacity:1,offset:.7},{transform:rot+' scale(1)',opacity:1}],{duration:380,easing:'cubic-bezier(.3,1.4,.5,1)'});
   setTimeout(suppon,250)}
@@ -1368,15 +1401,10 @@ $('calNext').onclick=()=>{if(calOff<0){calOff++;renderCal()}};
 $('toRec').onclick=()=>show('rec');
 $('toCal').onclick=$('toCal2').onclick=()=>show('calv');
 let calSel='';
-$('cal').onclick=e=>{if(!TEST)return;const c=e.target.closest('[data-day]');if(!c||c.dataset.day>today())return;calPick(c.dataset.day)};
-async function calPick(k){calSel=k;document.querySelectorAll('#cal .pick').forEach(x=>x.classList.remove('pick'));const c=document.querySelector(`#cal [data-day="${k}"]`);if(c)c.classList.add('pick');
-  const P=$('calRk'),[,mm,dd]=k.split('-'),st=S.stamps.includes(k)&&S.stampImg[k];P.hidden=false;
-  P.innerHTML=`<div class="crH"><b>${+mm}月${+dd}日</b>${st?`<button class="crSt" id="crSt"><img src="${stampUrl(S.stampImg[k])}" alt="">ハンコを大きく見る</button>`:''}</div><div class="crRk" id="crRk">${rkView()&&rkSelf().code?'<div class="rkmsg">ランキングを読み込んでいます…</div>':'<div class="rkmsg">'+(TEST?'本番のアプリで合言葉を入れると、ランキングも見られます':'合言葉を入れるとランキングも見られます')+'</div>'}</div>`;
-  if(st)$('crSt').onclick=()=>zoomStamp(k);
-  if(!rkView()||!rkSelf().code)return;
-  try{const r=await rkResult(k);if(calSel!==k)return;
-    $('crRk').innerHTML=!r.ok?'<div class="rkmsg">読み込めませんでした</div>':!r.all?'<div class="rkmsg">この日のランキングはだれも参加していません</div>':'<div class="crT">家族ランキング</div>'+rkRows(r)}
-  catch(e){if(calSel===k)$('crRk').innerHTML='<div class="rkmsg">つながりませんでした</div>'}}
+$('cal').onclick=e=>{if(!TEST)return;const im=e.target.closest('img.st');if(im){zoomStamp(im.dataset.k);return}
+  const c=e.target.closest('[data-day]');if(c&&c.dataset.day<=today()&&rkView()&&rkSelf().code)openRkDay(c.dataset.day)};
+let rkFrom='';
+function openRkDay(d){$('zoom').classList.remove('on');rkFrom='calv';rkDay=d;show('rk');rkLoad()}
 $('zoom').onclick=()=>$('zoom').classList.remove('on');
 $('toSkn').onclick=()=>{show('skn');renderSkin();$('lockNote').textContent=''};
 $('taHint').onclick=e=>{e.stopPropagation();info('今日のタイムアタック\n\n今日は家族みんなに、同じ3問が出ます。1問ずつのタイムと、3問の平均タイムで勝負しましょう。\n\n1問につき1日1回挑戦できます。途中で「もどる」を押せば時間も止まり、あとで続きからできます。日付が変わると、新しい3問になります。')};
@@ -1478,7 +1506,7 @@ async function rkFlush(){
 }
 async function rkGet(params){const u=RANK_GET+'?'+new URLSearchParams(params);const r=await fetch(u);return r.json()}
 let rkDay=null;
-function openRk(){rkDay=today();show('rk');if(!rkSelf().code){if(TEST)rkLoad();else openFam(true)}else{rkFlush().then(rkLoad)}}
+function openRk(){rkFrom='';rkDay=today();show('rk');if(!rkSelf().code){if(TEST)rkLoad();else openFam(true)}else{rkFlush().then(rkLoad)}}
 const addDay=(d,k)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+k);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 async function rkLoad(){
   $('rkDate').textContent=fmtD(rkDay)+(rkDay===today()?'（今日）':'');$('rkNext').disabled=rkDay>=today();
@@ -1529,6 +1557,7 @@ $('rkPrev').onclick=()=>{rkDay=addDay(rkDay,-1);rkLoad()};
 $('rkNext').onclick=()=>{if(rkDay<today()){rkDay=addDay(rkDay,1);rkLoad()}};
 $('rkReload').onclick=()=>rkFlush().then(rkLoad);
 $('toRk').onclick=openRk;
+document.querySelectorAll('#rk [data-back]').forEach(b=>b.onclick=()=>{const f=rkFrom;rkFrom='';show(f||'home')});
 $('coinBox').onclick=()=>{show('skn');renderSkin()};
 function renderFam(){$('famSec').hidden=!rkOn();$('famNow').textContent=S.fam&&S.fam.code?'合言葉は登録してあります':'まだ合言葉を入れていません';$('famEdit').textContent=S.fam&&S.fam.code?'合言葉を入れ直す':'合言葉を入れる'}
 /* 引っ越し：前のアプリ（claude.ai）→ 新しいアプリ（GitHub） */
@@ -1771,6 +1800,22 @@ function showRkResult(r,coin){const[,mm,dd]=r.date.split('-');
   $('ydBody').innerHTML=rkRows(r)+(coin?`<div class="ydCoin"><i class="coinI"></i>1位のごほうび　コイン ＋${coin}枚</div>`:'');
   $('ydOv').classList.add('on')}
 $('ydOk').onclick=()=>$('ydOv').classList.remove('on');
+
+/* おためし用のボタン */
+if(TEST){$('testSec').hidden=false;
+  const demo=(rank)=>{const names=['かあさん','たけ','つま','さとか'],me={pid:'me',name:myName(),c:3,avg:150+rank*12,rank};
+    const top=[1,2,3].map(r=>r===rank?me:{pid:'p'+r,name:names[r-1],c:3,avg:150+r*12,rank:r});return{ok:true,date:addDay(today(),-1),top,n:4,all:4,me}};
+  $('testSec').onclick=e=>{const b=e.target.closest('[data-tt]');if(!b)return;const t=b.dataset.tt;
+    if(t==='yd'){if(!rkSelf().code){info('本番のアプリで合言葉を入れていると出せます');return}
+      rkResult(addDay(today(),-1)).then(r=>{if(!r.ok){info('読み込めませんでした');return}if(!r.all){info('昨日のランキングはだれも参加していませんでした');return}showRkResult(r,0)}).catch(()=>info('つながりませんでした'))}
+    else if(t==='yd1')showRkResult(demo(1),COIN_RK1);
+    else if(t==='yd3')showRkResult(demo(3),0);
+    else if(t==='mk'){S.seen={kg:[],aw:[],bg:[],st:[],rec:0,cal:0};save();toast('ホームとページに印が出ます')}
+    else if(t==='aw'){const got=Object.keys(S.awards);let ids=got.slice(0,3);
+      if(!ids.length){const c=AW.slice(0,3);c.forEach(a=>S.awards[a.id]=today());ids=c.map(a=>a.id)}
+      S.kg.awp=S.kg.awp||{};ids.forEach(id=>S.kg.awp[id]=1);save();toast('称号のページに受け取れるコインが出ます')}
+    else if(t==='c10'){S.kg.t=(S.kg.t||0)+10;save();toast('コイン 10枚ふやしました（いま '+S.kg.t+'枚）')}
+    else if(t==='cap'){S.kg.dc=null;if(S.kg.ta3)delete S.kg.ta3[today()];save();toast('今日のコインの回数をもとにもどしました')}}}
 /* ---- 起動 ---- */
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S);
