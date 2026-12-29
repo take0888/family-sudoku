@@ -89,6 +89,7 @@ h1,h2{margin:0;font-weight:700;line-height:1.1}
 .kgbox .kgProg{margin-top:8px;font-size:15px;color:var(--sub)}
 .kgx{position:absolute;right:3px;bottom:2px;font-style:normal;font-size:13px;font-weight:700;background:#fffd;color:#6d4a10;border-radius:6px;padding:0 4px;line-height:1.4}
 #optGrid button,#optNum button{position:relative}
+.dl button small .chosen{display:block;width:92%;max-width:110px;height:auto;margin:3px auto 0}
 .aw li.cpend{position:relative;padding-right:74px}
 .awCoin{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:1px;font-weight:700;font-size:16px;color:#6d4a10;background:#fbf0cf;border:2px solid #d8b75a;border-radius:12px;padding:4px 8px;animation:awC 1.6s ease-in-out infinite}
 .awCoin small{font-size:11px;font-weight:700}
@@ -889,7 +890,7 @@ function renderHome(){
   const d=today();$('dayDate').textContent=fmtD(d);
   const ts=[];
   $('dailyList').innerHTML=[...Array(TA_N).keys()].map(i=>{const n=i+1,t=S.daily[d+':ta'+n],pk=S.taCur[d+':'+n],playing=!!pk;if(t!==undefined)ts.push(t);
-    return `<button data-dk="${n}" class="${t!==undefined?'done':''}">${n}問目<small>${t!==undefined?fmt(t):playing?'とちゅう '+fmt(pk.t):'挑戦する'}</small></button>`}).join('');
+    return `<button data-dk="${n}" class="${t!==undefined?'done':''}">${n}問目<small>${t!==undefined?fmt(t):playing?'とちゅう '+fmt(pk.t):TEST?'<img class="chosen" src="mk_chosen.webp" alt="挑戦求む">':'挑戦する'}</small></button>`}).join('');
   $('taAvg').innerHTML=ts.length?`${ts.length===TA_N?TA_N+'問の平均':'いまの平均（'+ts.length+'問）'} <b>${fmt(ts.reduce((a,b)=>a+b,0)/ts.length)}</b>`:'3問解いて、平均タイムで勝負！';
   $('taAvg').classList.toggle('all',ts.length===TA_N);$('toRk').hidden=!rkView();
   {const m=today().slice(0,7);$('calSub').textContent='今月 '+S.stamps.filter(d=>d.startsWith(m)).length+'日';
@@ -926,7 +927,6 @@ function markSeen(v){if(!NEWMARK||!S.seen)return;const n=S.seen;
 function setMk(el,cls,on){if(!el)return;let m=el.querySelector(':scope>.mk.'+cls);if(on&&!m){m=document.createElement('span');m.className='mk '+cls;m.setAttribute('aria-hidden','true');el.append(m)}else if(!on&&m)m.remove()}
 function renderMarks(){if(!NEWMARK||!S.seen)return;
   setMk($('toSkn'),'mkNew',NW.kg().length>0);setMk($('toCal2'),'mkBulb',NW.cal());
-  {const d=today(),tried=[1,2,3].some(n=>S.daily[d+':ta'+n]!==undefined||S.taCur[d+':'+n]);setMk(document.querySelector('#home .daily'),'mkChosen',!tried)}
   setMk($('toAwd'),'mkDot',NW.aw().length>0);setMk($('toCol'),'mkDot',NW.bg().length+NW.st().length>0);setMk($('toRec'),'mkDot',NW.rec())}
 const nwSet=k=>new Set(NEWMARK&&S.seen?NW[k]().map(String):[]);
 
@@ -1159,7 +1159,7 @@ function finish(){
   $('clT').textContent=(g.ta?'タイムアタック '+g.ta+'問目':lvOf(k).name)+'　'+fmt(t);
   $('clNew').textContent=isNew?'自己ベスト更新！':'';
   $('clNext').dataset.k=k;
-  const nextTa=0&&g.ta?[...Array(TA_N).keys()].map(i=>i+1).find(n=>S.daily[g.daily+':ta'+n]===undefined&&g.daily===today()):0;
+  const nextTa=TEST&&g.ta?[...Array(TA_N).keys()].map(i=>i+1).find(n=>S.daily[g.daily+':ta'+n]===undefined&&g.daily===today()):0;
   $('clNext').dataset.ta=nextTa||'';$('clNext').hidden=!!g.ta&&!nextTa;$('clNext').textContent=nextTa?nextTa+'問目へ':'もう一問';
   const imgs=[...$('clStamps').children],angs=(S.gacha[gk+':a'])||[];
   const show=()=>{imgs.forEach((im,i)=>im.style.setProperty('--ang',(angs[i]??-12)+'deg'));save();renderHome();$('clear').classList.add('on');se('clear')};
@@ -1491,7 +1491,7 @@ $('recList').onclick=e=>{
 $('clHome').onclick=()=>{$('clear').classList.remove('on');show('home')};
 $('clGot').onclick=e=>{const b=e.target.closest('.go');if(!b)return;$('clear').classList.remove('on');show('home');const v=b.dataset.go;
   if(v==='skn'||v==='gacha'){show('skn');renderSkin();$('lockNote').textContent='';if(v==='gacha')kgOpen()}else $('toCol').click()};
-$('clNext').onclick=e=>{$('clear').classList.remove('on');newGame(e.target.dataset.k)};
+$('clNext').onclick=e=>{$('clear').classList.remove('on');const ta=+e.target.dataset.ta;if(ta)openTA(ta);else newGame(e.target.dataset.k)};
 addEventListener('keydown',e=>{if(!$('game').classList.contains('on'))return;
   if(/^[1-9]$/.test(e.key))put(+e.key);else if(e.key==='Backspace'||e.key==='Delete')put(0)});
 addEventListener('pagehide',save);
