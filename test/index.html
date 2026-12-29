@@ -27,6 +27,67 @@ h1,h2{margin:0;font-weight:700;line-height:1.1}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:10px 18px;border-radius:14px;background:var(--paper);border:2px solid var(--thin);font-weight:700;font-size:19px}
 .btn.main{background:var(--shu);border-color:var(--shu);color:#fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#torii-release-demo{width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 0 8px}
+#torii-release-demo .torii-stage{width:min(100%,432px);max-width:calc((100svh - 64px) * .5625);aspect-ratio:9/16;position:relative;isolation:isolate;overflow:hidden;border-radius:12px;background:#0c1c22;color:#fff5dc;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 9px 30px #0004}
+#torii-release-demo .torii-world,#torii-release-demo .torii-art,#torii-release-demo .torii-canvas,#torii-release-demo .torii-shade,#torii-release-demo .torii-flash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#torii-release-demo .torii-world{transform-origin:50% 45.2%;transform:scale(1);transition:transform .95s cubic-bezier(.55,.05,.7,.25),filter .95s}
+#torii-release-demo .torii-art{display:block;object-fit:fill}
+#torii-release-demo .torii-shade{background:linear-gradient(180deg,transparent 70%,rgba(3,16,22,.15) 78%,rgba(3,12,19,.83) 100%)}
+#torii-release-demo .torii-touch{position:absolute;z-index:3;inset:0;width:100%;height:100%;border:0;background:transparent;padding:0;border-radius:0;touch-action:none}
+#torii-release-demo .torii-touch:focus-visible{outline:2px solid #fff5c6;outline-offset:-3px}
+#torii-release-demo .torii-prompt{position:absolute;bottom:8.4%;left:2%;right:2%;text-align:center;text-shadow:0 2px 9px #000,0 2px 16px #000;pointer-events:none;transition:opacity .3s;z-index:4}
+#torii-release-demo .torii-instruction{letter-spacing:.10em;font-size:17px;font-weight:500}
+#torii-release-demo .torii-hint{letter-spacing:.07em;font-family:system-ui,sans-serif;margin-top:9px;font-size:11px;color:#dcefe9}
+#torii-release-demo .torii-stage.opening .torii-world{transform:scale(1);filter:brightness(1.09) saturate(1.07)}
+#torii-release-demo .torii-stage.opening .torii-prompt{opacity:0}
+#torii-release-demo .torii-stage.opening .torii-touch,#torii-release-demo .torii-stage.playing .torii-touch,#torii-release-demo .torii-stage.finished .torii-touch{pointer-events:none}
+#torii-release-demo .torii-stage.playing .torii-prompt,#torii-release-demo .torii-stage.finished .torii-prompt{opacity:0}
+#torii-release-demo .torii-movie{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:3;opacity:0;pointer-events:none;background:#07121b}
+#torii-release-demo .torii-movie.visible{opacity:1}
+#torii-release-demo .torii-resume{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:#0a1b22c7;font-size:12px;color:#f8e9c8}
+#torii-release-demo .torii-resume[hidden]{display:none}
+#torii-release-demo .torii-resume button{font:500 15px system-ui;color:#ffefc3;border:1px solid #bda46c;background:#133137;border-radius:5px;min-height:44px;padding:9px 22px}
+#torii-release-demo .torii-test{width:min(100%,432px);max-width:calc((100svh - 64px) * .5625);display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 8px;color:#aabfc2;font-size:12px}
+#torii-release-demo .torii-test select{min-height:40px;max-width:67%;font:14px system-ui;color:#e9e5d8;background:#10252d;border:1px solid #36505a;border-radius:6px;padding:4px 7px}
+#torii-release-demo .torii-test select:disabled{opacity:.55}
+#torii-release-demo .torii-end{pointer-events:none}
+#torii-release-demo .torii-stage.finished .torii-end{pointer-events:auto}
+#torii-release-demo .torii-end-title{max-width:92%}
+@media(max-width:480px){#torii-release-demo .torii-stage{border-radius:0}}
+#torii-release-demo .torii-flash{z-index:5;background:radial-gradient(ellipse at 50% 45%,#fffef7 0%,#e3ffff 24%,#97d7ca 68%,#f4d29c 100%);opacity:0;transition:opacity .18s ease-in-out}
+#torii-release-demo .torii-end{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center;background:radial-gradient(ellipse at 50% 44%,#123d45c7,#061119f5 82%);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+#torii-release-demo .torii-stage.finished .torii-end{opacity:1;visibility:visible}
+#torii-release-demo .torii-end-title{font-size:26px;letter-spacing:.36em;color:#fff1ca;text-shadow:0 0 20px #edce8e}
+#torii-release-demo .torii-end-caption{font-size:12px;color:#c5e4e3;letter-spacing:.07em}
+#torii-release-demo .torii-retry{font:500 14px inherit;font-family:inherit;color:#fff3cf;border:1px solid #c5a66c;background:#142a2a;border-radius:4px;min-height:44px;padding:10px 24px;margin-top:19px;letter-spacing:.1em}
+#kgOv{position:fixed;inset:0;z-index:600;background:#070f15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overscroll-behavior:contain}
+#kgOv[hidden]{display:none}
+#kgOv .kgTop{width:min(100%,432px);max-width:calc((100svh - 64px) * .5625);display:flex;justify-content:space-between;align-items:center;padding:0 8px;color:#dcefe9;font-size:15px;min-height:46px}
+#kgOv .kgTop button{font:500 16px system-ui;color:#ffefc3;border:1px solid #bda46c;background:#133137;border-radius:8px;min-height:44px;padding:6px 18px}
+#kgOv .kgTop button[disabled]{opacity:.35}
+#torii-release-demo{padding:0}
+#torii-release-demo .torii-end{gap:6px;padding:14px}
+#torii-release-demo .kgRar{font-size:28px;letter-spacing:.3em;color:#fff1ca;text-shadow:0 0 20px #edce8e}
+#torii-release-demo .kgRar.R{color:#cfe6ff;text-shadow:0 0 18px #4aa0ff,0 0 32px #2d6fd6}
+#torii-release-demo .kgRar.U{color:#ffe08a;text-shadow:0 0 18px #ffc93a,0 0 36px #ff9d00}
+#torii-release-demo .kgPic{width:62%;aspect-ratio:1;background:#fbf7ee;border-radius:10px;box-shadow:0 0 0 3px #c5a66c,0 0 30px #edce8e88;display:grid;place-items:center;overflow:hidden;margin:6px 0}
+#torii-release-demo .kgPic.R{box-shadow:0 0 0 3px #5b9cf0,0 0 34px #4aa0ffaa}
+#torii-release-demo .kgPic.U{box-shadow:0 0 0 3px #f2c14e,0 0 40px #ffc93acc}
+#torii-release-demo .kgPic>img{width:100%;height:100%;object-fit:contain}
+#torii-release-demo .kgPic .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;width:90%}
+#torii-release-demo .kgPic .nums img{width:100%}
+#torii-release-demo .kgKind{font-size:16px;color:#fff3cf;letter-spacing:.08em}
+#torii-release-demo .kgNew{font-size:15px;color:#c5e4e3;font-family:system-ui,sans-serif}
+#torii-release-demo .kgBtns{display:flex;flex-direction:column;gap:8px;width:80%;margin-top:8px}
+#torii-release-demo .kgBtns button{font:500 17px system-ui;color:#fff3cf;border:1px solid #c5a66c;background:#142a2a;border-radius:8px;min-height:48px;padding:8px 12px}
+#torii-release-demo .kgBtns .kgUse{background:#8a6a2a;border-color:#e6c77e}
+#torii-release-demo .kgBtns button[hidden]{display:none}
+.kgbox .kgCnt{font-size:20px;margin:4px 0 10px}.kgbox .kgCnt b{font-size:30px;color:var(--shu)}
+.kgbox .kgGo{width:100%;font-size:20px;min-height:56px}.kgbox .kgGo[disabled]{opacity:.45}
+.kgbox .kgProg{margin-top:8px;font-size:15px;color:var(--sub)}
+.kgx{position:absolute;right:3px;bottom:2px;font-style:normal;font-size:13px;font-weight:700;background:#fffd;color:#6d4a10;border-radius:6px;padding:0 4px;line-height:1.4}
+#optGrid button,#optNum button{position:relative}
+
 </style>
 </head>
 <body>
@@ -295,6 +356,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 </section>
 <section id="skn" class="view pg">
   <div class="sbar"><button data-back>‹ もどる</button><b>着せ替え</b></div>
+  <div class="sec kgbox" id="kgBox" hidden><h2>着せ替えガチャ</h2><div class="kgCnt" id="kgCnt"></div><button class="btn main kgGo" id="kgGo">ガチャを引く</button><p class="note">問題を1問解くと、1回引けます。</p><div class="kgProg" id="kgProg"></div></div>
   <div id="skinHome"></div>
   <button class="btn back2" data-back>‹ もどる</button>
 </section>
@@ -484,6 +546,37 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
   <div class="row2"><button class="btn" id="clHome">もどる</button><button class="btn main" id="clNext">もう一問</button></div>
 </div></div>
 
+
+<div id="kgOv" hidden>
+ <div class="kgTop"><span id="kgLeft"></span><button type="button" id="kgClose">とじる</button></div>
+ <div id="torii-release-demo">
+  <div class="torii-stage">
+    <div class="torii-world">
+      <img class="torii-art" alt="" data-src="gacha/torii.webp" draggable="false">
+      <canvas class="torii-canvas" aria-hidden="true"></canvas>
+    </div>
+    <div class="torii-shade"></div>
+    <video class="torii-movie" data-kind="normal" data-src="gacha/normal.mp4" preload="auto" playsinline webkit-playsinline disablepictureinpicture></video>
+    <video class="torii-movie" data-kind="fox" data-src="gacha/fox.mp4" preload="auto" playsinline webkit-playsinline disablepictureinpicture></video>
+    <video class="torii-movie" data-kind="phoenix" data-src="gacha/phoenix.mp4" preload="auto" playsinline webkit-playsinline disablepictureinpicture></video>
+    <video class="torii-movie" data-kind="goddess" data-src="gacha/goddess.mp4" preload="auto" playsinline webkit-playsinline disablepictureinpicture></video>
+    <div class="torii-resume" hidden><button type="button">動画を再生する</button><span class="torii-resume-message"></span></div>
+    <div class="torii-flash"></div>
+    <button type="button" class="torii-touch cursor-interaction" aria-label="画面に触れて自由に動かし、指を離すと召喚"></button>
+    <div class="torii-prompt" aria-live="polite">
+      <div class="torii-instruction">魔法陣に触れる</div>
+      <div class="torii-hint">タップでも、なぞっても</div>
+    </div>
+    <div class="torii-end" aria-hidden="true">
+      <div class="kgRar"></div>
+      <div class="kgPic"></div>
+      <div class="kgKind"></div>
+      <div class="kgNew"></div>
+      <div class="kgBtns"><button type="button" class="kgUse">これを使う</button><button type="button" class="torii-retry cursor-interaction">もう一回引く</button><button type="button" class="kgBack">着せ替えにもどる</button></div>
+    </div>
+  </div>
+ </div>
+</div>
 <script>
 {
 const LV=[
@@ -573,6 +666,20 @@ const AWID={};AW.forEach(a=>AWID[a.id]=a);
 /* 着せ替えの解放条件（称号のid） */
 const UNLOCK_NUM={1:'n10',2:'s3',3:'Le10',4:'s7',5:'n30'},UNLOCK_GRID={1:'n1',2:'n60',3:'s14',4:'n100',5:'n150',6:'s21',7:'n200',8:'s30',9:'n250',10:'s45',11:'n300',12:'s60',13:'n350'};
 const GRID_IMG={1:'grid_brush.webp',2:'grid_sakura.webp',3:'grid_double.webp',4:'grid_shu.webp',5:'grid_fuji.webp',6:'grid_nami.webp',7:'grid_musubi.webp',8:'grid_hana.webp',9:'grid_sakura2.webp',10:'grid_asa.webp',11:'grid_ryu.webp',12:'grid_take.webp',13:'grid_chidori.webp'},GRID_NAMES=TEST?['ふつう','筆','桜','二重線','朱','藤','青海波','水引','花筆','桜結び','麻の葉','流水','竹','千鳥']:['ふつう','筆'];
+/* 着せ替えガチャ（おためし版のみ）：1問解くと1回。確率と当たりの種類はユーザーの希望なので、変えるときは要確認 */
+const GACHA=TEST;
+const GRID_M={"15": 0.027, "16": 0.027, "18": 0.0333, "19": 0.0379, "20": 0.029, "21": 0.0511},GRID_COLOR={26:'#d6457c',27:'#1d3a8a',28:'#c28f00'};
+if(GACHA){for(let i=1;i<=12;i++)GRID_IMG[13+i]='grid_g'+String(i).padStart(2,'0')+'.webp';
+  ['pink','blue','yellow'].forEach((c,i)=>{GRID_IMG[29+i]='grid_brush_'+c+'.webp';GRID_IMG[32+i]='grid_double_'+c+'.webp'})}
+const GRID_N=GACHA?35:GRID_NAMES.length,NUM_N=GACHA?23:5;
+const gridThumb=n=>!n?'thumb_grid_plain.webp':GRID_COLOR[n]?'thumb_grid_plain_'+['pink','blue','yellow'][n-26]+'.webp':'thumb_'+GRID_IMG[n];
+const gridM=n=>GRID_M[n]||.0254;
+const KG_RATE={N:55,R:40,U:5},KG_RAR={"g1": "N", "n1": "N", "g12": "R", "g9": "R", "g8": "R", "g7": "R", "g6": "N", "g11": "N", "g14": "R", "g15": "R", "g17": "R", "g16": "U", "g18": "U", "g19": "U", "g20": "R", "g21": "R", "g23": "U", "g22": "U", "g25": "U", "g24": "U", "n3": "R", "n10": "R", "n11": "R", "n12": "U", "n13": "R", "n16": "U", "n17": "R", "n19": "R", "n18": "U", "n23": "R", "n5": "R"};
+const kgId=(t,n)=>t==='n'?'n'+n:(n<=25?'g'+n:'c'+(n-25));
+const KG_ITEMS=[...[...Array(34).keys()].map(i=>({t:'g',n:i+1})),...[...Array(23).keys()].map(i=>({t:'n',n:i+1}))].map(x=>({...x,id:kgId(x.t,x.n)}));
+const kgRar=id=>KG_RAR[id]||'N';
+const kgHas=(t,n)=>!!(S.kg&&S.kg.own[kgId(t,n)]);
+
 const stampUrl=i=>i>600?'stamp/u'+(i-600)+'.webp':i>500?'stamp/r'+(i-500)+'.webp':i>400?'stamp/n'+(i-400)+'.webp':i>300?'stamp/s'+(i-300)+'.webp':i>200?'stamp/b'+(i-200)+'.webp':i>100?'stamp/k'+String(i-100).padStart(2,'0')+'.webp':'stamp/'+i+'.webp';
 let sel=-1,memoMode=false,undo=[],tick=null,calOff=0,openAll={};
 
@@ -649,6 +756,7 @@ function renderHome(){
   $('taAvg').innerHTML=ts.length?`${ts.length===TA_N?TA_N+'問の平均':'いまの平均（'+ts.length+'問）'} <b>${fmt(ts.reduce((a,b)=>a+b,0)/ts.length)}</b>`:'3問解いて、平均タイムで勝負！';
   $('taAvg').classList.toggle('all',ts.length===TA_N);$('toRk').hidden=!rkOn();
   {const m=today().slice(0,7);$('calSub').textContent='今月 '+S.stamps.filter(d=>d.startsWith(m)).length+'日';
+   if(GACHA)$('toSkn').querySelector('small').textContent=S.kg.t?'ガチャ のこり'+S.kg.t+'回':'数字ボタン・罫線';
    const n=S.skin&&S.skin.num;$('sknPrev').innerHTML=n?[1,2,3].map(k=>`<img src="num/${n}_${k}.webp" alt="">`).join(''):'<i>1</i><i>2</i><i>3</i>'}
   const td=today(),tsE=$('todayStamp');
   if(S.stamps.includes(td)&&S.stampImg[td]){if(tsE.hidden){tsE.classList.add('pon')}tsE.src=stampUrl(S.stampImg[td]);tsE.style.setProperty('--ang',((S.stampAng||{})[td]??-12)+'deg');tsE.hidden=false}else tsE.hidden=true;
@@ -661,11 +769,13 @@ function renderSnd(){
   $('optBgm').innerHTML=sw('bgm');$('optSe').innerHTML=sw('se');
   $('optKid').innerHTML=['オン','オフ'].map((t,n)=>`<button data-v="${n?0:1}" class="${(S.kid?0:1)===n?'on':''}">${t}</button>`).join('');
 }
-const numOk=n=>!n||S.test||!!S.awards[UNLOCK_NUM[n]],gridOk=n=>!n||S.test||!!S.awards[UNLOCK_GRID[n]];
+const numOk=n=>!n||S.test||(GACHA?kgHas('n',n):!!S.awards[UNLOCK_NUM[n]]),gridOk=n=>!n||S.test||(GACHA?kgHas('g',n):!!S.awards[UNLOCK_GRID[n]]);
 const awName=id=>(AWID[id]||{}).desc||'';
 function renderSkin(){renderSnd();
-  $('optNum').innerHTML=[0,1,2,3,4,5].map(n=>`<button data-num="${n}" class="${S.skin.num===n?'on':''}${numOk(n)?'':' lock'}" aria-label="数字ボタン ${n||'ふつう'}">${n?`<img src="num/${n}_5.webp" alt="">`:'5'}</button>`).join('');
-  $('optGrid').innerHTML=GRID_NAMES.map((t,n)=>`<button data-grid="${n}" class="${TEST?'gth ':''}${S.skin.grid===n?'on':''}${gridOk(n)?'':' lock'}">${TEST?`<img src="${n?'thumb_'+GRID_IMG[n]:'thumb_grid_plain.webp'}" alt="" loading="lazy">`:''}<span>${t}</span></button>`).join('');
+  const cnt=(t,n)=>GACHA&&n&&(S.kg.own[kgId(t,n)]||0)>1?`<em class="kgx">×${S.kg.own[kgId(t,n)]}</em>`:'';
+  $('optNum').innerHTML=[...Array(NUM_N+1).keys()].map(n=>`<button data-num="${n}" class="${S.skin.num===n?'on':''}${numOk(n)?'':' lock'}" aria-label="数字ボタン ${n||'ふつう'}">${n?`<img src="num/${n}_5.webp" alt="" loading="lazy">`:'5'}${cnt('n',n)}</button>`).join('');
+  $('optGrid').innerHTML=[...Array(GRID_N).keys()].map(n=>`<button data-grid="${n}" class="${TEST?'gth ':''}${S.skin.grid===n?'on':''}${gridOk(n)?'':' lock'}">${TEST?`<img src="${gridThumb(n)}" alt="" loading="lazy">`:''}${GACHA&&!GRID_NAMES[n]?'':`<span>${GRID_NAMES[n]}</span>`}${cnt('g',n)}</button>`).join('');
+  if(GACHA)kgRender();
   $('optGrid').classList.toggle('thumbs',TEST);
 }
 function renderCal(){
@@ -715,7 +825,7 @@ function loadImgs(urls){
 function fitBoard(){
   const g=$('game');if(!g.classList.contains('on'))return;
   const b=$('board'),fude=b.classList.contains('fude');
-  const w=g.clientWidth-8,want=w*(fude?.945:1);
+  const w=g.clientWidth-8,want=w*(fude?(1-2*gridM(S.skin.grid))-.004:1);
   const av=()=>innerHeight-$('topP').offsetHeight-$('botP').offsetHeight-8-8-8-6;
   g.classList.remove('tight','tight2');
   if(av()<want*.94)g.classList.add('tight');
@@ -737,7 +847,9 @@ async function openGame(){
   $('lvName').textContent=S.cur.ta?'タイムアタック '+S.cur.ta:lvOf(S.cur.lv).name;$('msg').textContent='';renderHint();
   $('memoBtn').classList.toggle('on',memoMode);$('memoSt').textContent=memoMode?'オン':'オフ';
   $('board').classList.toggle('fude',!!GRID_IMG[S.skin.grid]);
-  $('board').innerHTML=Array.from({length:81},(_,i)=>`<div class="c" data-i="${i}" role="gridcell"></div>`).join('')+(GRID_IMG[S.skin.grid]?`<img class="gridimg" src="${GRID_IMG[S.skin.grid]}" alt="">`:'');
+  {const gc=GRID_COLOR[S.skin.grid],bs=$('board').style;if(gc){bs.setProperty('--line',gc);bs.setProperty('--thin',gc+'88')}else{bs.removeProperty('--line');bs.removeProperty('--thin')}}
+  {const m=gridM(S.skin.grid),o=(-m/(1-2*m)*100).toFixed(3)+'%',z=(100/(1-2*m)).toFixed(3)+'%';
+  $('board').innerHTML=Array.from({length:81},(_,i)=>`<div class="c" data-i="${i}" role="gridcell"></div>`).join('')+(GRID_IMG[S.skin.grid]?`<img class="gridimg" src="${GRID_IMG[S.skin.grid]}" alt=""${GRID_M[S.skin.grid]?` style="left:${o};top:${o};width:${z};height:${z}"`:''}>`:'')}
 
   $('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}" aria-label="${n}">${sk?`<img src="num/${sk}_${n}.webp" alt="${n}">`:n}</button>`).join('');
   renderBoard();show('game');fitBoard();
@@ -820,7 +932,7 @@ function finish(){
   const prev=S.hist.filter(h=>h.lv===k).map(h=>h.t);
   const isNew=prev.length>0&&t<Math.min(...prev);
   const r0=rankOf(points());
-  const h={lv:k,t,d,at:Date.now()};if(g.daily){h.daily=g.daily;S.daily[g.daily+(g.ta?':ta'+g.ta:':'+k)]=t}S.hist.push(h);
+  const h={lv:k,t,d,at:Date.now()};if(g.daily){h.daily=g.daily;S.daily[g.daily+(g.ta?':ta'+g.ta:':'+k)]=t}S.hist.push(h);if(GACHA){S.kg.t=(S.kg.t||0)+1}
   if(g.ta&&g.daily&&!g.cheat)rkQueue(g.daily,g.ta,t);
   const isAnniv=annivToday();
   /* ハンコのガチャ：難しさごとに1日1回（達人は2個）、タイムアタックは3問ぜんぶ解いて1回。
@@ -856,8 +968,9 @@ function finish(){
     for(const id of checkAwards())newIds.push(id)}
   for(const id of newIds){const a=AWID[id];if(!a)continue;
     got.push(a.hid?`<li class="sp"><span>隠し称号！<b>${esc(a.name)}</b>${a.desc}</span></li>`:`<li><span>称号<b>${esc(a.name)}</b>${a.desc}</span></li>`);
-    for(const [n,u] of Object.entries(UNLOCK_NUM))if(u===id)got.push(TEST?`<li class="item"><img src="num/${n}_5.webp" alt="" style="height:48px"><span>🎁 着せ替えがふえた<b>数字ボタン</b></span><button class="go" data-go="skn">着せ替えへ</button></li>`:`<li><img src="num/${n}_5.webp" alt="" style="height:48px"><span>着せ替え<b>数字ボタンが解放</b>設定で選べます</span></li>`);
-    for(const [n,u] of Object.entries(UNLOCK_GRID))if(u===id&&GRID_NAMES[n])got.push(TEST?`<li class="item"><span>🎁 着せ替えがふえた<b>${GRID_NAMES[n]}の罫線</b></span><button class="go" data-go="skn">着せ替えへ</button></li>`:`<li><span>着せ替え<b>筆の罫線が解放</b>設定で選べます</span></li>`)}
+    if(!GACHA)for(const [n,u] of Object.entries(UNLOCK_NUM))if(u===id)got.push(TEST?`<li class="item"><img src="num/${n}_5.webp" alt="" style="height:48px"><span>🎁 着せ替えがふえた<b>数字ボタン</b></span><button class="go" data-go="skn">着せ替えへ</button></li>`:`<li><img src="num/${n}_5.webp" alt="" style="height:48px"><span>着せ替え<b>数字ボタンが解放</b>設定で選べます</span></li>`);
+    if(!GACHA)for(const [n,u] of Object.entries(UNLOCK_GRID))if(u===id&&GRID_NAMES[n])got.push(TEST?`<li class="item"><span>🎁 着せ替えがふえた<b>${GRID_NAMES[n]}の罫線</b></span><button class="go" data-go="skn">着せ替えへ</button></li>`:`<li><span>着せ替え<b>筆の罫線が解放</b>設定で選べます</span></li>`)}
+  if(GACHA)got.push(`<li class="item"><span>🎁 着せ替えガチャ<b>1回引けるようになりました（のこり${S.kg.t}回）</b></span><button class="go" data-go="gacha">ガチャへ</button></li>`);
   if(nb)got.push(TEST?`<li class="item"><img src="thumb/${String(nb).padStart(2,'0')}.webp" alt=""><span>🎁 背景がふえた${BG_RARE.includes(nb)?'（レア）':''}<b>新しい背景</b></span><button class="go" data-go="col">コレクションへ</button></li>`:`<li${BG_RARE.includes(nb)?' class="sp"':''}><img src="thumb/${String(nb).padStart(2,'0')}.webp" alt=""><span>背景${BG_RARE.includes(nb)?'（レア）':''}<b>新しい背景をもらった</b>コレクションで見られます</span></li>`);
   const ms=MILESTONES.includes(S.hist.length);
   $('clear').classList.toggle('party',ms);$('clMs').textContent=ms?`祝　${S.hist.length}問達成！`:'';
@@ -1065,14 +1178,14 @@ $('dlgYes').onclick=()=>{$('dlg').classList.remove('on');$('dlgNo').hidden=false
 let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1300)}
 
 /* ---- 音 ---- */
-let ac=null,bgm=null,master=null;
+let ac=null,bgm=null,master=null,kgOn=false;
 function audioStart(){
   try{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(A){ac=new A();const c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=6;master=ac.createGain();master.gain.value=2.5;master.connect(c).connect(ac.destination)}}if(ac&&ac.state==='suspended')ac.resume()}catch(e){}
   bgmUpdate();
 }
 function bgmUpdate(){
   try{
-    if(S.snd.bgm&&!document.hidden){
+    if(S.snd.bgm&&!document.hidden&&!kgOn){
       if(!bgm){bgm=new Audio('bgm.mp3');bgm.loop=true;bgm.volume=.22}
       if(bgm.paused)bgm.play().catch(()=>{});
     }else if(bgm&&!bgm.paused)bgm.pause();
@@ -1123,12 +1236,12 @@ $('profEdit').onclick=()=>openProf(true);
 {let tc=0,tt=0;document.querySelector('#home h1').onclick=()=>{const n=Date.now();tc=n-tt<800?tc+1:1;tt=n;
   if(tc>=7){tc=0;S.test=!S.test;save();info(S.test?'テストモード：すべて解放しました':'テストモードを終わりました');renderHome()}}}
 $('optNum').onclick=e=>{const b=e.target.closest('[data-num]');if(!b)return;const n=+b.dataset.num;
-  if(!numOk(n)){$('lockNote').textContent='🔒 「'+awName(UNLOCK_NUM[n])+'」でつかえるようになります';return}
+  if(!numOk(n)){$('lockNote').textContent=GACHA?'🔒 ガチャで当たると使えます':'🔒 「'+awName(UNLOCK_NUM[n])+'」でつかえるようになります';return}
   $('lockNote').textContent='';S.skin.num=n;save();renderSkin();preloadAll();toast('変更しました')};
 $('optKid').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.kid=b.dataset.v==='1';save();renderSnd();se('btn');toast('変更しました')};
 $('optBgm').onclick=$('optSe').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.snd[b.dataset.k]=b.dataset.v==='1';save();renderSnd();bgmUpdate();se('btn');toast('変更しました')};
 $('optGrid').onclick=e=>{const b=e.target.closest('[data-grid]');if(!b)return;const n=+b.dataset.grid;
-  if(!gridOk(n)){$('lockNote').textContent='🔒 「'+awName(UNLOCK_GRID[n])+'」でつかえるようになります';return}
+  if(!gridOk(n)){$('lockNote').textContent=GACHA?'🔒 ガチャで当たると使えます':'🔒 「'+awName(UNLOCK_GRID[n])+'」でつかえるようになります';return}
   $('lockNote').textContent='';S.skin.grid=n;save();renderSkin();preloadAll();toast('変更しました')};
 
 $('gBack').onclick=()=>show('home');
@@ -1161,7 +1274,7 @@ $('recList').onclick=e=>{
     ask(h.d.slice(5).replace('-','月')+'日 '+fmt(h.t)+' の記録を消しますか？','消す',()=>{S.hist.splice(ix,1);save();renderRec()})}};
 $('clHome').onclick=()=>{$('clear').classList.remove('on');show('home')};
 $('clGot').onclick=e=>{const b=e.target.closest('.go');if(!b)return;$('clear').classList.remove('on');show('home');const v=b.dataset.go;
-  if(v==='skn'){show('skn');renderSkin();$('lockNote').textContent=''}else $('toCol').click()};
+  if(v==='skn'||v==='gacha'){show('skn');renderSkin();$('lockNote').textContent='';if(v==='gacha')kgOpen()}else $('toCol').click()};
 $('clNext').onclick=e=>{$('clear').classList.remove('on');newGame(e.target.dataset.k)};
 addEventListener('keydown',e=>{if(!$('game').classList.contains('on'))return;
   if(/^[1-9]$/.test(e.key))put(+e.key);else if(e.key==='Backspace'||e.key==='Delete')put(0)});
@@ -1255,12 +1368,166 @@ async function checkVer(){if(!onNew||TEST)return;try{const r=await fetch('versio
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('game').classList.contains('on'))checkVer()});
 setTimeout(checkVer,800);
 if(onNew&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---- 着せ替えガチャ（演出はGPT作の試作をそのまま使用。抽選と結果の表示だけアプリ側に差し替え） ---- */
+let kgOpen=()=>{},kgRender=()=>{};
+if(GACHA)(()=>{
+const ov=$('kgOv');
+const KG_VID={N:'normal',R:'fox'},RLAB={N:'ノーマル',R:'レア',U:'ウルトラレア'};
+function kgPull(){
+  const r=Math.random()*(KG_RATE.N+KG_RATE.R+KG_RATE.U);let k=r<KG_RATE.U?'U':r<KG_RATE.U+KG_RATE.R?'R':'N';
+  let pool=KG_ITEMS.filter(i=>kgRar(i.id)===k);if(!pool.length){k='N';pool=KG_ITEMS.filter(i=>kgRar(i.id)==='N')}
+  const it=pool[Math.floor(Math.random()*pool.length)];
+  /* 動画を流す前に結果を保存しておく（途中で閉じても当たりは消えない・二重にもらえない） */
+  S.kg.t=Math.max(0,(S.kg.t||0)-1);S.kg.own[it.id]=(S.kg.own[it.id]||0)+1;
+  S.kg.log.push({id:it.id,r:k,at:Date.now()});if(S.kg.log.length>300)S.kg.log.shift();save();
+  return {it,k,count:S.kg.own[it.id],video:KG_VID[k]||(Math.random()<.5?'phoenix':'goddess')};
+}
+kgRender=()=>{const b=$('kgBox');b.hidden=false;const t=S.kg.t||0;
+  $('kgCnt').innerHTML=t?`のこり <b>${t}</b> 回`:'いまは引けません';$('kgGo').disabled=!t;$('kgGo').textContent=t?'ガチャを引く':'1問解くと引けます';
+  const own=KG_ITEMS.filter(i=>S.kg.own[i.id]).length;$('kgProg').textContent=`あつめた着せ替え　${own} ／ ${KG_ITEMS.length}`};
+$('kgGo').onclick=()=>{if(S.kg.t>0)kgOpen()};
+
+const root=document.getElementById('torii-release-demo');
+const stage=root.querySelector('.torii-stage'), art=root.querySelector('.torii-art'), canvas=root.querySelector('.torii-canvas'), touch=root.querySelector('.torii-touch');
+const instruction=root.querySelector('.torii-instruction'), hint=root.querySelector('.torii-hint'), flash=root.querySelector('.torii-flash'), end=root.querySelector('.torii-end'), retry=root.querySelector('.torii-retry');
+const ctx=canvas.getContext('2d'), patch=document.createElement('canvas'), pc=patch.getContext('2d');
+const mode={value:'random',disabled:false}, videos=Object.fromEntries([...root.querySelectorAll('.torii-movie')].map(v=>[v.dataset.kind,v]));const resume=root.querySelector('.torii-resume'), resumeButton=resume.querySelector('button'), resumeMessage=resume.querySelector('span');
+let selected=null, currentVideo=null, sequence=0, loadTimer=null, revealTimer=null, releaseStamp=0, prize=null;
+for(const v of Object.values(videos)){v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.controls=false;v.loop=false;}
+
+const tau=Math.PI*2;let w=0,h=0,dpr=1,cx=0,cy=0,r=0,patchReady=false,patchR=0;
+let active=null,total=0,shown=0,angle=0,last=performance.now(),elapsed=0,phase='idle',openAt=0,tip=null,trail=[],sparks=[],timers=[],audio=null,raf=0;
+let reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rand=(a,b)=>a+(b-a)*Math.random(), clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const rain=Array.from({length:43},()=>({x:Math.random(),y:Math.random(),speed:rand(.39,.85),length:rand(.018,.049),alpha:rand(.025,.10)}));
+const motes=Array.from({length:40},()=>({a:rand(0,tau),d:rand(.20,.52),v:rand(.10,.36),size:rand(.6,1.75),p:rand(0,tau)}));
+function resize(){let box=stage.getBoundingClientRect();w=box.width;h=box.height;dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);cx=w*.5;cy=h*.452;r=w*.319;patchR=w*.194;}
+new ResizeObserver(resize).observe(stage);resize();
+function setupPatch(){if(!art.naturalWidth)return;let iw=art.naturalWidth,ih=art.naturalHeight,sourceR=iw*.194,size=384;patch.width=patch.height=size;pc.clearRect(0,0,size,size);pc.drawImage(art,iw*.5-sourceR,ih*.452-sourceR,sourceR*2,sourceR*2,0,0,size,size);let mask=pc.createRadialGradient(size/2,size/2,size*.27,size/2,size/2,size*.5);mask.addColorStop(0,'#fff');mask.addColorStop(.5,'rgba(255,255,255,.92)');mask.addColorStop(1,'rgba(255,255,255,0)');pc.globalCompositeOperation='destination-in';pc.fillStyle=mask;pc.fillRect(0,0,size,size);pc.globalCompositeOperation='source-over';patchReady=true}
+art.addEventListener('load',setupPatch);
+function glow(x,y,rad,alpha,color){if(alpha<=0||rad<=0)return;let g=ctx.createRadialGradient(x,y,0,x,y,rad);g.addColorStop(0,'rgba('+color+','+alpha+')');g.addColorStop(.22,'rgba('+color+','+(alpha*.52)+')');g.addColorStop(1,'rgba('+color+',0)');ctx.fillStyle=g;ctx.fillRect(x-rad,y-rad,rad*2,rad*2)}
+function ring(radius,start,endAngle,width,color,blur){ctx.beginPath();ctx.arc(cx,cy,radius,start,endAngle,endAngle<start);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.shadowColor=color;ctx.shadowBlur=blur;ctx.stroke();ctx.shadowBlur=0}
+function pointAt(a,rad=r){return {x:cx+Math.cos(a)*rad,y:cy+Math.sin(a)*rad}}
+function addSparks(x,y,n,big=false){for(let i=0;i<n;i++){if(sparks.length>240)break;let a=rand(0,tau),v=rand(.03,big?.55:.16)*w;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(.25,big?1.5:.7),max:1,size:rand(.5,big?2.9:1.5),warm:Math.random()>.23})}}
+function draw(now){
+ if(ov.hidden){raf=0;return}
+ const dt=Math.min(.035,(now-last)/1000);last=now;if(phase==='video'||phase==='finished'){raf=requestAnimationFrame(draw);return}elapsed+=dt;shown+=(total-shown)*Math.min(1,dt*16);let power=clamp(shown/(tau*.91),0,1);
+ const opening=phase==='opening'||phase==='finished', op=opening?clamp((now-openAt)/1000,0,1.6):0;
+ const speed=reduced?0:.10+power*1.8+(opening?op*3:0);angle+=dt*speed;
+ ctx.clearRect(0,0,w,h);if(w<1||h<1){raf=requestAnimationFrame(draw);return}
+ if(patchReady){ctx.save();ctx.translate(cx,cy);ctx.rotate(-angle);ctx.drawImage(patch,-patchR,-patchR,patchR*2,patchR*2);ctx.restore()}
+ ctx.save();ctx.globalCompositeOperation='screen';
+ if(!reduced){for(const a of rain){a.y=(a.y+a.speed*dt)%1;let x=(a.x-a.y*.039+.05)*w,y=a.y*h;ctx.strokeStyle='rgba(185,220,234,'+a.alpha+')';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-w*.013,y+h*a.length);ctx.stroke()}}
+ glow(cx,cy,w*.33,.10+power*.22+op*.3,'106,239,235');
+ for(const m of motes){let distance=w*(m.d + .014*Math.sin(elapsed*1.5+m.p));let a=m.a+elapsed*m.v+angle*.22;let x=cx+Math.cos(a)*distance,y=cy+Math.sin(a)*distance;let alpha=(.20+.23*Math.sin(elapsed*2+m.p))*(1+power*.7);if(alpha>0){ctx.fillStyle='rgba(255,233,181,'+alpha+')';ctx.beginPath();ctx.arc(x,y,m.size*w/432,0,tau);ctx.fill()}}
+ if(power>.005){
+  // Fluid arcs rotate in opposite directions as the portal charges.
+  for(let i=0;i<3;i++){let a=angle*(i%2?-.77:1.1)+i*2.0;let rr=r*(.57+i*.16);ring(rr,a,a+.9+power*.8,1.0+power*2,'rgba(140,248,246,'+(.14+power*.44)+')',7+power*5)}
+  ring(r,0,tau,5+power*4,'rgba(255,192,79,'+(.09+power*.29)+')',15);
+  ring(r,0,tau,1.8+power*1.6,'rgba(255,245,204,'+(.16+power*.60)+')',7);
+  for(let i=0;i<3;i++){let a=angle*1.7+i*tau/3;ring(r,a-.42,a,2.5+power*1.4,'rgba(255,247,212,'+(.35+power*.55)+')',10);let p=pointAt(a);glow(p.x,p.y,w*.052,.35*power,'255,225,144')}
+
+ }
+ if(active===null&&total===0&&phase==='idle'&&!reduced){
+  let a=-Math.PI/2+elapsed*.66,p=pointAt(a);
+  ring(r,a-.39,a,1.35,'rgba(255,239,176,.82)',6);
+  glow(p.x,p.y,w*.045,.43,'255,225,154');ctx.fillStyle='#fff3ce';ctx.beginPath();ctx.arc(p.x,p.y,2,0,tau);ctx.fill();
+ }
+ trail=trail.filter(p=>now-p.at<610);
+ if(trail.length>1){
+  for(let i=1;i<trail.length;i++){const p=trail[i],q=trail[i-1];if(q.id!==p.id)continue;const a=clamp(1-(now-p.at)/610,0,1);ctx.lineCap='round';ctx.lineWidth=1.7+a*3;ctx.strokeStyle='rgba(193,255,250,'+(a*.76)+')';ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(p.x,p.y);ctx.stroke()}
+ }
+ if(tip&&active!==null){glow(tip.x,tip.y,w*.095,.32,'157,255,250');glow(tip.x,tip.y,w*.039,.71,'255,247,183')}
+ for(const s of sparks){s.life-=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vx*=Math.exp(-dt*1.5);s.vy*=Math.exp(-dt*1.5);let a=clamp(s.life*1.8,0,1);ctx.fillStyle=s.warm?'rgba(255,228,164,'+a+')':'rgba(151,253,254,'+a+')';ctx.beginPath();ctx.arc(s.x,s.y,s.size*w/432,0,tau);ctx.fill()}
+ sparks=sparks.filter(s=>s.life>0);
+ if(opening){
+  for(let i=0;i<3;i++){let p=op-i*.11;if(p>0&&p<1){ring(r*(.74+p*1.5),0,tau,3*(1-p)+.7,'rgba(255,232,171,'+(1-p)*.9+')',12)}}
+  glow(cx,cy,w*(.25+op*.62),Math.min(.95,.44+op*.5),'222,255,245');
+  // Radial streaks emphasize forward motion into the portal.
+  for(let i=0;i<20;i++){let a=i*tau/20+angle*.09,rr=w*(.08+op*.32+(i%4)*.022),p=pointAt(a,rr),q=pointAt(a,rr+w*(.03+op*.13));ctx.strokeStyle='rgba(220,255,244,'+Math.max(0,(.42-op*.18))+')';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}
+ }
+ ctx.restore();raf=requestAnimationFrame(draw);
+}
+function pos(e){let b=stage.getBoundingClientRect();return {x:(e.clientX-b.left)*w/b.width,y:(e.clientY-b.top)*h/b.height}}
+function wakeAudio(){try{let A=window.AudioContext||window.webkitAudioContext;if(A&&!audio)audio=new A();if(audio&&audio.state==='suspended')audio.resume().catch(()=>{})}catch{}}
+function sound(){try{if(!audio||audio.state!=='running')return;let seconds=1.05,b=audio.createBuffer(1,Math.floor(audio.sampleRate*seconds),audio.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++){let p=i/d.length;d[i]=(Math.random()*2-1)*Math.sin(p*Math.PI)**2*.36}let src=audio.createBufferSource(),filter=audio.createBiquadFilter(),g=audio.createGain(),n=audio.currentTime;src.buffer=b;filter.type='bandpass';filter.Q.value=.65;filter.frequency.setValueAtTime(380,n);filter.frequency.exponentialRampToValueAtTime(3300,n+.62);filter.frequency.exponentialRampToValueAtTime(650,n+1);g.gain.value=.55;src.connect(filter);filter.connect(g);g.connect(audio.destination);src.start()}catch{}}
+
+function clearPlaybackTimers(){clearTimeout(loadTimer);clearTimeout(revealTimer);loadTimer=revealTimer=null}
+function showResume(message){resumeMessage.textContent=message;resume.hidden=false;flash.style.opacity='0';}
+function revealVideo(v,n){
+ if(v!==currentVideo||sequence!==n||phase!=='opening')return;
+ clearPlaybackTimers();resume.hidden=true;
+ const wait=Math.max(0,145-(performance.now()-releaseStamp));
+ revealTimer=setTimeout(()=>{if(v!==currentVideo||sequence!==n||phase!=='opening')return;phase='video';stage.classList.add('playing');v.classList.add('visible');flash.style.opacity='0'},wait);
+}
+function playSelected(){
+ const v=currentVideo,n=sequence;if(!v)return;resume.hidden=true;
+ if(phase==='opening')flash.style.opacity='1';
+ try{const promise=v.play();if(promise&&promise.catch)promise.catch(()=>{if(n===sequence&&v===currentVideo&&phase!=='finished')showResume('もう一度タップして再生')})}catch{showResume('再生できませんでした')}
+ clearTimeout(loadTimer);loadTimer=setTimeout(()=>{if(n===sequence&&v===currentVideo&&phase==='opening')showResume('動画の読み込みを待っています')},6500);
+}
+
+function showPrize(note){const p=prize;if(!p)return;const it=p.it;
+  root.querySelector('.kgRar').textContent=RLAB[p.k];root.querySelector('.kgRar').className='kgRar '+p.k;
+  const pic=root.querySelector('.kgPic');pic.className='kgPic '+p.k;
+  pic.innerHTML=it.t==='n'?`<div class="nums">${[1,2,3,4,5,6,7,8,9].map(d=>`<img src="num/${it.n}_${d}.webp" alt="">`).join('')}</div>`:`<img src="${GRID_IMG[it.n]||gridThumb(it.n)}" alt="">`;
+  root.querySelector('.kgKind').textContent=it.t==='n'?'数字ボタン':'罫線';
+  root.querySelector('.kgNew').textContent=note||(p.count===1?'はじめて手に入れました！':`もう持っています（${p.count}こめ）`);
+  const t=S.kg.t||0;retry.hidden=!t;retry.textContent=`もう一回引く（のこり${t}回）`;
+  const use=root.querySelector('.kgUse'),on=it.t==='n'?S.skin.num===it.n:S.skin.grid===it.n;use.disabled=on;use.textContent=on?'使っています':'これを使う';
+  $('kgLeft').textContent='のこり '+t+' 回';$('kgClose').disabled=false;
+}
+function finish(v){if(v!==currentVideo||!['opening','video'].includes(phase))return;clearPlaybackTimers();phase='finished';stage.classList.add('finished');resume.hidden=true;end.setAttribute('aria-hidden','false');flash.style.opacity='0';showPrize();}
+for(const v of Object.values(videos)){
+ v.addEventListener('playing',()=>{if(v!==currentVideo)return;resume.hidden=true;if(phase==='opening')revealVideo(v,sequence)});
+ v.addEventListener('ended',()=>finish(v));
+ v.addEventListener('error',()=>{if(v!==currentVideo)return;clearPlaybackTimers();phase='finished';stage.classList.add('finished');flash.style.opacity='0';end.setAttribute('aria-hidden','false');resume.hidden=true;showPrize('動画は再生できませんでしたが、当たりはもらえています')});
+ v.addEventListener('pause',()=>{if(v===currentVideo&&phase==='video'&&!v.ended)showResume('動画を再開できます')});
+}
+resumeButton.addEventListener('click',playSelected);
+function complete(){
+ if(phase!=='idle')return;if(!(S.kg.t>0)){instruction.textContent='いまは引けません';return}
+ phase='opening';openAt=performance.now();releaseStamp=openAt;sequence++;prize=kgPull();selected=prize.video;currentVideo=videos[selected];total=tau;active=null;tip=null;touch.disabled=true;mode.disabled=true;stage.classList.add('opening');instruction.textContent='召喚';hint.textContent='';
+ $('kgClose').disabled=true;$('kgLeft').textContent='のこり '+S.kg.t+' 回';
+ try{currentVideo.muted=!S.snd.se;currentVideo.currentTime=0}catch{}
+ flash.style.opacity='1';
+ for(let i=0;i<10;i++){let p=pointAt(i*tau/10);addSparks(p.x,p.y,7,true)}
+ // Called synchronously from the release gesture for iOS/Safari media policies.
+ playSelected();
+}
+let strokeID=0;
+touch.addEventListener('pointerdown',e=>{if(phase!=='idle'||active!==null||e.button>0)return;wakeAudio();e.preventDefault();let p=pos(e);active=e.pointerId;touch.setPointerCapture(e.pointerId);tip=p;total=tau*.76;strokeID++;trail.push({...p,at:performance.now(),id:strokeID});instruction.textContent='指を離すと召喚';hint.textContent='触れている間は自由になぞれます';addSparks(p.x,p.y,10)});
+touch.addEventListener('pointermove',e=>{if(active!==e.pointerId||phase!=='idle')return;let p=pos(e);if(!tip||Math.hypot(p.x-tip.x,p.y-tip.y)>1){trail.push({...p,at:performance.now(),id:strokeID});if(trail.length>130)trail.shift();addSparks(p.x,p.y,2)}tip=p;});
+function release(e){if(active!==e.pointerId||phase!=='idle')return;let id=e.pointerId;active=null;tip=null;complete();if(touch.hasPointerCapture(id))touch.releasePointerCapture(id)}
+function cancel(e){if(active!==e.pointerId)return;active=null;tip=null;total=0;trail=[];instruction.textContent='魔法陣に触れる';hint.textContent='タップでも、なぞっても';if(touch.hasPointerCapture(e.pointerId))touch.releasePointerCapture(e.pointerId)}
+touch.addEventListener('pointerup',release);touch.addEventListener('pointercancel',cancel);touch.addEventListener('lostpointercapture',cancel);
+touch.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&phase==='idle'){e.preventDefault();wakeAudio();complete()}});
+
+function reset(){
+ sequence++;clearPlaybackTimers();timers.forEach(clearTimeout);timers=[];phase='idle';active=null;tip=null;total=shown=0;angle=0;trail=[];sparks=[];prize=null;
+ stage.classList.remove('finished','opening','playing');end.setAttribute('aria-hidden','true');flash.style.opacity='0';resume.hidden=true;
+ const old=currentVideo;currentVideo=null;selected=null;if(old){old.pause();try{old.currentTime=0}catch{}}
+ for(const v of Object.values(videos))v.classList.remove('visible');
+ mode.disabled=false;touch.disabled=false;instruction.textContent='魔法陣に触れる';hint.textContent='タップでも、なぞっても';
+ $('kgLeft').textContent='のこり '+(S.kg.t||0)+' 回';$('kgClose').disabled=false;
+}
+retry.addEventListener('click',()=>{if(S.kg.t>0)reset()});
+function close(){if(phase==='opening'||phase==='video')return;reset();ov.hidden=true;kgOn=false;bgmUpdate();renderSkin();renderHome()}
+$('kgClose').onclick=close;root.querySelector('.kgBack').onclick=close;
+root.querySelector('.kgUse').onclick=()=>{const it=prize&&prize.it;if(!it)return;if(it.t==='n')S.skin.num=it.n;else S.skin.grid=it.n;save();preloadAll();showPrize();toast('変更しました')};
+kgOpen=()=>{if(!(S.kg.t>0))return;
+  if(!art.getAttribute('src'))art.src=art.dataset.src;
+  for(const v of Object.values(videos))if(!v.getAttribute('src')){v.src=v.dataset.src;v.load()}
+  reset();ov.hidden=false;kgOn=true;bgmUpdate();last=performance.now();if(!raf)raf=requestAnimationFrame(draw);setTimeout(resize,0)};
+})();
+
 /* ---- 起動 ---- */
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S);
 const start=d=>{load();if(d&&d.hist)S=d;S.skin=S.skin||{num:0,grid:0};S.daily=S.daily||{};if(!S.profile&&!location.hash.startsWith('#move='))setTimeout(()=>openProf(false),300);S.taCur=S.taCur||{};S.anniv=(S.anniv||[]).filter(a=>a.bday);
   for(const k in S.taCur)if(k.slice(0,10)!==today())delete S.taCur[k];
-  if(S.cur&&S.cur.ta){S.taCur[S.cur.daily+':'+S.cur.ta]=S.cur;S.cur=S.freeCur||null;S.freeCur=null}S.snd=S.snd||{bgm:true,se:true};initRewards();S.stampImg=S.stampImg||{};
+  if(S.cur&&S.cur.ta){S.taCur[S.cur.daily+':'+S.cur.ta]=S.cur;S.cur=S.freeCur||null;S.freeCur=null}S.snd=S.snd||{bgm:true,se:true};S.kg=S.kg||{t:0,own:{},log:[]};initRewards();S.stampImg=S.stampImg||{};
   if(!S.pid){S.pid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);save()}
   $('testTag').hidden=!TEST;
   {const NEWUI=TEST;document.body.classList.toggle('newmenu',NEWUI);$('menuBig').hidden=!NEWUI;$('kidSec').hidden=!NEWUI;
