@@ -506,6 +506,18 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 #dlgText{white-space:pre-line}
 .row2:has(#dlgNo[hidden]){grid-template-columns:1fr}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#skPrev .box{width:min(92vw,420px);text-align:center}
+#skPrev .spT{font-size:20px;font-weight:700;margin-bottom:10px}
+#skPrev .spT .R{color:#2d6fd6}#skPrev .spT .U{color:#b8860b}#skPrev .spT .N{color:var(--sub)}
+#skPrev .spPic{width:100%;aspect-ratio:1;background:var(--paper);border:2px solid var(--thin);border-radius:12px;display:grid;place-items:center;overflow:hidden}
+#skPrev .spPic img.g{width:100%;height:100%;object-fit:contain}
+#skPrev .spPic.n{aspect-ratio:auto;padding:18px 8px}
+#skPrev .spPic .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;width:96%}
+#skPrev .spPic .nums img{width:100%}
+#skPrev .spPic .big5{font-size:120px;font-weight:700;color:var(--ai)}
+#skPrev .spN{margin:10px 0 12px;font-size:16px;color:var(--sub)}
+#skPrev .row2:has(#spYes[hidden]){grid-template-columns:1fr}
+
 .row2:has(#clNext[hidden]){grid-template-columns:1fr}
 #clear .box{padding-top:28px;max-height:92vh;overflow:auto}
 .got{list-style:none;margin:0 0 16px;padding:0;text-align:start}
@@ -566,6 +578,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
   <div class="pstage"><svg id="pZone" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45.5" fill="none" stroke="#e6dccb" stroke-width="7"/><path d="M29.29 5.59 A49 49 0 0 1 70.71 5.59 L67.75 11.94 A42 42 0 0 0 32.25 11.94Z" fill="#f5cf3f"/><path d="M41.49 1.74 A49 49 0 0 1 58.51 1.74 L57.29 8.64 A42 42 0 0 0 42.71 8.64Z" fill="#f39a2b"/><path d="M47.44 1.07 A49 49 0 0 1 52.56 1.07 L52.20 8.06 A42 42 0 0 0 47.80 8.06Z" fill="#df3b2f"/><line x1="50" y1="1" x2="50" y2="13" stroke="#3a2a1c" stroke-width="1.2"/><g id="pHit" visibility="hidden"><polygon points="50,0.5 47.6,-4 52.4,-4" transform="translate(0 4.5)" fill="#1a6fd0"/><line x1="50" y1="1" x2="50" y2="14" stroke="#1a6fd0" stroke-width="1.4"/></g></svg><img id="pSeal" src="stamp/seal.webp" alt="印鑑"><img id="pRes" alt="" hidden></div>
   <p class="pjudge brush" id="pJudge"></p>
 </div></div>
+<div class="ov" id="skPrev"><div class="box"><div class="spT" id="spT"></div><div class="spPic" id="spPic"></div><p class="spN" id="spN"></p><div class="row2"><button class="btn" id="spNo">もどる</button><button class="btn main" id="spYes">着せ替える</button></div></div></div>
 <div class="ov" id="dlg"><div class="box"><p id="dlgText"></p><div class="row2"><button class="btn" id="dlgNo">やめる</button><button class="btn main" id="dlgYes">はい</button></div></div></div>
 <div class="ov" id="wait"><div class="box"><p>準備しています…</p></div></div>
 <div class="ov" id="clear"><div class="box">
@@ -1302,11 +1315,31 @@ $('profEdit').onclick=()=>openProf(true);
 {let tc=0,tt=0;document.querySelector('#home h1').onclick=()=>{const n=Date.now();tc=n-tt<800?tc+1:1;tt=n;
   if(tc>=7){tc=0;S.test=!S.test;save();info(S.test?'テストモード：すべて解放しました':'テストモードを終わりました');renderHome()}}}
 $('optNum').onclick=e=>{const b=e.target.closest('[data-num]');if(!b)return;const n=+b.dataset.num;
+  if(GACHA){skPreview('n',n);return}
   if(!numOk(n)){$('lockNote').textContent=GACHA?'🔒 ガチャで当たると使えます':'🔒 「'+awName(UNLOCK_NUM[n])+'」でつかえるようになります';return}
   $('lockNote').textContent='';if(NEWMARK&&S.seen&&n)S.seen.kg.push(kgId('n',n));S.skin.num=n;save();renderSkin();preloadAll();toast('変更しました')};
+
+/* 着せ替え（ガチャ版）：タップすると大きく見せて、着せ替えるか選んでもらう。見たら赤丸は消す */
+const plainSvg=c=>{const th=c||'#3a312a',tn=c?c+'88':'#c9bca5';let l='';for(let i=1;i<9;i++){const x=(4+i*92/9).toFixed(2),w=i%3?.35:1;
+  l+=`<line x1="${x}" y1="4" x2="${x}" y2="96" stroke="${i%3?tn:th}" stroke-width="${w}"/><line x1="4" y1="${x}" x2="96" y2="${x}" stroke="${i%3?tn:th}" stroke-width="${w}"/>`}
+  return `<svg viewBox="0 0 100 100" style="width:100%;height:100%"><rect x="4" y="4" width="92" height="92" fill="none" stroke="${th}" stroke-width="1.2" rx="1"/>${l}</svg>`};
+function skPreview(t,n){const ok=t==='n'?numOk(n):gridOk(n),id=n?kgId(t,n):'',rk=n?kgRar(id):'N',R={N:'ノーマル',R:'レア',U:'ウルトラレア'};
+  if(NEWMARK&&S.seen&&n&&!S.seen.kg.includes(id)){S.seen.kg.push(id);save();renderSkin()}
+  $('spT').innerHTML=`${t==='n'?'数字ボタン':'罫線'}　<span class="${rk}">${n?R[rk]:'はじめから'}</span>`;
+  $('spPic').classList.toggle('n',t==='n');
+  $('spPic').innerHTML=t==='n'?(n?`<div class="nums">${[1,2,3].map(d=>`<img src="num/${n}_${d}.webp" alt="${d}">`).join('')}</div>`:'<div class="big5">123</div>')
+    :GRID_IMG[n]&&!GRID_COLOR[n]?`<img class="g" src="${GRID_IMG[n]}" alt="">`:plainSvg(GRID_COLOR[n]);
+  const on=t==='n'?S.skin.num===n:S.skin.grid===n,c=n?(S.kg.own[id]||0):0;
+  $('spN').textContent=!ok?'🔒 ガチャで当たると使えます':on?'いま使っています':c>1?`${c}こ持っています`:'';
+  $('spYes').hidden=!ok||on;
+  $('spYes').onclick=()=>{if(t==='n')S.skin.num=n;else S.skin.grid=n;save();$('skPrev').classList.remove('on');renderSkin();preloadAll();toast('着せ替えました')};
+  $('skPrev').classList.add('on')}
+$('spNo').onclick=()=>$('skPrev').classList.remove('on');
+$('skPrev').onclick=e=>{if(e.target.id==='skPrev')$('skPrev').classList.remove('on')};
 $('optKid').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.kid=b.dataset.v==='1';save();renderSnd();se('btn');toast('変更しました')};
 $('optBgm').onclick=$('optSe').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.snd[b.dataset.k]=b.dataset.v==='1';save();renderSnd();bgmUpdate();se('btn');toast('変更しました')};
 $('optGrid').onclick=e=>{const b=e.target.closest('[data-grid]');if(!b)return;const n=+b.dataset.grid;
+  if(GACHA){skPreview('g',n);return}
   if(!gridOk(n)){$('lockNote').textContent=GACHA?'🔒 ガチャで当たると使えます':'🔒 「'+awName(UNLOCK_GRID[n])+'」でつかえるようになります';return}
   $('lockNote').textContent='';if(NEWMARK&&S.seen&&n)S.seen.kg.push(kgId('g',n));S.skin.grid=n;save();renderSkin();preloadAll();toast('変更しました')};
 
