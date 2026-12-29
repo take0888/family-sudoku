@@ -724,7 +724,7 @@ function finish(){
   const isNew=prev.length>0&&t<Math.min(...prev);
   const r0=rankOf(points());
   const h={lv:k,t,d,at:Date.now()};if(g.daily){h.daily=g.daily;S.daily[g.daily+(g.ta?':ta'+g.ta:':'+k)]=t}S.hist.push(h);
-  if(g.ta&&g.daily)rkQueue(g.daily,g.ta,t);
+  if(g.ta&&g.daily&&!g.cheat)rkQueue(g.daily,g.ta,t);
   const isAnniv=annivToday();
   /* ハンコのガチャ：難しさごとに1日1回（達人は2個）、タイムアタックは3問ぜんぶ解いて1回。
      ノーマル60%・レア35%・ウルトラレア5%。誕生日はその日の最初の1個が祝。
@@ -1024,7 +1024,7 @@ $('eraseBtn').onclick=()=>put(0);
 let mc=0,mt=0;
 function memoCheat(){const n=Date.now();mc=n-mt<700?mc+1:1;mt=n;
   if(mc>=15&&S.cur){mc=0;const g=S.cur;for(let i=0;i<81;i++)if(!g.val[i])g.memo[i]=1<<g.sol[i];
-    memoMode=false;$('memoBtn').classList.remove('on');$('memoSt').textContent='オフ';save();renderBoard();toast('答えをメモに入れました');return true}
+    g.cheat=1;memoMode=false;$('memoBtn').classList.remove('on');$('memoSt').textContent='オフ';save();renderBoard();toast('答えをメモに入れました');return true}
   return false}
 /* 確認用の裏コマンド2：メモを10秒長押しすると、答えを1マスだけ残して全部埋める */
 let lpT=0,lpDone=false;
@@ -1034,7 +1034,7 @@ mb.addEventListener('pointerdown',()=>{lpDone=false;clearTimeout(lpT);lpT=setTim
   if(empty.length<2){toast('残りが1マスです');lpDone=true;return}
   const keep=empty[Math.floor(Math.random()*empty.length)];
   for(const i of empty)if(i!==keep){g.val[i]=g.sol[i];g.memo[i]=0}
-  undo=[];sel=keep;lpDone=true;save();renderBoard();toast('1マスだけ残しました')},10000)});
+  g.cheat=1;undo=[];sel=keep;lpDone=true;save();renderBoard();toast('1マスだけ残しました')},10000)});
 for(const ev of ['pointerup','pointerleave','pointercancel'])mb.addEventListener(ev,()=>clearTimeout(lpT));
 mb.addEventListener('contextmenu',e=>e.preventDefault());
 $('memoBtn').onclick=()=>{if(lpDone){lpDone=false;return}if(memoCheat())return;se('btn');memoMode=!memoMode;$('memoBtn').classList.toggle('on',memoMode);$('memoSt').textContent=memoMode?'オン':'オフ'};
