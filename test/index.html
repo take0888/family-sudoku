@@ -151,7 +151,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 .c.h{background:var(--hl)}
 .c.same{background:var(--hl2)}
 .c.s{background:var(--sel);box-shadow:inset 0 0 0 3px var(--shu)}
-.c.hnt{animation:hintGlow 1.1s ease-in-out infinite}
+.c.hnt,.c.hnt.s{background:#ffe066;box-shadow:inset 0 0 0 4px #e0a800;animation:hintGlow 1.1s ease-in-out infinite}
 @keyframes hintGlow{0%,100%{background:#fff3b0;box-shadow:inset 0 0 0 3px #e0a800}50%{background:#ffe066;box-shadow:inset 0 0 0 5px #e0a800}}
 .c.bad{color:var(--shu);text-decoration:underline wavy}
 .memo{position:absolute;inset:1px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font-size:calc(var(--cell,40px)*.29);line-height:1;color:light-dark(#4a4038,#d8ccb6);font-weight:700}
@@ -729,12 +729,20 @@ function findHint(g){
   for(let i=0;i<81;i++)if(!v[i]){let m=0b1111111110;
     for(let j=0;j<81;j++)if(v[j]&&(R(j)===R(i)||C(j)===C(i)||B(j)===B(i)))m&=~(1<<v[j]);cand[i]=m}
   const pc=m=>{let c=0;for(let d=1;d<=9;d++)if(m&(1<<d))c++;return c};
-  const hits=new Set();
-  for(let i=0;i<81;i++)if(!v[i]&&pc(cand[i])===1)hits.add(i);
-  const units=[];for(let k=0;k<9;k++){units.push([...Array(9)].map((_,x)=>k*9+x));units.push([...Array(9)].map((_,x)=>x*9+k));
-    units.push([...Array(9)].map((_,x)=>(Math.floor(k/3)*3+Math.floor(x/3))*9+(k%3)*3+x%3))}
-  for(const u of units)for(let d=1;d<=9;d++){const ps=u.filter(i=>!v[i]&&cand[i]&(1<<d));if(ps.length===1)hits.add(ps[0])}
-  const a=[...hits];if(a.length)return{i:a[Math.floor(Math.random()*a.length)]};
+  /* 見つけやすい順：①縦・横・ブロックのどれかが残り1マス ②ブロックの中でその数字が入れる所が1つ
+     ③縦か横の列でその数字が入れる所が1つ ④そのマスに入れられる数字が1つ。同じ順位なら、まわりが多く埋まっている所 */
+  const rowU=k=>[...Array(9)].map((_,x)=>k*9+x),colU=k=>[...Array(9)].map((_,x)=>x*9+k),
+    boxU=k=>[...Array(9)].map((_,x)=>(Math.floor(k/3)*3+Math.floor(x/3))*9+(k%3)*3+x%3);
+  const filled=u=>u.filter(i=>v[i]).length;
+  const best={};const put=(i,rank)=>{if(best[i]===undefined||rank<best[i])best[i]=rank};
+  for(let k=0;k<9;k++)for(const u of [rowU(k),colU(k),boxU(k)])if(filled(u)===8)put(u.find(i=>!v[i]),0);
+  for(let k=0;k<9;k++){
+    for(let d=1;d<=9;d++){let ps=boxU(k).filter(i=>!v[i]&&cand[i]&(1<<d));if(ps.length===1)put(ps[0],1)}
+    for(const u of [rowU(k),colU(k)])for(let d=1;d<=9;d++){const ps=u.filter(i=>!v[i]&&cand[i]&(1<<d));if(ps.length===1)put(ps[0],2)}}
+  for(let i=0;i<81;i++)if(!v[i]&&pc(cand[i])===1)put(i,3);
+  const ks=Object.keys(best).map(Number);
+  if(ks.length){const score=i=>best[i]*100-Math.max(filled(rowU(R(i))),filled(colU(C(i))),filled(boxU(B(i))));
+    ks.sort((a,b)=>score(a)-score(b));const top=ks.filter(i=>score(i)===score(ks[0]));return{i:top[Math.floor(Math.random()*top.length)]}}
   const e=[];for(let i=0;i<81;i++)if(!v[i])e.push(i);
   e.sort((x,y)=>pc(cand[x])-pc(cand[y]));return e.length?{i:e[0]}:null}
 function renderHint(){const g=S.cur,on=HINT_ON&&!!g;$('hintBtn').hidden=!on;$('botP').style.setProperty('--tn',on?4:3);
