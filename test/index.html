@@ -567,8 +567,8 @@ add('隠し称号','hR2','運まで天才！','2問続けてレアなものが�
 const MILESTONES=[100,500,1000];
 const AWID={};AW.forEach(a=>AWID[a.id]=a);
 /* 着せ替えの解放条件（称号のid） */
-const UNLOCK_NUM={1:'n10',2:'s3',3:'Le10',4:'s7',5:'n30'},UNLOCK_GRID={1:'n1',2:'n60',3:'s14',4:'n100'};
-const GRID_IMG={1:'grid_brush.webp',2:'grid_sakura.webp',3:'grid_double.webp',4:'grid_shu.webp'},GRID_NAMES=TEST?['ふつう','筆','桜','二重線','朱']:['ふつう','筆'];
+const UNLOCK_NUM={1:'n10',2:'s3',3:'Le10',4:'s7',5:'n30'},UNLOCK_GRID={1:'n1',2:'n60',3:'s14',4:'n100',5:'n150',6:'s21',7:'n200',8:'s30'};
+const GRID_IMG={1:'grid_brush.webp',2:'grid_sakura.webp',3:'grid_double.webp',4:'grid_shu.webp',5:'grid_fuji.webp',6:'grid_nami.webp',7:'grid_musubi.webp',8:'grid_hana.webp'},GRID_NAMES=TEST?['ふつう','筆','桜','二重線','朱','藤','青海波','水引','花筆']:['ふつう','筆'];
 const stampUrl=i=>i>600?'stamp/u'+(i-600)+'.webp':i>500?'stamp/r'+(i-500)+'.webp':i>400?'stamp/n'+(i-400)+'.webp':i>300?'stamp/s'+(i-300)+'.webp':i>200?'stamp/b'+(i-200)+'.webp':i>100?'stamp/k'+String(i-100).padStart(2,'0')+'.webp':'stamp/'+i+'.webp';
 let sel=-1,memoMode=false,undo=[],tick=null,calOff=0,openAll={};
 
