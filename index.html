@@ -1120,6 +1120,12 @@ function importMove(txt){let d=null;try{d=JSON.parse(decodeURIComponent(escape(a
     const keep={pid:S.pid,fam:S.fam};S=Object.assign({},d,{pid:keep.pid||d.pid,fam:keep.fam||d.fam});save();location.replace(location.pathname)})}
 $('moveIn').onclick=()=>importMove($('movePaste').value);
 
+/* 自動で最新にする：開いたときと、アプリに戻ってきたときに、新しい版があれば読み直す */
+const VER='20261229104444';
+async function checkVer(){if(!onNew)return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();
+  if(v&&v!==VER&&new URLSearchParams(location.search).get('v')!==v){save();location.replace(location.pathname+'?v='+encodeURIComponent(v))}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('game').classList.contains('on'))checkVer()});
+setTimeout(checkVer,800);
 if(onNew&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---- 起動 ---- */
 const hot=window.claude?.hot;
