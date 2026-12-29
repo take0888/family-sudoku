@@ -265,7 +265,7 @@ body.newmenu .menu #toCal{display:none}body.newmenu .menu #toSet{grid-column:aut
 .note{font-size:13px;color:var(--sub);margin-top:14px;text-align:center}
 </style>
 <section id="home" class="view on">
-  <div class="coinRow" id="coinRow" hidden><button class="coinBox" id="coinBox" aria-label="コイン"><i class="coinI"></i><b id="coinN">0</b></button></div>
+  <div class="coinRow" id="coinRow" hidden><button class="coinBox" id="coinBox" aria-label="コイン・ガチャ"><i class="coinI" aria-hidden="true"></i><b id="coinN">0</b>枚<span class="fs-coin-label">ガチャ</span></button></div>
   <header>
     <h1><img class="ttl" src="brush_title.webp" alt="family数独"></h1>
   <div id="testTag" hidden style="text-align:center;font-weight:700;color:#fff;background:#c0392b;border-radius:10px;padding:4px 10px;margin:6px auto 0;width:fit-content">おためし版（記録は別・ランキングは見るだけ）</div>
@@ -473,7 +473,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
   </div>
   <div class="sec" id="kidSec" hidden>
     <h2>こどもモード</h2>
-    <div class="lab">こどもが遊ぶときにオンにします（中身は準備中です）</div><div class="opts sw" id="optKid"></div>
+    <div class="lab">こどもが遊ぶときにオンにします。最初から入っている数字が3つ多く、ヒントが3回使えます（大人は1回）</div><div class="opts sw" id="optKid"></div>
   </div>
   <div class="sec">
     <h2>音</h2>
@@ -664,7 +664,19 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
   <p class="pjudge brush" id="pJudge"></p>
 </div></div>
 <div class="ov" id="skPrev"><div class="box"><div class="spT" id="spT"></div><div class="spPic" id="spPic"></div><p class="spN" id="spN"></p><div class="row2"><button class="btn" id="spNo">もどる</button><button class="btn main" id="spYes">着せ替える</button></div></div></div>
-<div class="ov" id="ydOv"><div class="box"><h2 class="ydT" id="ydT"></h2><div class="ydBody" id="ydBody"></div><button class="btn main" id="ydOk" style="width:100%;margin-top:12px">とじる</button></div></div>
+<div class="ov" id="ydOv" role="dialog" aria-modal="true" aria-labelledby="ydT">
+  <div class="box yd-sheet" tabindex="-1">
+    <div class="yd-inner">
+      <header class="yd-head">
+        <div id="ydDate" class="yd-date"></div>
+        <h2 id="ydT">結果発表</h2>
+        <p id="ydCount" class="yd-count"></p>
+      </header>
+      <div id="ydBody"></div>
+    </div>
+    <footer class="yd-footer"><button type="button" class="btn main" id="ydOk">とじる</button></footer>
+  </div>
+</div>
 <div class="ov" id="dlg"><div class="box"><p id="dlgText"></p><div class="row2"><button class="btn" id="dlgNo">やめる</button><button class="btn main" id="dlgYes">はい</button></div></div></div>
 <div class="ov" id="wait"><div class="box"><p>準備しています…</p></div></div>
 <div class="ov" id="clear"><div class="box">
@@ -711,6 +723,322 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
   </div>
  </div>
 </div>
+<style id="family-ui-20261230">
+/* family数独 / 2026-12-30 UI差分。既存styleの後ろに追加。 */
+:root {
+  --fs-red:#a73326; --fs-gold:#af8032; --fs-gold-light:#e6cc8e;
+  --fs-navy:#254d5b; --fs-shadow:0 3px 9px rgb(62 43 25/.11);
+}
+#home, #skn, #awd, #col, #calv, #rk {font-size:16px}
+#home .note,#skn .note,#awd .note,#col .note,#rk .lab {font-size:16px;line-height:1.5}
+:is(#home,#skn,#awd,#col,#calv,#rk) .sec {
+  border-color:light-dark(#c9b99f,#655744);
+  box-shadow:var(--fs-shadow);
+}
+:is(#skn,#awd,#col,#calv,#rk) .sbar {
+  border-bottom:1px solid var(--thin);
+  min-height:58px;
+}
+:is(#skn,#awd,#col,#calv,#rk) .sbar b {font-size:23px}
+:is(#home,#skn,#awd,#col,#calv,#rk) button:focus-visible {outline:3px solid var(--ai);outline-offset:2px}
+:is(#home,#skn,#awd,#col,#calv,#rk) button:not(:disabled):active {filter:brightness(.94);transform:translateY(1px)}
+/* ホーム：一番上にタイムアタック、その次に遊ぶ難度。 */
+#home {padding-top:12px}
+#home .coinRow {padding-top:0;margin-bottom:0}
+#home .coinBox {min-height:44px;padding:5px 11px;gap:7px;color:#674511;background:#fff7e2;box-shadow:0 2px 0 #b99b60}
+#home .coinBox .fs-coin-label {font-size:16px;border-left:1px solid #d5ba7e;padding-left:8px}
+#home header {padding:9px 0 10px}
+#home h1 .ttl {width:min(79vw,345px)}
+#home #testTag {font-size:16px;line-height:1.35}
+#home .rankrow {margin:4px 0 13px}
+#home .rankrow .rank {min-height:46px;font-size:17px}
+#home .daily {
+  padding:13px 12px 12px;
+  border:2px solid light-dark(#bb6652,#a85d49);
+  border-top:5px solid var(--fs-red);
+  box-shadow:0 5px 14px #5b322419;
+}
+#home .daily h2 {gap:5px;flex-wrap:wrap;font-size:20px;line-height:1.35}
+#home .daily h2 .cnt {font-size:16px}
+#home #taHint {width:44px;height:44px;min-width:44px;vertical-align:middle}
+#home .dl {gap:6px}
+#home .dl button {min-height:76px;background:light-dark(#f4eddb,#332b22);font-size:17px;padding:7px 3px}
+#home .dl button.done {background:light-dark(#f9e7d9,#472b22)}
+#home .dl .chosen {max-width:94px;width:98%}
+#home #taAvg {font-size:16px;line-height:1.45;margin-top:10px}
+#home #toRk {background-image:none;background:light-dark(#254d5b,#284f5c);color:#fff;border-color:#254d5b;min-height:48px;position:relative}
+#home #toRk::after {content:"›";position:absolute;right:13px;font-size:26px;font-family:system-ui}
+#home .free {border-left:4px solid var(--fs-red);padding-left:9px;font-size:20px}
+#home .levels {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0 15px}
+#home .lv {min-width:0;min-height:82px;padding:11px 9px;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;box-shadow:0 2px 0 light-dark(#c7b79d,#574936)}
+#home .lv b {width:100%;flex:none;align-items:center}
+#home .lv .lvi {max-width:100%;height:27px;object-fit:contain;object-position:left center}
+#home .lv .dots {gap:5px}
+#home .lv .dots i {width:11px;height:11px}
+#home .lv[data-k="e"] {border-left:5px solid #6c9482}
+#home .lv[data-k="n"] {border-left:5px solid #4b768a}
+#home .lv[data-k="h"] {border-left:5px solid #bc863b}
+#home .lv[data-k="x"] {border-left:5px solid #a73326}
+#home .menuBig {margin-top:14px;gap:9px}
+#home .menuBig .big {min-height:104px;gap:3px}
+#home .menuBig .big small {font-size:16px}
+body.newmenu #home .menu {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body.newmenu #home .menu .btn {font-size:17px;min-height:48px;padding:8px 4px}
+#home .mkChosen {right:0;max-width:105px}
+#home .mkNew {left:4px;width:70px;height:34px}
+#home .mkBulb {left:4px;width:42px;height:42px}
+/* ガチャ入口：残数と実行操作を独立させる。 */
+#skn #kgBox {border:2px solid #bb9b5e;border-top:5px solid #9a773a;background-color:var(--paper)}
+#skn #kgBox h2 {font-size:23px}
+#skn .kgCnt {padding:12px 10px;margin:12px 0;background:light-dark(#fff1cf,#3c3020);border:1px solid #d9bc79;border-radius:12px;min-height:58px}
+#skn .kgCnt b {font-size:34px;font-variant-numeric:tabular-nums}
+#skn .kgCnt .coinI {width:32px;height:32px}
+#skn .kgCnt small {font-size:16px}
+#skn .kgGos {gap:8px}
+#skn .kgGos .kgGo {font-size:18px;min-height:58px;padding:8px 4px}
+#skn #kgGo10 {background:light-dark(#254d5b,#254d5b);border-color:#254d5b}
+#skn #kgProg{font-size:17px;font-weight:700;margin:12px 0 0}
+#skn .fs-meter,#col .fs-meter {height:9px;background:light-dark(#e5dbc5,#514739);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+#skn .fs-meter>i,#col .fs-meter>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#986a2d,#cea752)}
+#kgOv .kgTop {font-size:17px}
+#torii-release-demo .torii-end {
+  justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain;
+  padding:clamp(14px,4vw,24px) 12px 16px;gap:9px;
+  background:radial-gradient(ellipse at 50% 27%,#31565d 0%,#142f3d 34%,#07141c 80%);
+  scrollbar-width:thin;
+}
+#torii-release-demo .torii-end>* {flex-shrink:0}
+#torii-release-demo .torii-end .kgRar {margin-top:auto;color:#ffefcd;font-size:clamp(23px,6.4vw,32px);letter-spacing:.12em;line-height:1.35}
+#torii-release-demo .torii-end .kgRar.R {color:#bde4ff}
+#torii-release-demo .torii-end .kgRar.U {color:#ffe7a0}
+#torii-release-demo .kgPic {width:min(65%,224px);margin:4px 0;border:3px solid #f2e4c7;border-radius:10px}
+#torii-release-demo .kgKind {font-size:18px}
+#torii-release-demo .kgNew {font-size:16px;line-height:1.45;max-width:100%;overflow-wrap:anywhere}
+#torii-release-demo .kgGet {height:39px;margin:0 auto 4px}
+#torii-release-demo .kgBtns {margin:8px 0 auto;width:100%;gap:7px}
+#torii-release-demo .kgBtns button {min-height:48px;font-size:17px;line-height:1.25;padding:6px 5px;letter-spacing:0}
+#torii-release-demo .kgBtns .kgUse {background:#e2bb63;color:#252115;font-weight:700;border-color:#f9df9f}
+#torii-release-demo .kgBtns .kgBack {background:#254b56;color:#fff}
+#torii-release-demo .torii-end.multi .kgRar {margin-top:0}
+#torii-release-demo .kgMulti {grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:12px 8px;margin:7px 0}
+#torii-release-demo .kgTW {min-width:0;gap:3px}
+#torii-release-demo .kgT {min-height:44px}
+#torii-release-demo .kgTL {font-size:16px;white-space:normal;line-height:1.2;padding:2px 3px;text-align:center}
+#torii-release-demo .torii-end.multi .kgKind {font-size:16px}
+#torii-release-demo .torii-end.multi .kgBtns {margin-bottom:0}
+#torii-release-demo .torii-stage.finished .kgRar {animation:fs-fade-up .45s .06s both}
+#torii-release-demo .torii-stage.finished .kgPic {animation:fs-prize .55s .22s both cubic-bezier(.2,.8,.25,1)}
+#torii-release-demo .torii-stage.finished .kgKind,#torii-release-demo .torii-stage.finished .kgNew {animation:fs-fade-up .36s .52s both}
+#torii-release-demo .torii-stage.finished .kgBtns {animation:fs-fade-up .35s .7s both}
+#torii-release-demo .torii-stage.finished .kgTW {animation:fs-fade-up .32s calc(.12s + var(--i)*.065s) both}
+@keyframes fs-prize {from{opacity:.2;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes fs-fade-up {from{opacity:.18;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+/* 着せ替え：入手済み・未入手・使用中を色だけで判別させない。 */
+#skn #skinSec>.lab {font-size:20px;font-weight:700;color:var(--ink);border-left:4px solid var(--fs-red);padding-left:8px;margin:15px 0 8px}
+#skn #optNum,#skn #optGrid {grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#skn #optGrid.thumbs {grid-template-columns:repeat(3,minmax(0,1fr))}
+#skn #optNum button,#skn #optGrid button {min-width:0;min-height:52px;border:2px solid var(--thin);background:var(--bg);overflow:visible}
+#skn #optNum button.on,#skn #optGrid button.on {border:3px solid var(--fs-red);box-shadow:0 0 0 2px #b83b2822}
+#skn #optNum button.on::after,#skn #optGrid button.on::after {content:"使用中";position:absolute;bottom:0;left:0;right:0;font-size:16px;line-height:1.4;font-weight:700;background:#a73326;color:#fff;border-radius:0 0 8px 8px}
+#skn #optNum button.on {padding-bottom:24px;aspect-ratio:auto}
+#skn #optGrid button.on {padding-bottom:25px}
+#skn #optNum button.lock,#skn #optGrid button.lock {opacity:1;background:light-dark(#e9e3d5,#332c23)}
+#skn #optNum button.lock img,#skn #optGrid button.lock img {opacity:.25}
+#skn #optNum button.lock::after,#skn #optGrid button.lock::after {font-size:20px;bottom:1px;right:2px;background:light-dark(#fff9e9,#3a3126);border-radius:7px;padding:0 3px}
+#skn #optGrid button {font-size:16px;line-height:1.3}
+#skn .rarH {font-size:17px;padding:5px 0}
+#skn .rarH.R {color:light-dark(#225e9d,#9fcfff)}
+#skn .rarH.U {color:light-dark(#895e0b,#ffdd84)}
+#skn .kgx {font-size:16px;right:1px;bottom:22px}
+/* 称号：次の目標と獲得済みを読み分ける。コイン付与は既存のli[data-aw]。 */
+#awd #rankBox {border-top:4px solid var(--fs-red)}
+#awd #rankBox .acc summary {min-height:56px}
+#awd #awList>.streak {font-size:19px;font-weight:700;padding:12px;background:var(--paper);border-left:4px solid var(--fs-red);border-radius:10px}
+#awd #awList .sec {padding:10px 12px}
+#awd .acc summary {font-size:20px;gap:8px;min-height:48px}
+#awd .acc .ac {font-size:17px;white-space:nowrap}
+#awd .acc[open] summary {color:var(--fs-red)}
+#awd .aw li {min-height:70px}
+#awd .aw li.got {background:light-dark(#fcf2e5,#3d3127);border-radius:10px;padding:10px 8px;margin-top:4px}
+#awd .aw b {font-size:20px;overflow-wrap:anywhere}
+#awd .aw small {font-size:16px;line-height:1.45}
+#awd .aw .md {width:44px;height:44px}
+#awd .prog {height:9px}
+#awd .aw li.cpend {padding-right:96px;border:2px solid #b99347;min-height:84px}
+#awd .awCoin {width:80px;min-height:64px;right:7px;gap:2px;font-size:18px;animation:none}
+#awd .awCoin small {font-size:16px;color:#745016;line-height:1.1}
+#awd .awCoin.got {animation:awGot .45s ease-out forwards}
+#awd .sec:has(.cpend) summary {border-bottom:2px solid #b99347}
+#awd .acc[open] .aw {animation:fs-fade-up .26s both}
+/* コレクション：写真帳とハンコ帳を並びで区別。 */
+#col #bgCount {font-size:18px;font-weight:700}
+#col #bgList {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#col .bgc {font-size:16px;background:var(--paper);border-radius:11px;line-height:1.4;padding-bottom:5px}
+#col .bgc>div:last-child {min-height:48px;display:flex;flex-wrap:wrap;gap:2px;align-items:center;justify-content:center;padding:5px 3px}
+#col .bgc img,#col .bgc .q {aspect-ratio:4/5}
+#col .bgc .q {background:light-dark(#e7deca,#3b3226);color:light-dark(#87775e,#b7aa95)}
+#col .bgc.rare {border:2px solid #b08a42;background:light-dark(#fff3cf,#3c3021)}
+#col #stList {gap:10px 6px}
+#col .stc {font-size:16px;line-height:1.35;background:light-dark(#f5eddf,#352d24);padding:6px 3px;border-radius:10px;overflow-wrap:anywhere}
+#col .stc .q {color:light-dark(#8c7d67,#c1b59e)}
+#col .stc b {font-size:17px}
+/* カレンダー：月表示、罫線、土日、日付をはっきり。 */
+#calv #calTitle {font-size:22px;font-weight:700}
+#calv .cal-nav button {min-width:44px;min-height:44px}
+#calv .cal {gap:3px;margin:13px 0 10px}
+#calv .cal .w {font-size:17px;font-weight:700;line-height:1.4;padding:4px 0}
+#calv .cal .w:first-child {color:light-dark(#a73326,#ffa394)}
+#calv .cal .w:nth-child(7) {color:light-dark(#254d83,#a9ccff)}
+#calv .cal .d {font-size:18px;line-height:1.1;background:var(--bg);border:1px solid var(--thin);min-height:40px}
+#calv .cal .d.sun {color:light-dark(#a73326,#ffa394)}
+#calv .cal .d.sat {color:light-dark(#254d83,#a9ccff)}
+#calv .cal .d.today {outline:0;border:2px solid var(--fs-navy);background:light-dark(#dceaf0,#263f45);font-weight:700}
+#calv .cal .d.pick {outline:2px solid var(--fs-red);outline-offset:-2px}
+#calv .cal .d.has-stamp .fs-day-num {position:absolute;top:2px;left:3px;font-size:16px;border-radius:3px;background:var(--paper);padding:1px 2px;z-index:1}
+#calv .cal .d .st {inset:12% 5% 2%;width:90%;height:86%;object-fit:contain;opacity:1}
+#calv #streak {font-size:17px;font-weight:700;line-height:1.5}
+#calv .calRk .rkx {font-size:17px}
+#calv .calRk .rkx em {font-size:16px}
+/* 家族ランキング：平均タイムを主役にし、個別3問・自分・未完了も明確にする。 */
+#rk #rkList {display:grid;gap:9px;margin:12px 0}
+#rk .rkday b {font-size:20px}
+#rk .rkr {grid-template-columns:47px minmax(0,1fr) auto;gap:6px 8px;padding:11px 9px;border:1px solid var(--thin);border-radius:11px;background:var(--paper);align-items:center}
+#rk .rkr:first-child {border-top:1px solid var(--thin)}
+#rk .rkr .no {font-size:19px;font-weight:700;line-height:1.25;text-align:center;color:var(--ink)}
+#rk .rkr[data-rank="1"] {border:2px solid #af8032;background:light-dark(#fff4d4,#3b301c)}
+#rk .rkr[data-rank="1"] .no {color:light-dark(#805517,#ffe095)}
+#rk .rkr[data-rank="2"] .no {color:light-dark(#536775,#c4deee)}
+#rk .rkr[data-rank="3"] .no {color:light-dark(#8c5132,#f2ba8e)}
+#rk .rkr:not([data-rank]) .no {font-size:16px;color:var(--sub)}
+#rk .rkr .nm {font-size:19px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+#rk .rkr .av {font-size:18px;white-space:nowrap}
+#rk .rkr .ts {grid-column:1/-1;font-size:16px;line-height:1.5;border-top:1px dashed var(--thin);padding-top:5px}
+#rk .rkr.me {box-shadow:inset 4px 0 var(--fs-red)}
+#rk .rkr.me .nm::after {font-size:16px;white-space:normal;color:var(--sub)}
+#rk .rkmsg {font-size:18px;line-height:1.6;background:var(--bg);border-radius:12px;padding:18px 10px}
+#rk #rkReload{font-size:18px;min-height:48px}
+/* お見事：さっと成果を読める、報酬は一列にして長い名前にも対応。 */
+#clear .box {width:min(100%,460px);padding:18px 14px 0;max-height:calc(100svh - 24px);overscroll-behavior:contain}
+#clear h2,#clear.many h2 {font-size:clamp(40px,10vw,54px);line-height:1.15}
+#clear .t {font-size:23px;font-weight:700;margin:7px 0 6px}
+#clear #clNew:empty,#clear #clRare:empty,#clear #clMs:empty {display:none}
+#clear #clNew,#clear #clRare,#clear #clMs {font-size:17px;line-height:1.4;min-height:0;margin:6px 0}
+#clear .hks .hanko,#clear.many .hks .hanko {width:clamp(90px,26vw,118px);height:clamp(90px,26vw,118px);margin:6px 0}
+#clear .got {display:grid;gap:8px;margin:12px 0 0}
+#clear .got li {font-size:16px;line-height:1.4;border-width:1.5px;margin:0}
+#clear .got li.item {display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 10px;padding:10px}
+#clear .got li.item span {min-width:0;overflow-wrap:anywhere}
+#clear .got li.item:not(:has(>img,>.coinI)) {grid-template-columns:minmax(0,1fr)}
+#clear .got li.item .go {grid-column:1/-1;width:100%;min-height:46px;font-size:17px;white-space:normal}
+#clear .got li.coin {background:light-dark(#fff2cf,#3a301d);border-color:#c7a355}
+#clear .got li.coin b {color:light-dark(#785019,#ffdf91)}
+#clear .got .awgI small,#clear .got .awgT {font-size:16px}
+#clear .row2 {position:sticky;bottom:0;padding:10px 0 max(12px,env(safe-area-inset-bottom));margin:0;gap:8px;border-top:1px solid var(--thin)}
+#clear .row2 .btn {min-height:52px;font-size:18px;padding:8px}
+#clear.on .hanko {animation:fs-stamp-in .42s .12s both cubic-bezier(.2,.8,.3,1)!important}
+#clear.on .got li {animation:fs-fade-up .32s both!important}
+#clear.on .got li:nth-child(2) {animation-delay:.09s!important}
+#clear.on .got li:nth-child(3) {animation-delay:.18s!important}
+@keyframes fs-stamp-in {from{opacity:.3;transform:scale(1.13) rotate(var(--ang,-12deg))}to{opacity:1;transform:scale(1) rotate(var(--ang,-12deg))}}
+/* 結果発表：和紙の表彰状。新しい画面だけ独立して配色。 */
+#ydOv {
+  --yd-ink:#2d261f;--yd-muted:#685748;--yd-red:#9d3225;
+  --yd-gold:#9a681e;--yd-line:#d5c2a1;
+  padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  background:rgba(22,24,26,.78);z-index:30;overscroll-behavior:contain;
+  overflow:hidden;text-align:left;
+}
+#ydOv .yd-sheet {
+  color-scheme:light;color:var(--yd-ink);text-align:center;
+  position:relative;display:flex;flex-direction:column;width:min(100%,440px);
+  max-height:calc(100vh - 20px);max-height:calc(100svh - max(10px,env(safe-area-inset-top)) - max(10px,env(safe-area-inset-bottom)));
+  overflow:auto;overscroll-behavior:contain;
+  border:1px solid #ba9250;border-radius:16px;padding:0;
+  background:#fbf6e9 url(washi_w.webp) center/600px;box-shadow:0 16px 50px #0007;
+}
+#ydOv .yd-inner {padding:15px 14px 8px;border:1px solid #c5a465;outline:1px solid #e4cfa3;outline-offset:3px;margin:8px 8px 0;border-radius:9px}
+#ydOv .yd-head {margin:0 0 11px;padding:3px 3px 11px;border-bottom:1px solid var(--yd-line)}
+#ydOv .yd-date {font-size:17px;font-weight:700;color:var(--yd-muted);line-height:1.4}
+#ydOv #ydT {margin:3px 0 0;font-family:"Yuji Syuku","Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(34px,9vw,45px);font-weight:700;line-height:1.18;letter-spacing:.08em;color:var(--yd-red)}
+#ydOv .yd-count {margin:5px 0 0;font-size:16px;color:var(--yd-muted);line-height:1.4}
+#ydOv #ydBody {display:grid;gap:10px;text-align:center}
+#ydOv .yd-ranks {display:grid;gap:7px;margin:0;padding:0;list-style:none}
+#ydOv .yd-place {display:grid;grid-template-columns:60px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:64px;padding:8px 10px;border:1px solid var(--yd-line);background:#fffaf0;border-radius:9px;text-align:left}
+#ydOv .yd-place .yd-no {font-family:serif;font-size:25px;font-weight:700;color:#795c33;line-height:1.1;white-space:nowrap}
+#ydOv .yd-place .yd-no small {font-size:16px;font-weight:700;margin-left:1px}
+#ydOv .yd-place[data-rank="2"] .yd-no {color:#415c6d}
+#ydOv .yd-place[data-rank="3"] .yd-no {color:#905537}
+#ydOv .yd-place .yd-person {font-size:20px;font-weight:700;min-width:0;overflow-wrap:anywhere;line-height:1.3}
+#ydOv .yd-place .yd-self {display:block;color:var(--yd-red);font-size:16px;font-weight:700;margin-top:2px}
+#ydOv .yd-place .yd-time {font-size:22px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+#ydOv .yd-time span {display:block;font-size:16px;font-weight:400;color:var(--yd-muted);margin-bottom:3px}
+#ydOv .yd-place[data-rank="1"] {grid-template-columns:80px minmax(0,1fr) auto;min-height:111px;padding:12px 10px;border:2px solid #bd8e3e;background:linear-gradient(130deg,#fff8e4,#f7e5b8 90%);box-shadow:0 3px 0 #c5a16652}
+#ydOv .yd-place[data-rank="1"] .yd-no {width:74px;aspect-ratio:1;border:2px solid #9e6d25;outline:1px solid #b48a4e;outline-offset:-5px;display:flex;align-items:center;justify-content:center;gap:0;border-radius:50%;background:#fff5d7;color:#8b5a16;font-size:46px;box-shadow:0 3px 7px #8d68212c}
+#ydOv .yd-place[data-rank="1"] .yd-no small {font-size:18px;align-self:center}
+#ydOv .yd-place[data-rank="1"] .yd-person {font-size:23px}
+#ydOv .yd-place[data-rank="1"] .yd-time {font-size:25px}
+#ydOv .yd-place.is-me:not([data-rank="1"]) {border-color:#a73326;box-shadow:inset 3px 0 #a73326}
+#ydOv .yd-empty {margin:0;padding:19px 10px;font-size:18px;line-height:1.5;border:1px dashed var(--yd-line);background:#fffaf2;border-radius:10px}
+#ydOv .yd-me {position:relative;background:#f5eddd;border:1px solid #c6b48e;padding:10px 11px;border-radius:10px;text-align:left}
+#ydOv .yd-me.yd-win {background:#fff4d4;border-color:#bd8e3e}
+#ydOv .yd-me-line {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;align-items:center}
+#ydOv .yd-me-label {font-size:16px;font-weight:700;color:var(--yd-muted)}
+#ydOv .yd-me-value {display:block;font-size:25px;line-height:1.25;color:var(--yd-red);font-weight:700;overflow-wrap:anywhere}
+#ydOv .yd-me-time {text-align:right;font-size:20px;font-variant-numeric:tabular-nums;font-weight:700}
+#ydOv .yd-me-time span {display:block;font-size:16px;color:var(--yd-muted);font-weight:400}
+#ydOv .yd-me-desc {font-size:16px;line-height:1.45;margin:5px 0 0;color:var(--yd-muted)}
+#ydOv .yd-reward {display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;background:#f7e7b8;border:1px solid #b68e40;border-radius:10px;padding:10px;color:#63400e;text-align:left;min-height:64px}
+#ydOv .yd-reward .coinI {width:42px;height:42px}
+#ydOv .yd-reward span {font-size:16px;font-weight:700;line-height:1.35}
+#ydOv .yd-reward strong {font-size:27px;white-space:nowrap}
+#ydOv .yd-footer {position:sticky;bottom:0;padding:12px 14px;background:#fbf6e9;box-shadow:0 -5px 10px #fbf6e9c9;z-index:2}
+#ydOv #ydOk {width:100%;margin:0;min-height:54px;font-size:19px;background:#9d3225;border:1px solid #872a1f;color:white;border-radius:10px}
+#ydOv #ydOk:focus-visible {outline:3px solid #254d83;outline-offset:2px}
+#ydOv.on .yd-sheet {animation:fs-sheet .35s both!important}
+#ydOv.on .yd-place {animation:fs-yd-reveal .35s var(--yd-delay,0s) both!important}
+#ydOv.on .yd-me,#ydOv.on .yd-empty {animation:fs-yd-reveal .35s .50s both!important}
+#ydOv.on .yd-reward {animation:fs-yd-reveal .35s .72s both!important}
+@keyframes fs-sheet {from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fs-yd-reveal {from{opacity:.12;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:360px){
+  #ydOv .yd-inner {padding:11px 8px 7px;margin:7px 7px 0}
+  #ydOv .yd-place,#ydOv .yd-place[data-rank="1"] {grid-template-columns:48px minmax(0,1fr) auto;padding:8px 6px;gap:5px}
+  #ydOv .yd-place[data-rank="1"] .yd-no {width:46px;font-size:30px}
+  #ydOv .yd-place[data-rank="1"] .yd-person,#ydOv .yd-place .yd-person {font-size:19px}
+  #ydOv .yd-place[data-rank="1"] .yd-time,#ydOv .yd-place .yd-time {font-size:20px}
+  #home .lv .lvi {height:23px}
+  #home .daily h2 {font-size:19px}
+  #home .daily h2 .cnt {font-size:16px}
+  #home #taHint {margin-left:2px}
+  #awd .awCoin {width:71px}
+  #awd .aw li.cpend {padding-right:83px}
+  #rk .rkr {grid-template-columns:40px minmax(0,1fr) auto;gap:5px}
+  #rk .rkr .nm,#rk .rkr .av {font-size:17px}
+}
+@media (prefers-reduced-motion:reduce) {
+  /* 元の全体無効化ルールより具体的なセレクタに限定。
+     視差効果を減らす設定でも、結果のフェードだけを表示する。画面移動/点滅/拡大は行わない。 */
+  #ydOv.on .yd-sheet,#ydOv.on .yd-place,#ydOv.on .yd-me,#ydOv.on .yd-empty,#ydOv.on .yd-reward {animation-name:fs-yd-opacity!important}
+  #clear.on .hanko {animation:fs-yd-opacity .32s .12s both!important}
+  #clear.on .got li {animation-name:fs-yd-opacity!important}
+  #awd .awCoin.got {animation:fs-yd-opacity-out .4s both!important}
+}
+@keyframes fs-yd-opacity {from{opacity:.15}to{opacity:1}}
+@keyframes fs-yd-opacity-out {to{opacity:0}}
+#home .rankrow .tst {width:54px;height:54px;right:3%}
+#calv .cal .d .fs-day-num {pointer-events:none}
+#skn #optNum button.lock::after,#skn #optGrid button.lock::after {line-height:1.25}
+/* ページ切替・月移動・順位読込時の短い視覚フィードバック。盤面は動かさない。 */
+#home.on .daily,#skn.on #kgBox,#awd.on #rankBox,#col.on #bgList {animation:fs-fade-up .27s ease-out both!important}
+#calv.on .cal .d,#rk.on .rkr {animation:fs-yd-opacity .23s ease-out both!important}
+#awd.on .acc[open] .aw {animation:fs-fade-up .24s ease-out both!important}
+#skn #optNum button.lock img {opacity:.52}
+#skn #optGrid button.lock img {opacity:.64}
+@media (prefers-reduced-motion:reduce) {
+  #home.on .daily,#skn.on #kgBox,#awd.on #rankBox,#col.on #bgList,#awd.on .acc[open] .aw {animation-name:fs-yd-opacity!important}
+}
+
+</style>
 <script>
 {
 const LV=[
@@ -722,9 +1050,11 @@ const LV=[
 const TA_N=3;
 /* おためし版（/test/）は記録を別に保存し、ランキングにも送らない */
 const TEST=true;
+/* 本番に出した新しい機能（ヒント・新しいメニュー・ガチャ・コイン・印・ランキング結果など）。おためし版だけのものは TEST のまま */
+const NEW=true;
 const KEY=TEST?'washi_sudoku_test':'washi_sudoku_v1';
 /* ヒント：1問につき使える回数。HINT_ONが偽のあいだはボタンを出さない */
-const HINT_ON=TEST,HINT_N=3;
+const HINT_ON=NEW,hintN=()=>S.kid?3:1;/* ヒント：大人1回・こどもモード3回（ユーザーの希望） */
 const BG_N=21,bgUrl=n=>'bg/'+String(n).padStart(2,'0')+'.webp';
 const ownedBg=()=>S.test?[...Array(BG_N).keys()].map(i=>i+1):(S.bgOwned||[1]);
 const pickBg=old=>{const o=ownedBg();if(o.length<2)return o[0];let n;do{n=o[Math.floor(Math.random()*o.length)]}while(n===old);return n};
@@ -799,9 +1129,9 @@ const MILESTONES=[100,500,1000];
 const AWID={};AW.forEach(a=>AWID[a.id]=a);
 /* 着せ替えの解放条件（称号のid） */
 const UNLOCK_NUM={1:'n10',2:'s3',3:'Le10',4:'s7',5:'n30'},UNLOCK_GRID={1:'n1',2:'n60',3:'s14',4:'n100',5:'n150',6:'s21',7:'n200',8:'s30',9:'n250',10:'s45',11:'n300',12:'s60',13:'n350'};
-const GRID_IMG={1:'grid_brush.webp',2:'grid_sakura.webp',3:'grid_double.webp',4:'grid_shu.webp',5:'grid_fuji.webp',6:'grid_nami.webp',7:'grid_musubi.webp',8:'grid_hana.webp',9:'grid_sakura2.webp',10:'grid_asa.webp',11:'grid_ryu.webp',12:'grid_take.webp',13:'grid_chidori.webp'},GRID_NAMES=TEST?['ふつう','筆','桜','二重線','朱','藤','青海波','水引','花筆','桜結び','麻の葉','流水','竹','千鳥']:['ふつう','筆'];
-/* 着せ替えガチャ（おためし版のみ）：1問解くと1回。確率と当たりの種類はユーザーの希望なので、変えるときは要確認 */
-const GACHA=TEST;
+const GRID_IMG={1:'grid_brush.webp',2:'grid_sakura.webp',3:'grid_double.webp',4:'grid_shu.webp',5:'grid_fuji.webp',6:'grid_nami.webp',7:'grid_musubi.webp',8:'grid_hana.webp',9:'grid_sakura2.webp',10:'grid_asa.webp',11:'grid_ryu.webp',12:'grid_take.webp',13:'grid_chidori.webp'},GRID_NAMES=NEW?['ふつう','筆','桜','二重線','朱','藤','青海波','水引','花筆','桜結び','麻の葉','流水','竹','千鳥']:['ふつう','筆'];
+/* 着せ替えガチャ：コイン1枚で1回。確率と当たりの種類はユーザーの希望なので、変えるときは要確認 */
+const GACHA=NEW;
 const GRID_M={"15": 0.027, "16": 0.027, "18": 0.0333, "19": 0.0379, "20": 0.029, "21": 0.0511},GRID_COLOR={26:'#d6457c',27:'#1d3a8a',28:'#c28f00'};
 if(GACHA){for(let i=1;i<=12;i++)GRID_IMG[13+i]='grid_g'+String(i).padStart(2,'0')+'.webp';
   ['pink','blue','yellow'].forEach((c,i)=>{GRID_IMG[29+i]='grid_brush_'+c+'.webp';GRID_IMG[32+i]='grid_double_'+c+'.webp'})}
@@ -810,7 +1140,7 @@ const gridThumb=n=>!n?'thumb_grid_plain.webp':GRID_COLOR[n]?'thumb_grid_plain_'+
 const gridM=n=>GRID_M[n]||.0254;
 /* コインのもらえ方（ユーザーの希望なので変えるときは要確認）：ふつうに遊ぶは難易度ごとに1日3回まで。称号はタップで1枚 */
 const COIN_LV={e:1,n:2,h:3,x:4},COIN_CAP=3,COIN_TA3=3,COIN_RK1=5,COIN_AW=1;
-const KG_RATE={N:55,R:40,U:5},KG_RAR={"g1": "N", "n1": "N", "g12": "R", "g9": "R", "g8": "R", "g7": "R", "g6": "N", "g11": "N", "g14": "R", "g15": "R", "g17": "R", "g16": "U", "g18": "U", "g19": "U", "g20": "R", "g21": "R", "g23": "U", "g22": "U", "g25": "U", "g24": "U", "n3": "R", "n10": "R", "n11": "R", "n12": "U", "n13": "R", "n16": "U", "n17": "R", "n19": "R", "n18": "U", "n23": "R", "n5": "R"};
+const KG_RATE={N:66,R:30,U:4},KG_RAR={"g1": "N", "n1": "N", "g12": "R", "g9": "R", "g8": "R", "g7": "R", "g6": "N", "g11": "N", "g14": "R", "g15": "R", "g17": "R", "g16": "U", "g18": "U", "g19": "U", "g20": "R", "g21": "R", "g23": "U", "g22": "U", "g25": "U", "g24": "U", "n3": "R", "n10": "R", "n11": "R", "n12": "U", "n13": "R", "n16": "U", "n17": "R", "n19": "R", "n18": "U", "n23": "R", "n5": "R"};
 const kgId=(t,n)=>t==='n'?'n'+n:(n<=25?'g'+n:'c'+(n-25));
 const KG_ITEMS=[...[...Array(34).keys()].map(i=>({t:'g',n:i+1})),...[...Array(23).keys()].map(i=>({t:'n',n:i+1}))].map(x=>({...x,id:kgId(x.t,x.n)}));
 const kgRar=id=>KG_RAR[id]||'N';
@@ -890,7 +1220,7 @@ function renderHome(){
   const d=today();$('dayDate').textContent=fmtD(d);
   const ts=[];
   $('dailyList').innerHTML=[...Array(TA_N).keys()].map(i=>{const n=i+1,t=S.daily[d+':ta'+n],pk=S.taCur[d+':'+n],playing=!!pk;if(t!==undefined)ts.push(t);
-    return `<button data-dk="${n}" class="${t!==undefined?'done':''}">${n}問目<small>${t!==undefined?fmt(t):playing?'とちゅう '+fmt(pk.t):TEST?'<img class="chosen" src="mk_chosen.webp" alt="挑戦求む">':'挑戦する'}</small></button>`}).join('');
+    return `<button data-dk="${n}" class="${t!==undefined?'done':''}">${n}問目<small>${t!==undefined?fmt(t):playing?'とちゅう '+fmt(pk.t):NEW?'<img class="chosen" src="mk_chosen.webp" alt="挑戦求む">':'挑戦する'}</small></button>`}).join('');
   $('taAvg').innerHTML=ts.length?`${ts.length===TA_N?TA_N+'問の平均':'いまの平均（'+ts.length+'問）'} <b>${fmt(ts.reduce((a,b)=>a+b,0)/ts.length)}</b>`:'3問解いて、平均タイムで勝負！';
   $('taAvg').classList.toggle('all',ts.length===TA_N);$('toRk').hidden=!rkView();
   {const m=today().slice(0,7);$('calSub').textContent='今月 '+S.stamps.filter(d=>d.startsWith(m)).length+'日';
@@ -913,7 +1243,7 @@ const awName=id=>(AWID[id]||{}).desc||'';
 
 /* まだ見ていない新しいもの（おためし版のみ）：メニューに赤丸・NEW・電球、ページの中の新しいものに赤丸。
    そのページを開いて、ほかへ移ったときに「見た」ことにする */
-const NEWMARK=TEST;
+const NEWMARK=NEW;
 const stOwn=()=>Object.keys(S.stampCnt||{}).filter(k=>S.stampCnt[k]>0);
 function seenInit(){S.seen={kg:Object.keys(S.kg.own),aw:Object.keys(S.awards),bg:[...(S.bgOwned||[])],st:stOwn(),rec:S.hist.length,cal:S.stamps.length}}
 const NW={kg:()=>Object.keys(S.kg.own).filter(k=>S.kg.own[k]&&!S.seen.kg.includes(k)),aw:()=>Object.keys(S.awards).filter(k=>!S.seen.aw.includes(k)||awPend(k)),
@@ -946,19 +1276,20 @@ function renderSkin(){renderSnd();
   const grp=(t,arr,f)=>{if(!GACHA)return arr.map(f).join('');const R={N:'ノーマル',R:'レア',U:'ウルトラレア'};
     return ['N','R','U'].map(k=>{const a=arr.filter(n=>(n?kgRar(kgId(t,n)):'N')===k);return a.length?`<div class="rarH ${k}">${R[k]}</div>`+a.map(f).join(''):''}).join('')};
   $('optNum').innerHTML=grp('n',[...Array(NUM_N+1).keys()],n=>`<button data-num="${n}" class="${S.skin.num===n?'on':''}${numOk(n)?'':' lock'}${nw('n',n)}" aria-label="数字ボタン ${n||'ふつう'}">${n?`<img src="num/${n}_5.webp" alt="" loading="lazy">`:'5'}${cnt('n',n)}</button>`);
-  $('optGrid').innerHTML=grp('g',[...Array(GRID_N).keys()],n=>`<button data-grid="${n}" class="${TEST?'gth ':''}${S.skin.grid===n?'on':''}${gridOk(n)?'':' lock'}${nw('g',n)}">${TEST?`<img src="${gridThumb(n)}" alt="" loading="lazy">`:''}${GACHA&&!GRID_NAMES[n]?'':`<span>${GRID_NAMES[n]}</span>`}${cnt('g',n)}</button>`);
+  $('optGrid').innerHTML=grp('g',[...Array(GRID_N).keys()],n=>`<button data-grid="${n}" class="${NEW?'gth ':''}${S.skin.grid===n?'on':''}${gridOk(n)?'':' lock'}${nw('g',n)}" aria-label="${esc(GRID_NAMES[n]||'罫線 '+n)}">${NEW?`<img src="${gridThumb(n)}" alt="" loading="lazy">`:''}${GACHA&&!GRID_NAMES[n]?'':`<span>${GRID_NAMES[n]}</span>`}${cnt('g',n)}</button>`);
   if(GACHA)kgRender();
-  $('optGrid').classList.toggle('thumbs',TEST);
+  $('optGrid').classList.toggle('thumbs',NEW);
 }
 function renderCal(){
   const now=new Date(),base=new Date(now.getFullYear(),now.getMonth()+calOff,1);
   const y=base.getFullYear(),m=base.getMonth();
-  $('calTitle').textContent=(calOff?y+'年'+(m+1)+'月':'今月')+'のハンコ';
+  $('calTitle').textContent=y+'年'+(m+1)+'月';
   const first=base.getDay(),days=new Date(y,m+1,0).getDate(),st=new Set(S.stamps),t=today();
   let h=['日','月','火','水','木','金','土'].map(w=>`<div class="w">${w}</div>`).join('');
   for(let i=0;i<first;i++)h+='<div></div>';
   for(let d=1;d<=days;d++){const k=ymd(new Date(y,m,d));
-    h+=`<div class="d${k===t?' today':''}${k===calSel?' pick':''}" data-day="${k}">${d}${st.has(k)&&S.stampImg[k]?`<img class="st" data-k="${k}" src="${stampUrl(S.stampImg[k])}" style="transform:rotate(${(S.stampAng||{})[k]??-12}deg)" alt="済">`:''}</div>`}
+    const week=(first+d-1)%7,hasStamp=st.has(k)&&!!S.stampImg[k];
+    h+=`<div class="d${k===t?' today':''}${k===calSel?' pick':''}${week===0?' sun':week===6?' sat':''}${hasStamp?' has-stamp':''}" data-day="${k}"${k===t?' aria-current="date"':''}><span class="fs-day-num">${d}</span>${hasStamp?`<img class="st" data-k="${k}" src="${stampUrl(S.stampImg[k])}" style="transform:rotate(${(S.stampAng||{})[k]??-12}deg)" alt="済">`:''}</div>`}
   $('cal').innerHTML=h;
   let n=0,d=new Date();if(!st.has(ymd(d)))d.setDate(d.getDate()-1);
   while(st.has(ymd(d))){n++;d.setDate(d.getDate()-1)}
@@ -981,6 +1312,7 @@ function newGame(k,daily){
     const d=today();
     let gv=lvOf(k).givens;
     if(daily){RND=seeded('washi-sudoku-ta:'+d+':'+daily);gv=40+Math.floor(RND()*11)}
+    if(S.kid)gv+=3;/* こどもモードは全部のモードで最初から入っている数字を3つ増やす（ユーザーの希望） */
     const {puz,sol}=makePuzzle(gv);RND=Math.random;
     S.cur={lv:k,puz,sol,val:puz.slice(),memo:Array(81).fill(0),t:0,bg:nextBg||pickBg(lastBg)};lastBg=S.cur.bg;nextBg=0;
     if(daily){S.cur.daily=d;S.cur.ta=daily}
@@ -1076,10 +1408,10 @@ function findHint(g){
   const e=[];for(let i=0;i<81;i++)if(!v[i])e.push(i);
   e.sort((x,y)=>pc(cand[x])-pc(cand[y]));return e.length?{i:e[0]}:null}
 function renderHint(){const g=S.cur,on=HINT_ON&&!!g;$('hintBtn').hidden=!on;$('botP').style.setProperty('--tn',on?4:3);
-  if(on){const left=HINT_N-(g.hints||0);$('hintSt').textContent=left;$('hintBtn').disabled=left<=0&&g.hintAt==null}}
+  if(on){const left=hintN()-(g.hints||0);$('hintSt').textContent=left;$('hintBtn').disabled=left<=0&&g.hintAt==null}}
 function useHint(){const g=S.cur;if(!g)return;
   if(g.hintAt!=null){sel=g.hintAt;renderBoard();return}
-  if((g.hints||0)>=HINT_N){toast('この問題のヒントは使い切りました');return}
+  if((g.hints||0)>=hintN()){toast('この問題のヒントは使い切りました');return}
   const h=findHint(g);if(!h)return;
   g.hints=(g.hints||0)+1;g.hintAt=h.i;sel=h.i;se('btn');save();renderBoard();renderHint();
   $('msg').textContent=h.wrong?'光ったマスの数字を見直してみましょう':'光ったマスは、答えが1つに決まります'}
@@ -1140,18 +1472,18 @@ function finish(){
     for(const id of checkAwards())newIds.push(id)}
   const awg=[];
   for(const id of newIds){const a=AWID[id];if(!a)continue;
-    if(TEST)awg.push(a);else got.push(a.hid?`<li class="sp"><span>隠し称号！<b>${esc(a.name)}</b>${a.desc}</span></li>`:`<li><span>称号<b>${esc(a.name)}</b>${a.desc}</span></li>`);
-    if(!GACHA)for(const [n,u] of Object.entries(UNLOCK_NUM))if(u===id)got.push(TEST?`<li class="item"><img src="num/${n}_5.webp" alt="" style="height:48px"><span>🎁 着せ替えがふえた<b>数字ボタン</b></span><button class="go" data-go="skn">着せ替えへ</button></li>`:`<li><img src="num/${n}_5.webp" alt="" style="height:48px"><span>着せ替え<b>数字ボタンが解放</b>設定で選べます</span></li>`);
-    if(!GACHA)for(const [n,u] of Object.entries(UNLOCK_GRID))if(u===id&&GRID_NAMES[n])got.push(TEST?`<li class="item"><span>🎁 着せ替えがふえた<b>${GRID_NAMES[n]}の罫線</b></span><button class="go" data-go="skn">着せ替えへ</button></li>`:`<li><span>着せ替え<b>筆の罫線が解放</b>設定で選べます</span></li>`)}
+    if(NEW)awg.push(a);else got.push(a.hid?`<li class="sp"><span>隠し称号！<b>${esc(a.name)}</b>${a.desc}</span></li>`:`<li><span>称号<b>${esc(a.name)}</b>${a.desc}</span></li>`);
+    if(!GACHA)for(const [n,u] of Object.entries(UNLOCK_NUM))if(u===id)got.push(NEW?`<li class="item"><img src="num/${n}_5.webp" alt="" style="height:48px"><span>🎁 着せ替えがふえた<b>数字ボタン</b></span><button class="go" data-go="skn">着せ替えへ</button></li>`:`<li><img src="num/${n}_5.webp" alt="" style="height:48px"><span>着せ替え<b>数字ボタンが解放</b>設定で選べます</span></li>`);
+    if(!GACHA)for(const [n,u] of Object.entries(UNLOCK_GRID))if(u===id&&GRID_NAMES[n])got.push(NEW?`<li class="item"><span>🎁 着せ替えがふえた<b>${GRID_NAMES[n]}の罫線</b></span><button class="go" data-go="skn">着せ替えへ</button></li>`:`<li><span>着せ替え<b>筆の罫線が解放</b>設定で選べます</span></li>`)}
   if(coin&&coin.n)got.push(`<li class="item coin"><i class="coinI"></i><span>コイン ＋${coin.n}枚<b>${coin.why}</b>いま ${S.kg.t}枚</span><button class="go" data-go="gacha">ガチャへ</button></li>`);
   else if(coin&&coin.cap)got.push(`<li class="item coin"><i class="coinI"></i><span>コイン<b>今日の${coin.cap}のぶんは${COIN_CAP}回もらいました</b>また明日もらえます</span></li>`);
   else if(coin&&coin.left)got.push(`<li class="item coin"><i class="coinI"></i><span>今日のタイムアタック<b>あと${coin.left}問でコイン${COIN_TA3}枚</b></span></li>`);
-  if(nb)got.push(TEST?`<li class="item"><img src="thumb/${String(nb).padStart(2,'0')}.webp" alt=""><span>🎁 背景がふえた${BG_RARE.includes(nb)?'（レア）':''}<b>新しい背景</b></span><button class="go" data-go="col">コレクションへ</button></li>`:`<li${BG_RARE.includes(nb)?' class="sp"':''}><img src="thumb/${String(nb).padStart(2,'0')}.webp" alt=""><span>背景${BG_RARE.includes(nb)?'（レア）':''}<b>新しい背景をもらった</b>コレクションで見られます</span></li>`);
+  if(nb)got.push(NEW?`<li class="item"><img src="thumb/${String(nb).padStart(2,'0')}.webp" alt=""><span>🎁 背景がふえた${BG_RARE.includes(nb)?'（レア）':''}<b>新しい背景</b></span><button class="go" data-go="col">コレクションへ</button></li>`:`<li${BG_RARE.includes(nb)?' class="sp"':''}><img src="thumb/${String(nb).padStart(2,'0')}.webp" alt=""><span>背景${BG_RARE.includes(nb)?'（レア）':''}<b>新しい背景をもらった</b>コレクションで見られます</span></li>`);
   const ms=MILESTONES.includes(S.hist.length);
   $('clear').classList.toggle('party',ms);$('clMs').textContent=ms?`祝　${S.hist.length}問達成！`:'';
   if(g.ta){const ts=[...Array(TA_N).keys()].map(i=>S.daily[g.daily+':ta'+(i+1)]).filter(x=>x!==undefined);
     if(ts.length===TA_N)$('clMs').textContent=(ms?$('clMs').textContent+'　':'')+'3問の平均 '+fmt(ts.reduce((a,b)=>a+b,0)/TA_N)}
-  if(TEST)got.sort((x,y)=>y.includes('class="item"')-x.includes('class="item"'));
+  if(NEW)got.sort((x,y)=>y.includes('class="item"')-x.includes('class="item"'));
   if(awg.length)got.push(`<li class="awg"><div class="awgT">🏅 称号獲得${awg.length>1?'（'+awg.length+'こ）':''}</div>${awg.map(a=>`<div class="awgI${a.hid?' hid':''}"><b>${esc(a.name)}</b><small>${a.hid?'隠し称号・':''}${pastDesc(a.desc)}</small></div>`).join('')}</li>`);
   $('clGot').innerHTML=got.join('');if(coin&&coin.n)setTimeout(()=>coinSE(true),700);$('clear').classList.toggle('many',got.length>0);
   if(g.ta)delete S.taCur[g.daily+':'+g.ta];
@@ -1159,7 +1491,7 @@ function finish(){
   $('clT').textContent=(g.ta?'タイムアタック '+g.ta+'問目':lvOf(k).name)+'　'+fmt(t);
   $('clNew').textContent=isNew?'自己ベスト更新！':'';
   $('clNext').dataset.k=k;
-  const nextTa=TEST&&g.ta?[...Array(TA_N).keys()].map(i=>i+1).find(n=>S.daily[g.daily+':ta'+n]===undefined&&g.daily===today()):0;
+  const nextTa=NEW&&g.ta?[...Array(TA_N).keys()].map(i=>i+1).find(n=>S.daily[g.daily+':ta'+n]===undefined&&g.daily===today()):0;
   $('clNext').dataset.ta=nextTa||'';$('clNext').hidden=!!g.ta&&!nextTa;$('clNext').textContent=nextTa?nextTa+'問目へ':'もう一問';
   const imgs=[...$('clStamps').children],angs=(S.gacha[gk+':a'])||[];
   const show=()=>{imgs.forEach((im,i)=>im.style.setProperty('--ang',(angs[i]??-12)+'deg'));save();renderHome();$('clear').classList.add('on');se('clear')};
@@ -1262,7 +1594,7 @@ function renderAwd(){
 }
 function renderCol(){
   const all=[...Array(BG_N).keys()].map(i=>i+1),own=ownedBg();
-  $('bgCount').innerHTML=`集めた背景 <b>${own.length}</b> / ${BG_N}`;
+  $('bgCount').innerHTML=`集めた背景 <b>${own.length}</b> / ${BG_N}<div class="fs-meter" role="progressbar" aria-label="背景収集数" aria-valuemin="0" aria-valuemax="${BG_N}" aria-valuenow="${own.length}"><i style="width:${100*own.length/Math.max(1,BG_N)}%"></i></div>`;
   const nbg=nwSet('bg'),nst=nwSet('st');
   $('bgList').innerHTML=all.map(i=>{const o=own.includes(i),rare=BG_RARE.includes(i);
     return `<div class="bgc${rare?' rare':''}${nbg.has(String(i))?' nw':''}">${o?`<img src="thumb/${String(i).padStart(2,'0')}.webp" alt="背景${i}" loading="lazy">`:'<div class="q">？</div>'}
@@ -1296,7 +1628,7 @@ function pressGame(st,done){
   raf=requestAnimationFrame(loop);
   const go=()=>{if(stop)return;stop=true;cancelAnimationFrame(raf);ov.onpointerdown=null;
     const ex=A*Math.sin((performance.now()-t0)/P*2*Math.PI);
-    const a=TEST?Math.round(ex*100)/100:Math.round(ang),rot=`rotate(${a}deg)`;
+    const a=NEW?Math.round(ex*100)/100:Math.round(ang),rot=`rotate(${a}deg)`;
     const hit=$('pHit');hit.style.transform=`rotate(${a}deg)`;hit.setAttribute('visibility','visible');
     seal.animate([{transform:rot+' scale(1)',opacity:1},{transform:rot+' scale(.86)',opacity:1,offset:.55},{transform:rot+' scale(1.08)',opacity:0}],{duration:420,fill:'forwards'});
     setTimeout(()=>{suppon();res.src=stampUrl(st);res.style.transform=rot;res.hidden=false;
@@ -1316,7 +1648,7 @@ function zoomStamp(k){
   im.src=stampUrl(S.stampImg[k]);const ang=a??-12,rot=`rotate(${ang}deg)`;im.style.transform=rot;
   const [yy,mm,dd]=k.split('-');$('zDate').textContent=(+mm)+'月'+(+dd)+'日';
   $('zPct').textContent=a===undefined?'':'まっすぐ度 '+fmtStraight(a);
-  $('zRk').hidden=!(TEST&&rkView()&&rkSelf().code);$('zRk').onclick=e=>{e.stopPropagation();openRkDay(k)};
+  $('zRk').hidden=!(NEW&&rkView()&&rkSelf().code);$('zRk').onclick=e=>{e.stopPropagation();openRkDay(k)};
   z.classList.add('on');
   im.animate([{transform:rot+' scale(1.5)',opacity:0},{transform:rot+' scale(.94)',opacity:1,offset:.7},{transform:rot+' scale(1)',opacity:1}],{duration:380,easing:'cubic-bezier(.3,1.4,.5,1)'});
   setTimeout(suppon,250)}
@@ -1403,7 +1735,7 @@ function se(kind){
 }
 addEventListener('pointerdown',audioStart,{capture:true});
 /* メニューなどのボタンを押したときのタップ音（おためし版）。ゲーム中の盤とボタン、ガチャの魔法陣、もともと音が鳴るボタンは除く */
-if(TEST)addEventListener('click',e=>{if(e.target.closest('#game,#kgOv .torii-touch,#optCal,#optKid,#optBgm,#optSe'))return;
+if(NEW)addEventListener('click',e=>{if(e.target.closest('#game,#kgOv .torii-touch,#optCal,#optKid,#optBgm,#optSe'))return;
   const b=e.target.closest('button,.lv,summary,a.btn');if(b&&!b.disabled)se('btn')},{capture:true});
 document.addEventListener('visibilitychange',bgmUpdate);
 
@@ -1419,7 +1751,7 @@ $('calNext').onclick=()=>{if(calOff<0){calOff++;renderCal()}};
 $('toRec').onclick=()=>show('rec');
 $('toCal').onclick=$('toCal2').onclick=()=>show('calv');
 let calSel='';
-$('cal').onclick=e=>{if(!TEST)return;const im=e.target.closest('img.st');if(im){zoomStamp(im.dataset.k);return}
+$('cal').onclick=e=>{if(!NEW)return;const im=e.target.closest('img.st');if(im){zoomStamp(im.dataset.k);return}
   const c=e.target.closest('[data-day]');if(c&&c.dataset.day<=today()&&rkView()&&rkSelf().code)openRkDay(c.dataset.day)};
 let rkFrom='';
 function openRkDay(d){$('zoom').classList.remove('on');rkFrom='calv';rkDay=d;show('rk');rkLoad()}
@@ -1541,7 +1873,8 @@ async function rkLoad(){
     let no=0;$('rkList').innerHTML='';
     for(const p of ps){const row=document.createElement('div');row.className='rkr'+(p.pid===RS.pid?' me':'');
       if(p.avg!==null)no++;
-      const a=document.createElement('div');a.className='no';a.textContent=p.avg!==null?no:'';
+      if(p.avg!==null)row.dataset.rank=String(no);
+      const a=document.createElement('div');a.className='no';a.textContent=p.avg!==null?no+'位':'未完';
       const b=document.createElement('div');b.className='nm';b.textContent=p.name;
       const c=document.createElement('div');c.className='av';c.textContent=p.avg!==null?'平均 '+fmt(p.avg):p.c+'/3問';
       const t=document.createElement('div');t.className='ts';t.textContent=[1,2,3].map(n=>n+'問目 '+(p.t[n]!==undefined?fmt(p.t[n]):'—')).join('　');
@@ -1652,7 +1985,7 @@ let kgN=1;
 const kgMax=()=>KG_FREE?10:Math.min(10,S.kg.t||0),kgCan=()=>KG_FREE||S.kg.t>0,kgLeftTxt=()=>(kgN>1?kgN+'回まとめて　':'')+'🪙 '+(S.kg.t||0)+'枚'+(KG_FREE?'（おためし）':'');
 kgRender=()=>{const b=$('kgBox');b.hidden=false;const t=KG_FREE?1:S.kg.t||0;
   $('kgCnt').innerHTML=`<i class="coinI"></i> コイン <b>${S.kg.t||0}</b> 枚`+(KG_FREE?'<small>（おためし版はコインがなくても引けます）</small>':'');const m=kgMax();$('kgGo').disabled=!t;$('kgGo').textContent=t?'1回引く':'コインがありません';$('kgGo10').hidden=m<2;$('kgGo10').textContent=m>=10?'10回まとめて':m+'回まとめて';
-  const own=KG_ITEMS.filter(i=>S.kg.own[i.id]).length;$('kgProg').textContent=`あつめた着せ替え　${own} ／ ${KG_ITEMS.length}`};
+  const own=KG_ITEMS.filter(i=>S.kg.own[i.id]).length;$('kgProg').innerHTML=`あつめた着せ替え　${own} ／ ${KG_ITEMS.length}<div class="fs-meter" role="progressbar" aria-label="着せ替え収集数" aria-valuemin="0" aria-valuemax="${KG_ITEMS.length}" aria-valuenow="${own}"><i style="width:${100*own/Math.max(1,KG_ITEMS.length)}%"></i></div>`};
 $('kgGo').onclick=()=>{if(kgCan())kgOpen(1)};$('kgGo10').onclick=()=>{const m=kgMax();if(m>=2)kgOpen(m)};
 
 const root=document.getElementById('torii-release-demo');
@@ -1787,7 +2120,7 @@ touch.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&phase===
 
 function reset(){
  sequence++;clearPlaybackTimers();timers.forEach(clearTimeout);timers=[];phase='idle';active=null;tip=null;total=shown=0;angle=0;trail=[];sparks=[];prize=null;
- stage.classList.remove('finished','opening','playing');end.setAttribute('aria-hidden','true');veil.classList.remove('on','out');flash.style.opacity='0';resume.hidden=true;
+ stage.classList.remove('finished','opening','playing');end.scrollTop=0;end.setAttribute('aria-hidden','true');veil.classList.remove('on','out');flash.style.opacity='0';resume.hidden=true;
  const old=currentVideo;currentVideo=null;selected=null;if(old){old.pause();try{old.currentTime=0}catch{}}
  for(const v of Object.values(videos))v.classList.remove('visible');
  mode.disabled=false;touch.disabled=false;instruction.textContent='――祈りを込めて――';hint.textContent='';
@@ -1805,21 +2138,67 @@ kgOpen=(n)=>{if(!kgCan())return;kgN=n||1;kgMusic(true);
 })();
 
 
-/* 前の日にランキングに参加していたら、その日はじめて開いたときに結果を出す（おためし版のみ）。
+/* 前の日にランキングに参加していたら、その日はじめて開いたときに結果を出す。
    1位ならコイン5枚（1日1回）。見た目は showRkResult だけを作り変えればよいようにしてある */
 let ydBusy=false;
-async function checkYday(){if(!TEST||ydBusy||!rkView())return;const RS=rkSelf();if(!RS.code)return;
+async function checkYday(){if(!NEW||ydBusy||!rkView())return;const RS=rkSelf();if(!RS.code)return;
   const y=addDay(today(),-1);if(S.rkShown===y)return;
   if(!Object.keys(RS.daily).some(k=>k.startsWith(y+':ta'))){S.rkShown=y;save();return}
   ydBusy=true;try{const r=await rkResult(y);if(!r.ok)return;
     S.rkShown=y;let coin=0;S.kg.rk1=S.kg.rk1||{};
     if(GACHA&&r.me&&r.me.rank===1&&!S.kg.rk1[y]){S.kg.rk1[y]=1;S.kg.t=(S.kg.t||0)+COIN_RK1;coin=COIN_RK1}
     save();showRkResult(r,coin);if(coin)setTimeout(()=>coinSE(true),500);renderHome()}catch(e){}finally{ydBusy=false}}
-function showRkResult(r,coin){const[,mm,dd]=r.date.split('-');
-  $('ydT').textContent=`${+mm}月${+dd}日のランキング結果`;
-  $('ydBody').innerHTML=rkRows(r)+(coin?`<div class="ydCoin"><i class="coinI"></i>1位のごほうび　コイン ＋${coin}枚</div>`:'');
-  $('ydOv').classList.add('on')}
-$('ydOk').onclick=()=>$('ydOv').classList.remove('on');
+/* showRkResult(r,coin) と、その直後の ydOk.onclick を差し替える。
+   checkYday / rkResult / rkRows / 保存・報酬・音に触れない。 */
+let ydPreviousFocus=null;
+function showRkResult(r,coin){
+  const overlay=$('ydOv'),sheet=overlay.querySelector('.yd-sheet');
+  const [,mm,dd]=String(r.date||'').split('-');
+  $('ydDate').textContent=mm&&dd?`${+mm}月${+dd}日　家族ランキング`:'家族ランキング';
+  const n=Number(r.n)||0,all=Number(r.all)||0;
+  $('ydCount').textContent=`参加 ${all}人　／　順位確定 ${n}人`;
+  const body=$('ydBody'),me=r.me;
+  const top=(Array.isArray(r.top)?r.top:[]).slice(0,3);
+  const time=v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))?fmt(Number(v)):'—';
+  const ranked=me&&Number(me.rank)>0;
+  const names=new Map();
+  top.forEach(p=>names.set(Number(p.rank),(names.get(Number(p.rank))||0)+1));
+  body.innerHTML=top.length?`<ol class="yd-ranks" aria-label="上位の結果">${top.map((p,i)=>{
+    const rank=Number(p.rank),isMe=!!(me&&me.pid!=null&&p.pid===me.pid);
+    const delay=rank===1?.30:Math.max(0,.17-i*.06);
+    return `<li class="yd-place${isMe?' is-me':''}" data-rank="${rank}" style="--yd-delay:${delay}s">
+      <div class="yd-no">${rank}<small>位</small></div>
+      <div class="yd-person">${esc(p.name||'なまえなし')}${names.get(rank)>1?'<span class="yd-self">同率</span>':''}${isMe?'<span class="yd-self">あなた</span>':''}</div>
+      <div class="yd-time"><span>平均</span>${time(p.avg)}</div>
+    </li>`;
+  }).join('')}</ol>`:`<p class="yd-empty">${all?'3問を解き終わった人はまだいません。':'昨日の参加者はいませんでした。'}</p>`;
+  const myTitle=!me?'不参加':ranked?`${Number(me.rank)}位`:`${Number(me.c)||0} / 3問`;
+  const desc=!me?'今日は、今日のタイムアタックから参加できます。':
+    ranked?`${n}人中の順位です。`:'3問すべて解くと順位がつきます。';
+  body.insertAdjacentHTML('beforeend',`<section class="yd-me${ranked&&Number(me.rank)===1?' yd-win':''}" aria-label="あなたの結果">
+    <div class="yd-me-line"><div><div class="yd-me-label">あなたの結果</div><strong class="yd-me-value">${myTitle}</strong></div>
+      ${ranked&&me.avg!=null?`<div class="yd-me-time"><span>平均タイム</span>${time(me.avg)}</div>`:''}</div>
+    <p class="yd-me-desc">${desc}</p></section>`);
+  if(Number(coin)>0){
+    body.insertAdjacentHTML('beforeend',`<div class="yd-reward"><i class="coinI" aria-hidden="true"></i><span>1位のごほうび<br>コイン獲得</span><strong>＋${Number(coin)}枚</strong></div>`);
+  }
+  if(!overlay.classList.contains('on'))ydPreviousFocus=document.activeElement;
+  overlay.classList.remove('on');
+  void overlay.offsetWidth; // 同じ見本を連続して開いた場合もフェードを開始する
+  overlay.classList.add('on');
+  sheet.scrollTop=0;
+  sheet.focus({preventScroll:true});
+}
+function closeYdResult(){
+  $('ydOv').classList.remove('on');
+  if(ydPreviousFocus&&ydPreviousFocus.isConnected)ydPreviousFocus.focus({preventScroll:true});
+  ydPreviousFocus=null;
+}
+$('ydOk').onclick=closeYdResult;
+$('ydOv').addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();closeYdResult()}
+  else if(e.key==='Tab'){e.preventDefault();$('ydOk').focus({preventScroll:true})}
+});
 
 /* おためし用のボタン */
 if(TEST){$('testSec').hidden=false;
@@ -1839,11 +2218,11 @@ const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S);
 const start=d=>{load();if(d&&d.hist)S=d;S.skin=S.skin||{num:0,grid:0};S.daily=S.daily||{};if(!S.profile&&!location.hash.startsWith('#move='))setTimeout(()=>openProf(false),300);S.taCur=S.taCur||{};S.anniv=(S.anniv||[]).filter(a=>a.bday);
   for(const k in S.taCur)if(k.slice(0,10)!==today())delete S.taCur[k];
-  if(S.cur&&S.cur.ta){S.taCur[S.cur.daily+':'+S.cur.ta]=S.cur;S.cur=S.freeCur||null;S.freeCur=null}S.snd=S.snd||{bgm:true,se:true};S.kg=S.kg||{t:0,own:{},log:[]};initRewards();
+  if(S.cur&&S.cur.ta){S.taCur[S.cur.daily+':'+S.cur.ta]=S.cur;S.cur=S.freeCur||null;S.freeCur=null}S.snd=S.snd||{bgm:true,se:true};S.kg=Object.assign({t:0,own:{},log:[]},S.kg||{});if(!Array.isArray(S.kg.log))S.kg.log=[];if(!S.kg.own)S.kg.own={};initRewards();
   if(GACHA&&!S.kg.mig){for(let n=1;n<=5;n++)if(S.awards[UNLOCK_NUM[n]])S.kg.own['n'+n]=S.kg.own['n'+n]||1;if(S.awards[UNLOCK_GRID[1]])S.kg.own.g1=S.kg.own.g1||1;S.kg.mig=1}if(NEWMARK&&!S.seen)seenInit();S.stampImg=S.stampImg||{};
   if(!S.pid){S.pid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);save()}
   $('testTag').hidden=!TEST;
-  {const NEWUI=TEST;document.body.classList.toggle('newmenu',NEWUI);$('menuBig').hidden=!NEWUI;$('kidSec').hidden=!NEWUI;
+  {const NEWUI=NEW;document.body.classList.toggle('newmenu',NEWUI);$('menuBig').hidden=!NEWUI;$('kidSec').hidden=!NEW;
    if(NEWUI)$('skinHome').append($('skinSec'))}
   setBg(homeBg());renderHome();rkFlush();setTimeout(checkYday,1200);
   if(onNew&&location.hash.startsWith('#move=')){const t=decodeURIComponent(location.hash.slice(6));history.replaceState(null,'',location.pathname);setTimeout(()=>importMove(t),400)}};
