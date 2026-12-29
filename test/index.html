@@ -503,7 +503,7 @@ function preloadAll(){
   if(!nextBg)nextBg=pickBg(lastBg);preload(bgUrl(nextBg));
   if(S.cur&&S.cur.bg)preload(bgUrl(S.cur.bg));
   const sk=S.skin&&S.skin.num;if(sk)for(let n=1;n<=9;n++)preload(`num/${sk}_${n}.webp`);
-  if(S.skin&&S.skin.grid===1)preload('grid_brush.webp');preload('stamp/seal.webp');
+  if(S.skin&&GRID_IMG[S.skin.grid])preload(GRID_IMG[S.skin.grid]);preload('stamp/seal.webp');
 }
 /* メイン画面の背景：持っている和紙からランダム（開くたびに変わる） */
 let hBg=0;const homeBg=()=>{const o=ownedBg();if(!hBg||!o.includes(hBg))hBg=o[Math.floor(Math.random()*o.length)];return hBg};
@@ -567,7 +567,8 @@ add('隠し称号','hR2','運まで天才！','2問続けてレアなものが�
 const MILESTONES=[100,500,1000];
 const AWID={};AW.forEach(a=>AWID[a.id]=a);
 /* 着せ替えの解放条件（称号のid） */
-const UNLOCK_NUM={1:'n10',2:'s3',3:'Le10',4:'s7',5:'n30'},UNLOCK_GRID={1:'n1'};
+const UNLOCK_NUM={1:'n10',2:'s3',3:'Le10',4:'s7',5:'n30'},UNLOCK_GRID={1:'n1',2:'n60',3:'s14',4:'n100'};
+const GRID_IMG={1:'grid_brush.webp',2:'grid_sakura.webp',3:'grid_double.webp',4:'grid_shu.webp'},GRID_NAMES=TEST?['ふつう','筆','桜','二重線','朱']:['ふつう','筆'];
 const stampUrl=i=>i>600?'stamp/u'+(i-600)+'.webp':i>500?'stamp/r'+(i-500)+'.webp':i>400?'stamp/n'+(i-400)+'.webp':i>300?'stamp/s'+(i-300)+'.webp':i>200?'stamp/b'+(i-200)+'.webp':i>100?'stamp/k'+String(i-100).padStart(2,'0')+'.webp':'stamp/'+i+'.webp';
 let sel=-1,memoMode=false,undo=[],tick=null,calOff=0,openAll={};
 
@@ -660,7 +661,7 @@ const numOk=n=>!n||S.test||!!S.awards[UNLOCK_NUM[n]],gridOk=n=>!n||S.test||!!S.a
 const awName=id=>(AWID[id]||{}).desc||'';
 function renderSkin(){renderSnd();
   $('optNum').innerHTML=[0,1,2,3,4,5].map(n=>`<button data-num="${n}" class="${S.skin.num===n?'on':''}${numOk(n)?'':' lock'}" aria-label="数字ボタン ${n||'ふつう'}">${n?`<img src="num/${n}_5.webp" alt="">`:'5'}</button>`).join('');
-  $('optGrid').innerHTML=['ふつう','筆'].map((t,n)=>`<button data-grid="${n}" class="${S.skin.grid===n?'on':''}${gridOk(n)?'':' lock'}">${t}</button>`).join('');
+  $('optGrid').innerHTML=GRID_NAMES.map((t,n)=>`<button data-grid="${n}" class="${S.skin.grid===n?'on':''}${gridOk(n)?'':' lock'}">${t}</button>`).join('');
 }
 function renderCal(){
   const now=new Date(),base=new Date(now.getFullYear(),now.getMonth()+calOff,1);
@@ -723,15 +724,15 @@ async function openGame(){
   if(!numOk(S.skin.num))S.skin.num=0;if(!gridOk(S.skin.grid))S.skin.grid=0;
   const sk=S.skin.num,urls=[bgUrl(S.cur.bg)];
   if(sk)for(let n=1;n<=9;n++)urls.push(`num/${sk}_${n}.webp`);
-  if(S.skin.grid===1)urls.push('grid_brush.webp');
+  if(GRID_IMG[S.skin.grid])urls.push(GRID_IMG[S.skin.grid]);
   $('wait').classList.add('on');
   await loadImgs(urls);
   $('wait').classList.remove('on');
   setBg(S.cur.bg);
   $('lvName').textContent=S.cur.ta?'タイムアタック '+S.cur.ta:lvOf(S.cur.lv).name;$('msg').textContent='';renderHint();
   $('memoBtn').classList.toggle('on',memoMode);$('memoSt').textContent=memoMode?'オン':'オフ';
-  $('board').classList.toggle('fude',S.skin.grid===1);
-  $('board').innerHTML=Array.from({length:81},(_,i)=>`<div class="c" data-i="${i}" role="gridcell"></div>`).join('')+(S.skin.grid===1?'<img class="gridimg" src="grid_brush.webp" alt="">':'');
+  $('board').classList.toggle('fude',!!GRID_IMG[S.skin.grid]);
+  $('board').innerHTML=Array.from({length:81},(_,i)=>`<div class="c" data-i="${i}" role="gridcell"></div>`).join('')+(GRID_IMG[S.skin.grid]?`<img class="gridimg" src="${GRID_IMG[S.skin.grid]}" alt="">`:'');
 
   $('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}" aria-label="${n}">${sk?`<img src="num/${sk}_${n}.webp" alt="${n}">`:n}</button>`).join('');
   renderBoard();show('game');fitBoard();
@@ -851,7 +852,7 @@ function finish(){
   for(const id of newIds){const a=AWID[id];if(!a)continue;
     got.push(a.hid?`<li class="sp"><span>隠し称号！<b>${esc(a.name)}</b>${a.desc}</span></li>`:`<li><span>称号<b>${esc(a.name)}</b>${a.desc}</span></li>`);
     for(const [n,u] of Object.entries(UNLOCK_NUM))if(u===id)got.push(TEST?`<li class="item"><img src="num/${n}_5.webp" alt="" style="height:48px"><span>🎁 着せ替えがふえた<b>数字ボタン</b></span><button class="go" data-go="skn">着せ替えへ</button></li>`:`<li><img src="num/${n}_5.webp" alt="" style="height:48px"><span>着せ替え<b>数字ボタンが解放</b>設定で選べます</span></li>`);
-    for(const [n,u] of Object.entries(UNLOCK_GRID))if(u===id)got.push(TEST?`<li class="item"><span>🎁 着せ替えがふえた<b>筆の罫線</b></span><button class="go" data-go="skn">着せ替えへ</button></li>`:`<li><span>着せ替え<b>筆の罫線が解放</b>設定で選べます</span></li>`)}
+    for(const [n,u] of Object.entries(UNLOCK_GRID))if(u===id&&GRID_NAMES[n])got.push(TEST?`<li class="item"><span>🎁 着せ替えがふえた<b>${GRID_NAMES[n]}の罫線</b></span><button class="go" data-go="skn">着せ替えへ</button></li>`:`<li><span>着せ替え<b>筆の罫線が解放</b>設定で選べます</span></li>`)}
   if(nb)got.push(TEST?`<li class="item"><img src="thumb/${String(nb).padStart(2,'0')}.webp" alt=""><span>🎁 背景がふえた${BG_RARE.includes(nb)?'（レア）':''}<b>新しい背景</b></span><button class="go" data-go="col">コレクションへ</button></li>`:`<li${BG_RARE.includes(nb)?' class="sp"':''}><img src="thumb/${String(nb).padStart(2,'0')}.webp" alt=""><span>背景${BG_RARE.includes(nb)?'（レア）':''}<b>新しい背景をもらった</b>コレクションで見られます</span></li>`);
   const ms=MILESTONES.includes(S.hist.length);
   $('clear').classList.toggle('party',ms);$('clMs').textContent=ms?`祝　${S.hist.length}問達成！`:'';
