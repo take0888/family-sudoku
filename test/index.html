@@ -2229,7 +2229,7 @@ if(TEST){$('testSec').hidden=false;
       if(S.cur&&S.cur.ta)S.cur=S.freeCur||null;if(S.kg.ta3)delete S.kg.ta3[d];save();renderHome();toast('今日の問題を3問とも、もう一度解けるようにしました')}
     else if(t==='cap'){S.kg.dc=null;if(S.kg.ta3)delete S.kg.ta3[today()];save();toast('今日のコインの回数をもとにもどしました')}}}
 /* お知らせ：新しいお知らせは、その日はじめて開いたときに1回だけ出す。あとはホームの下の「お知らせ」でいつでも見られる */
-const NOTES=[{id:'v2.0',ver:'Ver.2.0',date:'2026年12月30日',items:['着せ替えガチャ','ガチャコイン','新しい数字ボタン・罫線','家族ランキングの結果発表','カレンダーで日ごとのランキング','ヒント','こどもモード','新しいものの印','今日の問題の難易度調整','レイアウト変更']}];
+const NOTES=[{id:'v2.0',ver:'Ver.2.0',date:'2026年12月30日',items:['着せ替えガチャ実装','ガチャコイン実装','数字ボタン・罫線の着せ替え追加','家族ランキングの結果発表実装','カレンダーにランキング表示を追加','ヒント機能実装','こどもモード実装','新着マーク実装','お知らせ機能実装','今日の問題の難易度変更','レイアウト変更']}];
 let ntThen=null;
 const ntHtml=n=>`<div class="ntVer">${n.ver}　${n.date}</div><ul class="ntList">${n.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
 function showNote(){const n=NOTES[0];$('ntBody').innerHTML=`<h2>アップデートのお知らせ</h2>${ntHtml(n)}`;$('ntOv').classList.add('on')}
