@@ -26,7 +26,7 @@ h1,h2{margin:0;font-weight:700;line-height:1.1}
 .brush{font-family:"Yuji Syuku",serif;font-weight:400}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:10px 18px;border-radius:14px;background:var(--paper);border:2px solid var(--thin);font-weight:700;font-size:19px}
 .btn.main{background:var(--shu);border-color:var(--shu);color:#fff}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*:not(#kgOv *),*:not(#kgOv *)::before,*:not(#kgOv *)::after{animation:none!important;transition:none!important}}
 #torii-release-demo{width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 0 8px}
 #torii-release-demo .torii-stage{width:min(100%,432px);max-width:calc((100svh - 64px) * .5625);aspect-ratio:9/16;position:relative;isolation:isolate;overflow:hidden;border-radius:12px;background:#0c1c22;color:#fff5dc;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 9px 30px #0004}
 #torii-release-demo .torii-world,#torii-release-demo .torii-art,#torii-release-demo .torii-canvas,#torii-release-demo .torii-shade,#torii-release-demo .torii-flash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -63,7 +63,7 @@ h1,h2{margin:0;font-weight:700;line-height:1.1}
 #kgOv{position:fixed;inset:0;z-index:600;background:#070f15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overscroll-behavior:contain}
 #kgOv[hidden]{display:none}
 #kgOv .kgTop{width:min(100%,432px);max-width:calc((100svh - 64px) * .5625);display:flex;justify-content:space-between;align-items:center;padding:0 8px;color:#dcefe9;font-size:15px;min-height:46px}
-#kgOv .kgTop button{font:500 16px system-ui;color:#ffefc3;border:1px solid #bda46c;background:#133137;border-radius:8px;min-height:44px;padding:6px 18px}
+#kgOv .kgTop button{white-space:nowrap;font:500 16px system-ui;color:#ffefc3;border:1px solid #bda46c;background:#133137;border-radius:8px;min-height:44px;padding:6px 18px}
 #kgOv .kgTop button[disabled]{opacity:.35}
 #torii-release-demo{padding:0}
 #torii-release-demo .torii-end{gap:6px;padding:14px}
@@ -88,7 +88,31 @@ h1,h2{margin:0;font-weight:700;line-height:1.1}
 .kgbox .kgGo{width:100%;font-size:20px;min-height:56px}.kgbox .kgGo[disabled]{opacity:.45}
 .kgbox .kgProg{margin-top:8px;font-size:15px;color:var(--sub)}
 .kgx{position:absolute;right:3px;bottom:2px;font-style:normal;font-size:13px;font-weight:700;background:#fffd;color:#6d4a10;border-radius:6px;padding:0 4px;line-height:1.4}
-#optGrid button,#optNum button{position:relative}
+#optGrid button,#optNum button{position:relative}.kgbox .kgGos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kgbox .kgGos:has(#kgGo10[hidden]){grid-template-columns:1fr}
+.kgbox .kgGo{font-size:19px}
+#skPrev{z-index:700}
+#torii-release-demo .kgVeil{position:absolute;inset:0;z-index:5;opacity:0;pointer-events:none;transition:opacity .7s ease-in}
+#torii-release-demo .kgVeil.on{opacity:1}
+#torii-release-demo .kgVeil.out{opacity:0;transition:opacity 1.2s ease-out}
+#torii-release-demo .torii-end{transition:opacity .9s ease-out,visibility .9s}
+#torii-release-demo .torii-stage.finished .kgRar{animation:kgUp .6s .2s both}
+#torii-release-demo .torii-stage.finished .kgPic{animation:kgPop .7s .45s cubic-bezier(.2,1.3,.4,1) both}
+#torii-release-demo .torii-stage.finished .kgKind,#torii-release-demo .torii-stage.finished .kgNew{animation:kgUp .5s .8s both}
+#torii-release-demo .torii-stage.finished .kgBtns{animation:kgUp .5s 1s both}
+@keyframes kgUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes kgPop{0%{opacity:0;transform:scale(.6)}60%{opacity:1}100%{opacity:1;transform:scale(1)}}
+#torii-release-demo .torii-end.multi .kgPic,#torii-release-demo .torii-end.multi .kgUse{display:none}
+#torii-release-demo .torii-end.multi .kgBtns{grid-template-columns:1fr}
+#torii-release-demo .kgMulti{display:none;grid-template-columns:repeat(5,1fr);gap:7px;width:92%;margin:8px 0 4px}
+#torii-release-demo .torii-end.multi .kgMulti{display:grid}
+#torii-release-demo .kgT{position:relative;aspect-ratio:1;border-radius:8px;background:#fbf7ee;border:2px solid #c5a66c;padding:3px;display:grid;place-items:center}
+#torii-release-demo .kgT img{width:100%;height:100%;object-fit:contain;border-radius:4px}
+#torii-release-demo .kgT.R{border-color:#5b9cf0;box-shadow:0 0 10px #4aa0ffaa}
+#torii-release-demo .kgT.U{border-color:#f2c14e;box-shadow:0 0 14px #ffc93add}
+#torii-release-demo .kgT .kgTN{position:absolute;left:-8px;top:-9px;width:40px;height:19px;background:url(mk_new.webp) left center/contain no-repeat;transform:rotate(-14deg);filter:drop-shadow(0 0 2px #fff)}
+#torii-release-demo .torii-stage.finished .kgT{animation:kgPop .5s calc(.4s + var(--i) * .08s) cubic-bezier(.2,1.3,.4,1) both}
+#torii-release-demo .torii-end.multi .kgKind{font-size:15px}
+
 /* ---- 新しいものの印 ---- */
 #toSkn,#toCal2,#toAwd,#toCol,#toRec{position:relative;overflow:visible}
 .mk{position:absolute;pointer-events:none;z-index:2}
@@ -389,7 +413,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 </section>
 <section id="skn" class="view pg">
   <div class="sbar"><button data-back>‹ もどる</button><b>着せ替え</b></div>
-  <div class="sec kgbox" id="kgBox" hidden><h2>着せ替えガチャ</h2><div class="kgCnt" id="kgCnt"></div><button class="btn main kgGo" id="kgGo">ガチャを引く</button><p class="note">問題を1問解くと、1回引けます。</p><div class="kgProg" id="kgProg"></div></div>
+  <div class="sec kgbox" id="kgBox" hidden><h2>着せ替えガチャ</h2><div class="kgCnt" id="kgCnt"></div><div class="kgGos"><button class="btn main kgGo" id="kgGo">1回引く</button><button class="btn main kgGo" id="kgGo10">10回まとめて</button></div><p class="note">問題を1問解くと、1回引けます。</p><div class="kgProg" id="kgProg"></div></div>
   <div id="skinHome"></div>
   <button class="btn back2" data-back>‹ もどる</button>
 </section>
@@ -608,6 +632,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
     <video class="torii-movie" data-kind="goddess" data-src="gacha/goddess.mp4" preload="auto" playsinline webkit-playsinline disablepictureinpicture></video>
     <div class="torii-resume" hidden><button type="button">動画を再生する</button><span class="torii-resume-message"></span></div>
     <div class="torii-flash"></div>
+    <div class="kgVeil"></div>
     <button type="button" class="torii-touch cursor-interaction" aria-label="画面に触れて自由に動かし、指を離すと召喚"></button>
     <div class="torii-prompt" aria-live="polite">
       <div class="torii-instruction">――祈りを込めて――</div>
@@ -615,6 +640,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
     </div>
     <div class="torii-end" aria-hidden="true">
       <div class="kgRar"></div>
+      <div class="kgMulti"></div>
       <div class="kgPic"></div>
       <div class="kgKind"></div>
       <div class="kgNew"></div>
@@ -1491,20 +1517,26 @@ function kgMusic(on){kgPlaying=on;
   if(!ac){if(!kgAud){kgAud=new Audio('gacha/bgm_gacha.mp3');kgAud.loop=true;kgAud.volume=.22}kgAud.play().catch(()=>{});return}
   const go=()=>{if(!kgPlaying||kgSrc||!kgBuf)return;const src=ac.createBufferSource(),g=ac.createGain();src.buffer=kgBuf;src.loop=true;g.gain.value=volWorks?.22:1;src.connect(g).connect(ac.destination);src.start();kgSrc=src};
   if(kgBuf)go();else if(!kgLoad)kgLoad=fetch('gacha/bgm_gacha.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>ac.decodeAudioData(b,ok,ng))).then(buf=>{kgBuf=buf;go()}).catch(()=>{kgLoad=null})}
-function kgPull(){
-  const r=Math.random()*(KG_RATE.N+KG_RATE.R+KG_RATE.U);let k=r<KG_RATE.U?'U':r<KG_RATE.U+KG_RATE.R?'R':'N';
-  let pool=KG_ITEMS.filter(i=>kgRar(i.id)===k);if(!pool.length){k='N';pool=KG_ITEMS.filter(i=>kgRar(i.id)==='N')}
-  const it=pool[Math.floor(Math.random()*pool.length)];
-  /* 動画を流す前に結果を保存しておく（途中で閉じても当たりは消えない・二重にもらえない） */
-  if(!KG_FREE)S.kg.t=Math.max(0,(S.kg.t||0)-1);S.kg.own[it.id]=(S.kg.own[it.id]||0)+1;
-  S.kg.log.push({id:it.id,r:k,at:Date.now()});if(S.kg.log.length>300)S.kg.log.shift();save();
-  return {it,k,count:S.kg.own[it.id],video:kgVid(k)};
+const RORD={N:0,R:1,U:2};
+function kgPull(n){n=KG_FREE?n:Math.min(n,S.kg.t||0);if(n<1)n=1;const items=[];let best='N';
+  for(let i=0;i<n;i++){
+    const r=Math.random()*(KG_RATE.N+KG_RATE.R+KG_RATE.U);let k=r<KG_RATE.U?'U':r<KG_RATE.U+KG_RATE.R?'R':'N';
+    let pool=KG_ITEMS.filter(x=>kgRar(x.id)===k);if(!pool.length){k='N';pool=KG_ITEMS.filter(x=>kgRar(x.id)==='N')}
+    const it=pool[Math.floor(Math.random()*pool.length)],first=!S.kg.own[it.id];
+    /* 動画を流す前に結果を保存しておく（途中で閉じても当たりは消えない・二重にもらえない） */
+    if(!KG_FREE)S.kg.t=Math.max(0,(S.kg.t||0)-1);S.kg.own[it.id]=(S.kg.own[it.id]||0)+1;
+    S.kg.log.push({id:it.id,r:k,at:Date.now()});if(S.kg.log.length>300)S.kg.log.shift();
+    items.push({it,k,first,count:S.kg.own[it.id]});if(RORD[k]>RORD[best])best=k}
+  save();const one=items[0];
+  /* まとめて引いたときは、いちばん良い当たりで動画を決める */
+  return {items,multi:n>1,it:one.it,k:n>1?best:one.k,count:one.count,first:one.first,video:kgVid(n>1?best:one.k)};
 }
-const kgCan=()=>KG_FREE||S.kg.t>0,kgLeftTxt=()=>KG_FREE?'おためし版：何回でも引けます':'のこり '+(S.kg.t||0)+' 回';
+let kgN=1;
+const kgMax=()=>KG_FREE?10:Math.min(10,S.kg.t||0),kgCan=()=>KG_FREE||S.kg.t>0,kgLeftTxt=()=>KG_FREE?'おためし版'+(kgN>1?'：'+kgN+'回まとめて':'：何回でも引けます'):(kgN>1?kgN+'回まとめて・':'')+'のこり '+(S.kg.t||0)+' 回';
 kgRender=()=>{const b=$('kgBox');b.hidden=false;const t=KG_FREE?1:S.kg.t||0;
-  $('kgCnt').innerHTML=KG_FREE?'おためし版は何回でも引けます':t?`のこり <b>${t}</b> 回`:'いまは引けません';$('kgGo').disabled=!t;$('kgGo').textContent=t?'ガチャを引く':'1問解くと引けます';
+  $('kgCnt').innerHTML=KG_FREE?'おためし版は何回でも引けます':t?`のこり <b>${t}</b> 回`:'いまは引けません';const m=kgMax();$('kgGo').disabled=!t;$('kgGo').textContent=t?'1回引く':'1問解くと引けます';$('kgGo10').hidden=m<2;$('kgGo10').textContent=m>=10?'10回まとめて':m+'回まとめて';
   const own=KG_ITEMS.filter(i=>S.kg.own[i.id]).length;$('kgProg').textContent=`あつめた着せ替え　${own} ／ ${KG_ITEMS.length}`};
-$('kgGo').onclick=()=>{if(kgCan())kgOpen()};
+$('kgGo').onclick=()=>{if(kgCan())kgOpen(1)};$('kgGo10').onclick=()=>{const m=kgMax();if(m>=2)kgOpen(m)};
 
 const root=document.getElementById('torii-release-demo');
 const stage=root.querySelector('.torii-stage'), art=root.querySelector('.torii-art'), canvas=root.querySelector('.torii-canvas'), touch=root.querySelector('.torii-touch');
@@ -1516,7 +1548,7 @@ for(const v of Object.values(videos)){v.volume=.22;v.playsInline=true;v.setAttri
 
 const tau=Math.PI*2;let w=0,h=0,dpr=1,cx=0,cy=0,r=0,patchReady=false,patchR=0;
 let active=null,total=0,shown=0,angle=0,last=performance.now(),elapsed=0,phase='idle',openAt=0,tip=null,trail=[],sparks=[],timers=[],audio=null,raf=0;
-let reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reduced=false;/* 「視差効果を減らす」がオンでもガチャの画面は動かす（ユーザーの希望） */
 const rand=(a,b)=>a+(b-a)*Math.random(), clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const rain=Array.from({length:43},()=>({x:Math.random(),y:Math.random(),speed:rand(.39,.85),length:rand(.018,.049),alpha:rand(.025,.10)}));
 const motes=Array.from({length:40},()=>({a:rand(0,tau),d:rand(.20,.52),v:rand(.10,.36),size:rand(.6,1.75),p:rand(0,tau)}));
@@ -1587,6 +1619,14 @@ function playSelected(){
 }
 
 function showPrize(note){const p=prize;if(!p)return;const it=p.it;
+  end.classList.toggle('multi',p.multi);
+  if(p.multi){const cnt={N:0,R:0,U:0};p.items.forEach(x=>cnt[x.k]++);
+    root.querySelector('.kgRar').textContent=p.items.length+'回の結果';root.querySelector('.kgRar').className='kgRar '+p.k;
+    root.querySelector('.kgMulti').innerHTML=p.items.map((x,i)=>`<button type="button" class="kgT ${x.k}" data-t="${x.it.t}" data-n="${x.it.n}" style="--i:${i}"><img src="${x.it.t==='n'?`num/${x.it.n}_5.webp`:gridThumb(x.it.n)}" alt="">${x.first?'<i class="kgTN"></i>':''}</button>`).join('');
+    root.querySelector('.kgKind').textContent=(cnt.U?`ウルトラレア ${cnt.U}　`:'')+(cnt.R?`レア ${cnt.R}　`:'')+`ノーマル ${cnt.N}`;
+    const nf=p.items.filter(x=>x.first).length;root.querySelector('.kgNew').textContent=note||(nf?`はじめての着せ替え ${nf}こ（絵を押すと大きく見られます）`:'絵を押すと大きく見られます');
+    const t=S.kg.t||0,m=kgMax();retry.hidden=!kgCan();retry.textContent=KG_FREE?`もう一回（${kgN}回まとめて）`:m>=2?`もう一回（${m}回まとめて）`:`もう一回引く（のこり${t}回）`;
+    $('kgLeft').textContent=kgLeftTxt();$('kgClose').disabled=false;return}
   root.querySelector('.kgRar').textContent=RLAB[p.k];root.querySelector('.kgRar').className='kgRar '+p.k;
   const pic=root.querySelector('.kgPic');pic.className='kgPic '+p.k;
   pic.innerHTML=it.t==='n'?`<div class="nums">${[1,2,3,4,5,6,7,8,9].map(d=>`<img src="num/${it.n}_${d}.webp" alt="">`).join('')}</div>`:`<img src="${GRID_IMG[it.n]||gridThumb(it.n)}" alt="">`;
@@ -1594,10 +1634,14 @@ function showPrize(note){const p=prize;if(!p)return;const it=p.it;
   root.querySelector('.kgNew').textContent=note||(p.count===1?'はじめて手に入れました！':`もう持っています（${p.count}こめ）`);
   if(!note&&p.count===1)root.querySelector('.kgNew').insertAdjacentHTML('afterbegin','<img class="kgGet" src="mk_get.webp" alt="GET!">');
   const t=S.kg.t||0;retry.hidden=!kgCan();retry.textContent=KG_FREE?'もう一回引く':`もう一回引く（のこり${t}回）`;
+  root.querySelector('.kgMulti').innerHTML='';
   const use=root.querySelector('.kgUse'),on=it.t==='n'?S.skin.num===it.n:S.skin.grid===it.n;use.disabled=on;use.textContent=on?'使っています':'これを使う';
   $('kgLeft').textContent=kgLeftTxt();$('kgClose').disabled=false;
 }
-function finish(v){if(v!==currentVideo||!['opening','video'].includes(phase))return;if(kgPlaying&&kgAud&&kgAud.paused)kgAud.play().catch(()=>{});clearPlaybackTimers();phase='finished';stage.classList.add('finished');resume.hidden=true;end.setAttribute('aria-hidden','false');flash.style.opacity='0';showPrize();}
+const veil=root.querySelector('.kgVeil'),VEIL={normal:'#2f435c',fox:'#bec3c9',phoenix:'#919aa5',goddess:'#cbc5c7'};
+function veilOn(){if(veil.classList.contains('on'))return;veil.style.background=VEIL[selected]||'#2f435c';veil.classList.add('on')}
+for(const v of Object.values(videos))v.addEventListener('timeupdate',()=>{if(v===currentVideo&&phase==='video'&&v.duration&&v.duration-v.currentTime<.75)veilOn()});
+function finish(v){if(v!==currentVideo||!['opening','video'].includes(phase))return;veilOn();setTimeout(()=>{if(phase==='finished')veil.classList.add('out')},900);if(kgPlaying&&kgAud&&kgAud.paused)kgAud.play().catch(()=>{});clearPlaybackTimers();phase='finished';stage.classList.add('finished');resume.hidden=true;end.setAttribute('aria-hidden','false');flash.style.opacity='0';showPrize();}
 for(const v of Object.values(videos)){
  v.addEventListener('playing',()=>{if(v!==currentVideo)return;resume.hidden=true;if(phase==='opening')revealVideo(v,sequence)});
  v.addEventListener('ended',()=>finish(v));
@@ -1607,7 +1651,7 @@ for(const v of Object.values(videos)){
 resumeButton.addEventListener('click',playSelected);
 function complete(){
  if(phase!=='idle')return;if(!kgCan()){instruction.textContent='いまは引けません';return}
- phase='opening';openAt=performance.now();releaseStamp=openAt;sequence++;prize=kgPull();selected=prize.video;currentVideo=videos[selected];total=tau;active=null;tip=null;touch.disabled=true;mode.disabled=true;stage.classList.add('opening');instruction.textContent='召喚';hint.textContent='';
+ phase='opening';openAt=performance.now();releaseStamp=openAt;sequence++;prize=kgPull(kgN);selected=prize.video;currentVideo=videos[selected];total=tau;active=null;tip=null;touch.disabled=true;mode.disabled=true;stage.classList.add('opening');instruction.textContent='召喚';hint.textContent='';
  $('kgClose').disabled=true;$('kgLeft').textContent=kgLeftTxt();
  try{currentVideo.muted=!S.snd.se;currentVideo.currentTime=0}catch{}
  flash.style.opacity='1';
@@ -1625,17 +1669,18 @@ touch.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&phase===
 
 function reset(){
  sequence++;clearPlaybackTimers();timers.forEach(clearTimeout);timers=[];phase='idle';active=null;tip=null;total=shown=0;angle=0;trail=[];sparks=[];prize=null;
- stage.classList.remove('finished','opening','playing');end.setAttribute('aria-hidden','true');flash.style.opacity='0';resume.hidden=true;
+ stage.classList.remove('finished','opening','playing');end.setAttribute('aria-hidden','true');veil.classList.remove('on','out');flash.style.opacity='0';resume.hidden=true;
  const old=currentVideo;currentVideo=null;selected=null;if(old){old.pause();try{old.currentTime=0}catch{}}
  for(const v of Object.values(videos))v.classList.remove('visible');
  mode.disabled=false;touch.disabled=false;instruction.textContent='――祈りを込めて――';hint.textContent='';
  $('kgLeft').textContent=kgLeftTxt();$('kgClose').disabled=false;
 }
-retry.addEventListener('click',()=>{if(kgCan())reset()});
+retry.addEventListener('click',()=>{if(!kgCan())return;if(kgN>1)kgN=Math.max(1,kgMax());reset()});
+root.querySelector('.kgMulti').onclick=e=>{const b=e.target.closest('.kgT');if(b)skPreview(b.dataset.t,+b.dataset.n)};
 function close(){if(phase==='opening'||phase==='video')return;reset();kgMusic(false);ov.hidden=true;kgOn=false;bgmUpdate();renderSkin();renderHome()}
 $('kgClose').onclick=close;root.querySelector('.kgBack').onclick=close;
 root.querySelector('.kgUse').onclick=()=>{const it=prize&&prize.it;if(!it)return;if(it.t==='n')S.skin.num=it.n;else S.skin.grid=it.n;save();preloadAll();showPrize();toast('変更しました')};
-kgOpen=()=>{if(!kgCan())return;kgMusic(true);
+kgOpen=(n)=>{if(!kgCan())return;kgN=n||1;kgMusic(true);
   if(!art.getAttribute('src'))art.src=art.dataset.src;
   for(const v of Object.values(videos))if(!v.getAttribute('src')){v.src=v.dataset.src;v.load()}
   reset();ov.hidden=false;kgOn=true;bgmUpdate();last=performance.now();if(!raf)raf=requestAnimationFrame(draw);setTimeout(resize,0)};
