@@ -194,6 +194,7 @@ h1,h2{margin:0;font-weight:700;line-height:1.1}
 .ntList{list-style:none;margin:12px 0 0;padding:0;text-align:start}
 .ntList li{font-size:18px;font-weight:700;padding:9px 6px 9px 30px;border-top:1px dashed var(--thin);position:relative}
 .ntList .ntM{position:absolute;left:6px;width:22px;text-align:center}
+.ntList .ntD2{display:block;font-size:16px;font-weight:400;color:var(--sub);line-height:1.5;margin-top:3px}
 .ntList .ntA{color:#c0392b}.ntList .ntC{color:#1d5fa8}.ntList .ntD{color:#7a7a7a}
 .ntArc details{border-top:1px solid var(--thin);padding:6px 0;text-align:start}
 .ntArc summary{font-size:17px;font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
@@ -2230,11 +2231,28 @@ if(TEST){$('testSec').hidden=false;
       if(S.cur&&S.cur.ta)S.cur=S.freeCur||null;if(S.kg.ta3)delete S.kg.ta3[d];save();renderHome();toast('今日の問題を3問とも、もう一度解けるようにしました')}
     else if(t==='cap'){S.kg.dc=null;if(S.kg.ta3)delete S.kg.ta3[today()];save();toast('今日のコインの回数をもとにもどしました')}}}
 /* お知らせ：新しいお知らせは、その日はじめて開いたときに1回だけ出す。あとはホームの下の「お知らせ」でいつでも見られる */
-const NOTES=[{id:'v2.0',ver:'Ver.2.0',date:'2026年12月30日',items:['◎ガチャ実装','◎タイムアタック難易度調整','◎レイアウト変更','・ガチャコイン実装','・家族ランキングの結果発表実装','・こどもモード実装(設定→モードオン)']}];
+const NOTES=[{id:'v2.0',ver:'Ver.2.0',date:'2026年12月30日',items:['◎ガチャ実装','◎タイムアタック難易度調整','◎レイアウト変更','・ガチャコイン実装','・家族ランキングの結果発表実装','・こどもモード実装(設定→モードオン)'],
+  detail:[['◎ガチャ実装','着せ替えのページから、コインを使ってガチャが引けます。10回まとめて引くこともできます。'],
+   ['◎タイムアタック難易度調整','今日の問題（タイムアタック）を、前より解きやすくしました。'],
+   ['◎レイアウト変更','ホームのボタンの並びや、ページの見た目を新しくしました。'],
+   ['・ガチャコイン実装','問題を解いたとき、今日の問題を3問解いたとき、家族ランキングで1位になったときなどにもらえます。いまの枚数はホームの右上に出ます。'],
+   ['・家族ランキングの結果発表実装','今日の問題に参加すると、次の日にはじめて開いたときに、前の日の結果が出ます。'],
+   ['・こどもモード実装(設定→モードオン)','最初から入っている数字が多くなり、ヒントも多く使えます。'],
+   ['・数字ボタン・罫線の着せ替え追加','新しいデザインがたくさん増えました。ガチャで手に入ります。'],
+   ['・着せ替えの大きな表示追加','着せ替えを押すと大きく見られて、着せ替えるかどうかを選べます。'],
+   ['・ヒント機能実装','遊んでいる画面のヒントのボタンで、まちがっている数字があればその場所を、なければ数字を入れられるマスを1つ教えてくれます。'],
+   ['・カレンダーにランキング追加','カレンダーの日付やハンコを押すと、その日の家族ランキングが見られます。'],
+   ['・称号のコイン受け取り追加','称号のページで、赤い丸のついた称号を押すとコインがもらえます。'],
+   ['・タイムアタックの「次の問題へ」追加','お見事の画面から、そのまま次の問題に進めます。'],
+   ['・新着マーク実装','新しいものや、まだ見ていないものに、NEW・電球・赤い丸がつきます。'],
+   ['・タップ音追加','メニューのボタンを押すと音が鳴ります。'],
+   ['・お知らせ機能実装','ホームのいちばん下の「お知らせ」から、これまでのお知らせが見られます。']]}];
 let ntThen=null;
+const ntTitle=t=>`<span class="ntM">${t[0]}</span>${esc(t.slice(1)).replace(/\([^)]*\)/g,m=>`<span style="white-space:nowrap">${m}</span>`).replace(/実装|変更|調整|削除/g,w=>`<b class="nt${w==='実装'?'A':w==='削除'?'D':'C'}">${w}</b>`)}`;
+const ntDetail=n=>`<div class="ntVer">${n.ver}　${n.date}</div><ul class="ntList">${(n.detail||n.items.map(t=>[t,''])).map(([t,d])=>`<li>${ntTitle(t)}${d?`<small class="ntD2">${esc(d)}</small>`:''}</li>`).join('')}</ul>`;
 const ntHtml=n=>`<div class="ntVer">${n.ver}　${n.date}</div><ul class="ntList">${n.items.map(t=>`<li${t[0]==='◎'?' class="top"':''}><span class="ntM">${t[0]}</span>${esc(t.slice(1)).replace(/\([^)]*\)/g,m=>`<span style="white-space:nowrap">${m}</span>`).replace(/実装|変更|調整|削除/g,w=>`<b class="nt${w==='実装'?'A':w==='削除'?'D':'C'}">${w}</b>`)}</li>`).join('')}</ul>`;
 function showNote(){const n=NOTES[0];$('ntBody').innerHTML=`<h2>アップデートのお知らせ</h2>${ntHtml(n)}`;$('ntOv').classList.add('on')}
-function showNoteArc(){$('ntBody').innerHTML=`<h2>お知らせ</h2><div class="ntArc">${NOTES.map((n,i)=>`<details${i?'':' open'}><summary>アップデートのお知らせ（${n.ver}）</summary>${ntHtml(n)}</details>`).join('')}</div>`;$('ntOv').classList.add('on')}
+function showNoteArc(){$('ntBody').innerHTML=`<h2>お知らせ</h2><div class="ntArc">${NOTES.map((n,i)=>`<details${i?'':' open'}><summary>アップデートのお知らせ（${n.ver}）</summary>${ntDetail(n)}</details>`).join('')}</div>`;$('ntOv').classList.add('on')}
 function startNotes(){const n=NOTES[0];
   if(NEW&&n&&S.ntSeen!==n.id){S.ntSeen=n.id;save();if(S.profile&&!$('prof').classList.contains('on')){ntThen=checkYday;showNote();return}}
   checkYday()}

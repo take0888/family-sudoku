@@ -187,6 +187,17 @@ h1,h2{margin:0;font-weight:700;line-height:1.1}
 .opts .rarH.R{color:#2d6fd6}.opts .rarH.U{color:#b8860b}
 
 
+.ntLink{background:none;border:0;color:var(--sub);font:inherit;font-size:14px;text-decoration:underline;min-height:40px;padding:4px 12px}
+.ntBox{max-height:86vh;overflow:auto;width:min(100%,420px);text-align:center}
+.ntBox h2{font-size:22px;margin:2px 0 6px;color:var(--shu)}
+.ntVer{font-size:16px;color:var(--sub);line-height:1.5}
+.ntList{list-style:none;margin:12px 0 0;padding:0;text-align:start}
+.ntList li{font-size:18px;font-weight:700;padding:9px 6px 9px 30px;border-top:1px dashed var(--thin);position:relative}
+.ntList .ntM{position:absolute;left:6px;width:22px;text-align:center}
+.ntList .ntD2{display:block;font-size:16px;font-weight:400;color:var(--sub);line-height:1.5;margin-top:3px}
+.ntList .ntA{color:#c0392b}.ntList .ntC{color:#1d5fa8}.ntList .ntD{color:#7a7a7a}
+.ntArc details{border-top:1px solid var(--thin);padding:6px 0;text-align:start}
+.ntArc summary{font-size:17px;font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
 </style>
 </head>
 <body>
@@ -292,6 +303,7 @@ body.newmenu .menu #toCal{display:none}body.newmenu .menu #toSet{grid-column:aut
     <button class="btn" id="toSet">設定</button>
   </div>
   <p class="note">記録はこのスマホのブラウザの中に保存されます。</p>
+  <p class="note" id="ntWrap" hidden><button class="ntLink" id="ntOpen">お知らせ</button></p>
 </section>
 
 <!-- ゲーム -->
@@ -665,6 +677,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
   <p class="pjudge brush" id="pJudge"></p>
 </div></div>
 <div class="ov" id="skPrev"><div class="box"><div class="spT" id="spT"></div><div class="spPic" id="spPic"></div><p class="spN" id="spN"></p><div class="row2"><button class="btn" id="spNo">もどる</button><button class="btn main" id="spYes">着せ替える</button></div></div></div>
+<div class="ov" id="ntOv"><div class="box ntBox"><div class="ntBody" id="ntBody"></div><button class="btn main" id="ntOk" style="width:100%;margin-top:14px">とじる</button></div></div>
 <div class="ov" id="ydOv" role="dialog" aria-modal="true" aria-labelledby="ydT">
   <div class="box yd-sheet" tabindex="-1">
     <div class="yd-inner">
@@ -1893,7 +1906,7 @@ async function rkResult(date){const RS=rkSelf();if(!rkView()||!RS.code)return{ok
   const ranked=ps.filter(p=>p.avg!==null).sort((a,b)=>a.avg-b.avg);let no=0,prev=null;
   ranked.forEach((p,i)=>{if(p.avg!==prev)no=i+1;p.rank=no;prev=p.avg});
   const me=ps.find(p=>p.pid===RS.pid)||null;
-  const res={ok:true,date,top:ranked.slice(0,3),n:ranked.length,all:ps.length,me};if(date<today())rkCache[date]=res;return res}
+  const res={ok:true,date,top:ranked.slice(0,3),list:ranked.concat(ps.filter(p=>p.avg===null).sort((a,b)=>b.c-a.c)),n:ranked.length,all:ps.length,me};if(date<today())rkCache[date]=res;return res}
 const rkRows=r=>r.top.map(p=>`<div class="rkx${r.me&&p.pid===r.me.pid?' me':''}"><b>${p.rank}位</b><span>${esc(p.name)}</span><em>平均 ${fmt(p.avg)}</em></div>`).join('')
   +`<div class="rkme">${!r.me?'あなたはこの日は参加していません':r.me.rank?`あなたは <b>${r.me.rank}位</b>（${r.n}人中）`:`あなたは ${r.me.c}/3問（3問そろうと順位がつきます）`}</div>`;
 let famThen=false;
@@ -1936,7 +1949,7 @@ $('iconCopy').onclick=async()=>{const t=NEW_URL;try{await navigator.clipboard.wr
 $('iconAdd').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;renderIcon()};
 
 /* 自動で最新にする：開いたときと、アプリに戻ってきたときに、新しい版があれば読み直す */
-const VER='20261230064722';
+const VER='20261230075359';
 async function checkVer(){if(!onNew||TEST)return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==VER&&new URLSearchParams(location.search).get('v')!==v){save();location.replace(location.pathname+'?v='+encodeURIComponent(v))}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('game').classList.contains('on')){checkVer();checkYday()}});
@@ -2159,18 +2172,19 @@ function showRkResult(r,coin){
   const n=Number(r.n)||0,all=Number(r.all)||0;
   $('ydCount').textContent=`参加 ${all}人　／　順位確定 ${n}人`;
   const body=$('ydBody'),me=r.me;
-  const top=(Array.isArray(r.top)?r.top:[]).slice(0,3);
+  /* 発表では全員を出す（多いときは画面の中で上下に動かして見る） */
+  const top=Array.isArray(r.list)?r.list:(Array.isArray(r.top)?r.top:[]);
   const time=v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))?fmt(Number(v)):'—';
   const ranked=me&&Number(me.rank)>0;
   const names=new Map();
-  top.forEach(p=>names.set(Number(p.rank),(names.get(Number(p.rank))||0)+1));
-  body.innerHTML=top.length?`<ol class="yd-ranks" aria-label="上位の結果">${top.map((p,i)=>{
+  top.filter(p=>p.rank).forEach(p=>names.set(Number(p.rank),(names.get(Number(p.rank))||0)+1));
+  body.innerHTML=top.length?`<ol class="yd-ranks" aria-label="全員の結果">${top.map((p,i)=>{
     const rank=Number(p.rank),isMe=!!(me&&me.pid!=null&&p.pid===me.pid);
-    const delay=rank===1?.30:Math.max(0,.17-i*.06);
+    const delay=rank===1?.30:Math.max(0,.17-i*.06),done=rank>0;
     return `<li class="yd-place${isMe?' is-me':''}" data-rank="${rank}" style="--yd-delay:${delay}s">
-      <div class="yd-no">${rank}<small>位</small></div>
+      <div class="yd-no">${done?`${rank}<small>位</small>`:'<small>未完</small>'}</div>
       <div class="yd-person">${esc(p.name||'なまえなし')}${names.get(rank)>1?'<span class="yd-self">同率</span>':''}${isMe?'<span class="yd-self">あなた</span>':''}</div>
-      <div class="yd-time"><span>平均</span>${time(p.avg)}</div>
+      <div class="yd-time">${done?`<span>平均</span>${time(p.avg)}`:`<span>解いた数</span>${Number(p.c)||0} / 3問`}</div>
     </li>`;
   }).join('')}</ol>`:`<p class="yd-empty">${all?'3問を解き終わった人はまだいません。':'昨日の参加者はいませんでした。'}</p>`;
   const myTitle=!me?'不参加':ranked?`${Number(me.rank)}位`:`${Number(me.c)||0} / 3問`;
@@ -2216,6 +2230,35 @@ if(TEST){$('testSec').hidden=false;
     else if(t==='ta'){const d=today();for(let n=1;n<=TA_N;n++){delete S.daily[d+':ta'+n];delete S.taCur[d+':'+n]}
       if(S.cur&&S.cur.ta)S.cur=S.freeCur||null;if(S.kg.ta3)delete S.kg.ta3[d];save();renderHome();toast('今日の問題を3問とも、もう一度解けるようにしました')}
     else if(t==='cap'){S.kg.dc=null;if(S.kg.ta3)delete S.kg.ta3[today()];save();toast('今日のコインの回数をもとにもどしました')}}}
+/* お知らせ：新しいお知らせは、その日はじめて開いたときに1回だけ出す。あとはホームの下の「お知らせ」でいつでも見られる */
+const NOTES=[{id:'v2.0',ver:'Ver.2.0',date:'2026年12月30日',items:['◎ガチャ実装','◎タイムアタック難易度調整','◎レイアウト変更','・ガチャコイン実装','・家族ランキングの結果発表実装','・こどもモード実装(設定→モードオン)'],
+  detail:[['◎ガチャ実装','着せ替えのページから、コインを使ってガチャが引けます。10回まとめて引くこともできます。'],
+   ['◎タイムアタック難易度調整','今日の問題（タイムアタック）を、前より解きやすくしました。'],
+   ['◎レイアウト変更','ホームのボタンの並びや、ページの見た目を新しくしました。'],
+   ['・ガチャコイン実装','問題を解いたとき、今日の問題を3問解いたとき、家族ランキングで1位になったときなどにもらえます。いまの枚数はホームの右上に出ます。'],
+   ['・家族ランキングの結果発表実装','今日の問題に参加すると、次の日にはじめて開いたときに、前の日の結果が出ます。'],
+   ['・こどもモード実装(設定→モードオン)','最初から入っている数字が多くなり、ヒントも多く使えます。'],
+   ['・数字ボタン・罫線の着せ替え追加','新しいデザインがたくさん増えました。ガチャで手に入ります。'],
+   ['・着せ替えの大きな表示追加','着せ替えを押すと大きく見られて、着せ替えるかどうかを選べます。'],
+   ['・ヒント機能実装','遊んでいる画面のヒントのボタンで、まちがっている数字があればその場所を、なければ数字を入れられるマスを1つ教えてくれます。'],
+   ['・カレンダーにランキング追加','カレンダーの日付やハンコを押すと、その日の家族ランキングが見られます。'],
+   ['・称号のコイン受け取り追加','称号のページで、赤い丸のついた称号を押すとコインがもらえます。'],
+   ['・タイムアタックの「次の問題へ」追加','お見事の画面から、そのまま次の問題に進めます。'],
+   ['・新着マーク実装','新しいものや、まだ見ていないものに、NEW・電球・赤い丸がつきます。'],
+   ['・タップ音追加','メニューのボタンを押すと音が鳴ります。'],
+   ['・お知らせ機能実装','ホームのいちばん下の「お知らせ」から、これまでのお知らせが見られます。']]}];
+let ntThen=null;
+const ntTitle=t=>`<span class="ntM">${t[0]}</span>${esc(t.slice(1)).replace(/\([^)]*\)/g,m=>`<span style="white-space:nowrap">${m}</span>`).replace(/実装|変更|調整|削除/g,w=>`<b class="nt${w==='実装'?'A':w==='削除'?'D':'C'}">${w}</b>`)}`;
+const ntDetail=n=>`<div class="ntVer">${n.ver}　${n.date}</div><ul class="ntList">${(n.detail||n.items.map(t=>[t,''])).map(([t,d])=>`<li>${ntTitle(t)}${d?`<small class="ntD2">${esc(d)}</small>`:''}</li>`).join('')}</ul>`;
+const ntHtml=n=>`<div class="ntVer">${n.ver}　${n.date}</div><ul class="ntList">${n.items.map(t=>`<li${t[0]==='◎'?' class="top"':''}><span class="ntM">${t[0]}</span>${esc(t.slice(1)).replace(/\([^)]*\)/g,m=>`<span style="white-space:nowrap">${m}</span>`).replace(/実装|変更|調整|削除/g,w=>`<b class="nt${w==='実装'?'A':w==='削除'?'D':'C'}">${w}</b>`)}</li>`).join('')}</ul>`;
+function showNote(){const n=NOTES[0];$('ntBody').innerHTML=`<h2>アップデートのお知らせ</h2>${ntHtml(n)}`;$('ntOv').classList.add('on')}
+function showNoteArc(){$('ntBody').innerHTML=`<h2>お知らせ</h2><div class="ntArc">${NOTES.map((n,i)=>`<details${i?'':' open'}><summary>アップデートのお知らせ（${n.ver}）</summary>${ntDetail(n)}</details>`).join('')}</div>`;$('ntOv').classList.add('on')}
+function startNotes(){const n=NOTES[0];
+  if(NEW&&n&&S.ntSeen!==n.id){S.ntSeen=n.id;save();if(S.profile&&!$('prof').classList.contains('on')){ntThen=checkYday;showNote();return}}
+  checkYday()}
+$('ntOk').onclick=()=>{$('ntOv').classList.remove('on');const f=ntThen;ntThen=null;if(f)setTimeout(f,300)};
+$('ntOpen').onclick=showNoteArc;
+$('ntWrap').hidden=!NEW;
 /* ---- 起動 ---- */
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S);
@@ -2227,7 +2270,7 @@ const start=d=>{load();if(d&&d.hist)S=d;S.skin=S.skin||{num:0,grid:0};S.daily=S.
   $('testTag').hidden=!TEST;
   {const NEWUI=NEW;document.body.classList.toggle('newmenu',NEWUI);$('menuBig').hidden=!NEWUI;$('kidSec').hidden=!NEW;
    if(NEWUI)$('skinHome').append($('skinSec'))}
-  setBg(homeBg());renderHome();rkFlush();setTimeout(checkYday,1200);
+  setBg(homeBg());renderHome();rkFlush();setTimeout(startNotes,1200);
   if(onNew&&location.hash.startsWith('#move=')){const t=decodeURIComponent(location.hash.slice(6));history.replaceState(null,'',location.pathname);setTimeout(()=>importMove(t),400)}};
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
