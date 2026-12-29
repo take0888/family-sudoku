@@ -823,6 +823,10 @@ body.newmenu #home .menu .btn {font-size:17px;min-height:48px;padding:8px 4px}
 #skn #kgProg{font-size:17px;font-weight:700;margin:12px 0 0}
 #skn .fs-meter,#col .fs-meter {height:9px;background:light-dark(#e5dbc5,#514739);border-radius:99px;overflow:hidden;margin:8px 0 4px}
 #skn .fs-meter>i,#col .fs-meter>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#986a2d,#cea752)}
+/* 指の操作方法は画面内で明記。入力イベント/抽選/動画選択には触れない。 */
+#torii-release-demo .torii-prompt {left:7%;right:7%;bottom:6%;padding:13px 8px;background:linear-gradient(0deg,#07151cbb,#07151c70);border:1px solid #d8c58d70;border-radius:13px}
+#torii-release-demo .torii-instruction {font-size:clamp(18px,5vw,25px);font-weight:700;letter-spacing:.04em}
+#torii-release-demo .torii-hint {font-size:16px;line-height:1.45;margin-top:6px;letter-spacing:0;color:#fff8e5}
 #kgOv .kgTop {font-size:17px}
 #torii-release-demo .torii-end {
   justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain;
@@ -2417,7 +2421,7 @@ touch.addEventListener('pointerdown',e=>{
  let p=pos(e),n=performance.now();active=e.pointerId;touch.setPointerCapture(e.pointerId);
  tip=p;total=tau*.36;traceSpeed=0;travel=0;lastTrace=n;strokeID++;
  trail.push({...p,at:n,id:strokeID,press:.7});startTraceAudio();traceAccent(false);
- addSparks(p.x,p.y,16)
+ instruction.textContent='祈りを込めて';hint.textContent='自由になぞれます。指を離すと召喚';addSparks(p.x,p.y,16)
 });
 touch.addEventListener('pointermove',e=>{
  if(active!==e.pointerId||phase!=='idle')return;
@@ -2435,7 +2439,7 @@ touch.addEventListener('pointermove',e=>{
  }
 });
 function release(e){if(active!==e.pointerId||phase!=='idle')return;let id=e.pointerId;if(tip)addSparks(tip.x,tip.y,18,true);active=null;tip=null;stopTraceAudio();complete();if(touch.hasPointerCapture(id))touch.releasePointerCapture(id)}
-function cancel(e){if(active!==e.pointerId)return;stopTraceAudio();active=null;tip=null;total=0;travel=traceSpeed=0;trail=[];instruction.textContent='――祈りを込めて――';hint.textContent='';if(touch.hasPointerCapture(e.pointerId))touch.releasePointerCapture(e.pointerId)}
+function cancel(e){if(active!==e.pointerId)return;stopTraceAudio();active=null;tip=null;total=0;travel=traceSpeed=0;trail=[];instruction.textContent='祈りを込めて';hint.textContent='画面に触れて、指を離すと召喚';if(touch.hasPointerCapture(e.pointerId))touch.releasePointerCapture(e.pointerId)}
 touch.addEventListener('pointerup',release);touch.addEventListener('pointercancel',cancel);touch.addEventListener('lostpointercapture',cancel);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&active!==null)cancel({pointerId:active})});
 touch.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&phase==='idle'){e.preventDefault();wakeAudio();complete()}});
@@ -2445,7 +2449,7 @@ function reset(){
  stage.classList.remove('finished','opening','playing');end.scrollTop=0;end.setAttribute('aria-hidden','true');veil.classList.remove('on','out');flash.style.opacity='0';resume.hidden=true;
  const old=currentVideo;currentVideo=null;selected=null;if(old){old.pause();try{old.currentTime=0}catch{}}
  for(const v of Object.values(videos))v.classList.remove('visible');
- mode.disabled=false;touch.disabled=false;instruction.textContent='――祈りを込めて――';hint.textContent='';
+ mode.disabled=false;touch.disabled=false;instruction.textContent='祈りを込めて';hint.textContent='画面に触れて、指を離すと召喚';
  $('kgLeft').textContent=kgLeftTxt();$('kgClose').disabled=false;
 }
 retry.addEventListener('click',()=>{if(!kgCan())return;kgN=1;reset()});
