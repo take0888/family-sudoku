@@ -1402,6 +1402,9 @@ function se(kind){
   }catch(e){}
 }
 addEventListener('pointerdown',audioStart,{capture:true});
+/* メニューなどのボタンを押したときのタップ音（おためし版）。ゲーム中の盤とボタン、ガチャの魔法陣、もともと音が鳴るボタンは除く */
+if(TEST)addEventListener('click',e=>{if(e.target.closest('#game,#kgOv .torii-touch,#optCal,#optKid,#optBgm,#optSe'))return;
+  const b=e.target.closest('button,.lv,summary,a.btn');if(b&&!b.disabled)se('btn')},{capture:true});
 document.addEventListener('visibilitychange',bgmUpdate);
 
 /* ---- 操作 ---- */
@@ -1620,7 +1623,9 @@ const RLAB={N:'ノーマル',R:'レア',U:'ウルトラレア'};
    iPhoneは volume が効かないが、どちらも同じ扱いなので比率は変わらない。動画の音も volume .22 でふだんの音楽と同じくらいにする */
 let kgAud=null,kgPlaying=false,kgBuf=null,kgSrc=null,kgLoad=null;
 /* 動画の音と同時に鳴らすため Web Audio で鳴らす。iPhone は audio の volume が効かない（ふだんの音楽は元の大きさで鳴る）ので、そのときは倍率1 */
-const volWorks=(()=>{try{const a=new Audio();a.volume=.5;return a.volume===.5}catch(e){return true}})();
+/* iPhone・iPad は audio の volume が効かない（値を入れても無視される）ので、ふだんの音楽は元の大きさで鳴っている。それに合わせる */
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const volWorks=!isIOS&&(()=>{try{const a=new Audio();a.volume=.5;return a.volume===.5}catch(e){return true}})();
 function kgMusic(on){kgPlaying=on;
   if(!on){if(kgSrc){try{kgSrc.stop()}catch(e){}kgSrc=null}if(kgAud)kgAud.pause();return}
   if(!S.snd.bgm)return;
