@@ -1240,7 +1240,8 @@ function awItem(a,c){const g=S.awards[a.id];
 const awPend=id=>GACHA&&!!S.kg&&!!S.awards[id]&&!(S.kg.awc||{})[id];
 $('awList').onclick=e=>{const li=e.target.closest('li[data-aw]');if(!li||!GACHA)return;const id=li.dataset.aw;if(!awPend(id))return;
   (S.kg.awc=S.kg.awc||{})[id]=1;S.kg.t=(S.kg.t||0)+COIN_AW;coinSE(false);if(S.seen&&!S.seen.aw.includes(id))S.seen.aw.push(id);save();
-  li.classList.remove('cpend','nw');li.removeAttribute('data-aw');const b=li.querySelector('.awCoin');if(b){b.classList.add('got');setTimeout(()=>b.remove(),700)}
+  li.classList.remove('cpend','nw');li.removeAttribute('data-aw');
+  {const dt=li.closest('details');if(dt&&!dt.querySelector('li[data-aw]')){const m=dt.querySelector('summary .mkDot');if(m)m.remove()}}const b=li.querySelector('.awCoin');if(b){b.classList.add('got');setTimeout(()=>b.remove(),700)}
   toast('コイン ＋'+COIN_AW+'枚（いま '+S.kg.t+'枚）')};
 function renderAwd(){
   const r=rankOf(points()),nx=r.next,c=ctx();
@@ -1256,7 +1257,7 @@ function renderAwd(){
     const showRest=cat==='隠し称号'||cat==='早解き'||cat==='コレクション'||cat==='自己ベスト'||cat==='誕生日'||cat==='月間クリア日数'?rest:rest.slice(0,2);
     const more=rest.length-showRest.length;
     const extra=cat==='月間クリア日数'&&months.length?months.map(m=>{const cp=awPend(m);return `<li class="got${awNew.has(m)?' nw':''}${cp?' cpend':''}"${cp?` data-aw="${m}"`:''}>${cp?'<span class="awCoin"><i class="coinI"></i>＋1<small>タップ</small></span>':''}<span class="md">皆</span><span><b>${m.slice(2,4)}年${+m.slice(5)}月の皆勤賞</b><small>ひと月毎日解いた</small></span></li>`}).join(''):'';
-    const hasNew=list.some(a=>awNew.has(a.id))||(cat==='月間クリア日数'&&months.some(m=>awNew.has(m)));
+    const hasNew=GACHA?list.some(a=>awPend(a.id))||(cat==='月間クリア日数'&&months.some(m=>awPend(m))):list.some(a=>awNew.has(a.id))||(cat==='月間クリア日数'&&months.some(m=>awNew.has(m)));
     return `<div class="sec"><details class="acc"><summary><span class="at">${cat}${hasNew?'<span class="mk mkDot in" aria-label="新しい称号"></span>':''}</span><span class="ac">${got.length} / ${cat==='隠し称号'?'？':list.length}</span><span class="arw" aria-hidden="true">▼</span></summary><ul class="aw">${extra}${got.concat(showRest).map(a=>awItem(a,c)).join('')}</ul>${more>0?`<p class="note">ほか${more}個の称号があります</p>`:''}</details></div>`}).join('');
 }
 function renderCol(){
