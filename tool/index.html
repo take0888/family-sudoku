@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>着せ替えガチャの設定</title>
+<style>
+:root{--bg:#f3ecdc;--paper:#fbf7ee;--ink:#2a2420;--sub:#6d6358;--thin:#d8cbb3;--shu:#b8392b;--N:#8a8178;--R:#2f6fb8;--U:#b8862b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Zen Maru Gothic",sans-serif;font-size:16px;padding:12px 12px 120px}
+h1{font-size:22px;margin:4px 0 10px}h2{font-size:18px;margin:18px 0 8px}
+.sec{background:var(--paper);border:2px solid var(--thin);border-radius:16px;padding:12px;margin-bottom:12px}
+.rates{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rates label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:15px}
+.rates input{font-size:22px;padding:8px;border-radius:10px;border:2px solid var(--thin);width:100%;text-align:center}
+.sum{margin-top:6px;font-size:15px}.sum.bad{color:var(--shu);font-weight:700}
+.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1;padding:10px;border-radius:12px;border:2px solid var(--thin);background:#fff;font-size:16px;font-weight:700}
+.tabs button.on{border-color:var(--shu);color:var(--shu)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card{background:#fff;border:3px solid var(--thin);border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:6px}
+.card.N{border-color:var(--N)}.card.R{border-color:var(--R)}.card.U{border-color:var(--U);box-shadow:0 0 0 2px #f3dfa8}.card.F{border-color:#3a3;}
+.card img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px;background:var(--paper)}
+.no{font-size:13px;color:var(--sub);text-align:center}
+.rb{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
+.rb button{white-space:nowrap;padding:8px 0;border-radius:8px;border:2px solid var(--thin);background:#fff;font-size:13px;font-weight:700;color:var(--sub)}
+.rb button.on[data-r=N]{background:var(--N);color:#fff;border-color:var(--N)}
+.rb button.on[data-r=R]{background:var(--R);color:#fff;border-color:var(--R)}
+.rb button.on[data-r=U]{background:var(--U);color:#fff;border-color:var(--U)}
+.rb button.on[data-r=F]{background:#3a3;color:#fff;border-color:#3a3}
+.cnt{font-size:14px;line-height:1.7}.cnt b{font-size:16px}
+.btn{display:block;width:100%;padding:14px;border-radius:14px;border:2px solid var(--thin);background:#fff;font-size:17px;font-weight:700;margin-top:8px}
+.btn.main{background:var(--shu);color:#fff;border-color:var(--shu)}
+.pulls{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.pulls div{border:3px solid var(--thin);border-radius:10px;overflow:hidden;background:#fff;position:relative}
+.pulls div.N{border-color:var(--N)}.pulls div.R{border-color:var(--R)}.pulls div.U{border-color:var(--U)}
+.pulls img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+.pulls span{position:absolute;left:0;right:0;bottom:0;font-size:11px;font-weight:700;text-align:center;color:#fff}
+.pulls .N span{background:var(--N)}.pulls .R span{background:var(--R)}.pulls .U span{background:var(--U)}
+textarea{width:100%;height:110px;font-size:12px;margin-top:8px}
+#big{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:9}
+#big.on{display:flex}#big img{width:min(94vw,520px);background:var(--paper);border-radius:12px}
+.note{font-size:14px;color:var(--sub);line-height:1.6}
+</style></head><body>
+<h1>着せ替えガチャの設定（確認用）</h1>
+<div class="note">ここで決めた内容は、まだアプリには入りません。決まったら一番下の「設定をコピー」を押して、チャットに貼ってください。</div>
+<div class="sec"><h2 style="margin-top:0">出る確率（%）</h2>
+<div class="rates"><label>ノーマル<input id="rN" type="number" inputmode="decimal" min="0" max="100"></label><label>レア<input id="rR" type="number" inputmode="decimal" min="0" max="100"></label><label>ウルトラレア<input id="rU" type="number" inputmode="decimal" min="0" max="100"></label></div>
+<div class="sum" id="sum"></div></div>
+<div class="sec"><div class="cnt" id="cnt"></div></div>
+<div class="tabs"><button data-t="g" class="on">罫線</button><button data-t="n">数字ボタン</button></div>
+<div class="note" style="margin-bottom:8px">絵を押すと大きく見られます。下のボタンでレアリティを選びます（「最初」ははじめから持っているもの。ガチャには出ません）。</div>
+<div class="grid" id="list"></div>
+<div class="sec" style="margin-top:12px"><h2 style="margin-top:0">ためしに引いてみる</h2>
+<div class="note">今の設定で引いたらどうなるかを見られます。アプリの記録には何も残りません。</div>
+<button class="btn main" id="p10">10回引く</button><div class="pulls" id="pulls"></div>
+<button class="btn" id="p100">100回引いた結果を数える</button><div class="cnt" id="res100"></div></div>
+<div class="sec"><h2 style="margin-top:0">設定をコピー</h2><button class="btn main" id="copy">設定をコピー</button><textarea id="out" readonly></textarea></div>
+<div id="big"><img id="bigImg" alt=""></div>
+<script>
+const ITEMS={g:[{"id": "g1", "img": "grid_brush.webp", "th": "thumb_grid_brush.webp"}, {"id": "g2", "img": "grid_sakura.webp", "th": "thumb_grid_sakura.webp"}, {"id": "g3", "img": "grid_double.webp", "th": "thumb_grid_double.webp"}, {"id": "g4", "img": "grid_shu.webp", "th": "thumb_grid_shu.webp"}, {"id": "g5", "img": "grid_fuji.webp", "th": "thumb_grid_fuji.webp"}, {"id": "g6", "img": "grid_nami.webp", "th": "thumb_grid_nami.webp"}, {"id": "g7", "img": "grid_musubi.webp", "th": "thumb_grid_musubi.webp"}, {"id": "g8", "img": "grid_hana.webp", "th": "thumb_grid_hana.webp"}, {"id": "g9", "img": "grid_sakura2.webp", "th": "thumb_grid_sakura2.webp"}, {"id": "g10", "img": "grid_asa.webp", "th": "thumb_grid_asa.webp"}, {"id": "g11", "img": "grid_ryu.webp", "th": "thumb_grid_ryu.webp"}, {"id": "g12", "img": "grid_take.webp", "th": "thumb_grid_take.webp"}, {"id": "g13", "img": "grid_chidori.webp", "th": "thumb_grid_chidori.webp"}, {"id": "g14", "img": "grid_g01.webp", "th": "thumb_grid_g01.webp"}, {"id": "g15", "img": "grid_g02.webp", "th": "thumb_grid_g02.webp"}, {"id": "g16", "img": "grid_g03.webp", "th": "thumb_grid_g03.webp"}, {"id": "g17", "img": "grid_g04.webp", "th": "thumb_grid_g04.webp"}, {"id": "g18", "img": "grid_g05.webp", "th": "thumb_grid_g05.webp"}, {"id": "g19", "img": "grid_g06.webp", "th": "thumb_grid_g06.webp"}, {"id": "g20", "img": "grid_g07.webp", "th": "thumb_grid_g07.webp"}, {"id": "g21", "img": "grid_g08.webp", "th": "thumb_grid_g08.webp"}, {"id": "g22", "img": "grid_g09.webp", "th": "thumb_grid_g09.webp"}, {"id": "g23", "img": "grid_g10.webp", "th": "thumb_grid_g10.webp"}, {"id": "g24", "img": "grid_g11.webp", "th": "thumb_grid_g11.webp"}, {"id": "g25", "img": "grid_g12.webp", "th": "thumb_grid_g12.webp"}],n:[{"id": "n1", "img": "num/1_5.webp", "th": "num/1_5.webp"}, {"id": "n2", "img": "num/2_5.webp", "th": "num/2_5.webp"}, {"id": "n3", "img": "num/3_5.webp", "th": "num/3_5.webp"}, {"id": "n4", "img": "num/4_5.webp", "th": "num/4_5.webp"}, {"id": "n5", "img": "num/5_5.webp", "th": "num/5_5.webp"}]};
+const KEY='sudoku_gacha_tool';
+const DEF={rate:{N:60,R:35,U:5},r:{g1:'N',n1:'N'}};
+let st;try{st=JSON.parse(localStorage.getItem(KEY))||DEF}catch(e){st=DEF}
+st.r=st.r||{};
+const plain={id:'g0',img:'thumb_grid_plain.webp',th:'thumb_grid_plain.webp'},num0={id:'n0',img:'',th:''};
+ITEMS.g.unshift(plain);
+if(!st.r.g0)st.r.g0='F';if(!st.r.n0)st.r.n0='F';
+let tab='g';
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const RN={N:'ノーマル',R:'レア',U:'ウルトラレア',F:'最初'};
+function list(){const L=$('list');L.innerHTML='';
+  const its=tab==='g'?ITEMS.g:[{id:'n0',th:''},...ITEMS.n];
+  its.forEach((it,i)=>{const r=st.r[it.id]||'N';const c=document.createElement('div');c.className='card '+r;
+    c.innerHTML=(it.th?`<img src="${it.th}" data-big="${it.img}" alt="">`:`<div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:700;color:#2b4b7a;background:var(--paper);border-radius:8px">5</div>`)+
+      `<div class="no">${tab==='g'?'罫線':'数字'} ${i===0?'（いまの）':'#'+i}</div><div class="rb">${['F','N','R','U'].map(k=>`<button data-r="${k}" class="${r===k?'on':''}">${RN[k]}</button>`).join('')}</div>`;
+    c.querySelector('.rb').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.r[it.id]=b.dataset.r;save();list();counts()};
+    L.append(c)})}
+$('list').addEventListener('click',e=>{const im=e.target.closest('img[data-big]');if(!im)return;$('bigImg').src=im.dataset.big;$('big').classList.add('on')});
+$('big').onclick=()=>$('big').classList.remove('on');
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));list()};
+function rates(){for(const k of ['N','R','U'])$('r'+k).value=st.rate[k];sumShow()}
+function sumShow(){const s=+st.rate.N+ +st.rate.R+ +st.rate.U;$('sum').textContent='合計 '+s+'%'+(s===100?'':'（100%にしてください）');$('sum').classList.toggle('bad',s!==100)}
+for(const k of ['N','R','U'])$('r'+k).oninput=e=>{st.rate[k]=+e.target.value||0;save();sumShow();counts()};
+function pool(){const all=[...ITEMS.g,...ITEMS.n.map(x=>x),{id:'n0'}];const p={N:[],R:[],U:[]};
+  for(const it of all){const r=st.r[it.id]||'N';if(p[r])p[r].push(it)}return p}
+function counts(){const p=pool();const s=+st.rate.N+ +st.rate.R+ +st.rate.U||1;
+  $('cnt').innerHTML=['N','R','U'].map(k=>{const n=p[k].length;const each=n?(st.rate[k]/n).toFixed(2):'-';
+    return `<b style="color:var(--${k})">${RN[k]}</b>：${n}種類　1種類あたり ${each}%`}).join('<br>')+
+    `<br><span class="note">全部の種類をそろえるには、だいたい ${expect()} 回くらい引く必要があります（目安）</span>`;
+  out()}
+function draw(){const p=pool();const s=+st.rate.N+ +st.rate.R+ +st.rate.U;let x=Math.random()*s;
+  let k=x<st.rate.U?'U':x<+st.rate.U+ +st.rate.R?'R':'N';if(!p[k].length)k=p.N.length?'N':p.R.length?'R':'U';
+  const a=p[k];return{k,it:a[Math.floor(Math.random()*a.length)]}}
+function expect(){let tot=0;const T=200;for(let t=0;t<T;t++){const got=new Set();const p=pool();const need=p.N.length+p.R.length+p.U.length;if(!need)return 0;let n=0;
+  while(got.size<need&&n<100000){got.add(draw().it.id);n++}tot+=n}return Math.round(tot/T)}
+$('p10').onclick=()=>{const P=$('pulls');P.innerHTML='';for(let i=0;i<10;i++){const d=draw();const e=document.createElement('div');e.className=d.k;
+  e.innerHTML=(d.it.th?`<img src="${d.it.th}" alt="">`:`<div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#2b4b7a">5</div>`)+`<span>${RN[d.k]}</span>`;P.append(e)}};
+$('p100').onclick=()=>{const c={N:0,R:0,U:0};for(let i=0;i<100;i++)c[draw().k]++;$('res100').innerHTML=`ノーマル ${c.N}回　レア ${c.R}回　ウルトラレア ${c.U}回`};
+function out(){const o={rate:st.rate,rarity:{}};for(const [id,r] of Object.entries(st.r))o.rarity[id]=r;$('out').value='着せ替えガチャ設定 '+JSON.stringify(o)}
+$('copy').onclick=async()=>{out();const t=$('out').value;try{await navigator.clipboard.writeText(t);$('copy').textContent='コピーしました'}catch(e){$('out').select();document.execCommand('copy');$('copy').textContent='コピーしました'}setTimeout(()=>$('copy').textContent='設定をコピー',1500)};
+rates();list();counts();
+</script></body></html>
