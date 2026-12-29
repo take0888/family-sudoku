@@ -1311,7 +1311,7 @@ function newGame(k,daily){
   setTimeout(()=>{
     const d=today();
     let gv=lvOf(k).givens;
-    if(daily){RND=seeded('washi-sudoku-ta:'+d+':'+daily);gv=40+Math.floor(RND()*11)}
+    if(daily){RND=seeded('washi-sudoku-ta:'+d+':'+daily);gv=48+Math.floor(RND()*3)}/* 今日の問題（タイムアタック）は最初から48〜50個（ユーザーの希望） */
     if(S.kid)gv+=3;/* こどもモードは全部のモードで最初から入っている数字を3つ増やす（ユーザーの希望） */
     const {puz,sol}=makePuzzle(gv);RND=Math.random;
     S.cur={lv:k,puz,sol,val:puz.slice(),memo:Array(81).fill(0),t:0,bg:nextBg||pickBg(lastBg)};lastBg=S.cur.bg;nextBg=0;
