@@ -79,7 +79,7 @@ h1,h2{margin:0;font-weight:700;line-height:1.1}
 #torii-release-demo .kgKind{font-size:16px;color:#fff3cf;letter-spacing:.08em}
 #torii-release-demo .kgNew{font-size:15px;color:#c5e4e3;font-family:system-ui,sans-serif}
 #torii-release-demo .kgBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:88%;margin-top:8px}
-#torii-release-demo .kgBtns .torii-retry{grid-column:1/-1;margin:0}
+#torii-release-demo .kgBtns .torii-retry{margin:0}#torii-release-demo .kgBtns .torii-retry.solo{grid-column:1/-1}
 #torii-release-demo .kgBtns .kgBack{background:#2a4d55;border-color:#9fc7c2}
 #torii-release-demo .kgBtns button{font:500 17px system-ui;color:#fff3cf;border:1px solid #c5a66c;background:#142a2a;border-radius:8px;min-height:48px;padding:8px 12px}
 #torii-release-demo .kgBtns .kgUse{background:#8a6a2a;border-color:#e6c77e}
@@ -198,6 +198,8 @@ h1,h2{margin:0;font-weight:700;line-height:1.1}
 .ntList .ntA,.ntList .ntP{color:#c0392b}.ntList .ntC{color:#1d5fa8}.ntList .ntD{color:#7a7a7a}
 .ntArc details{border-top:1px solid var(--thin);padding:6px 0;text-align:start}
 .ntArc summary{font-size:17px;font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.skQ{display:grid;place-items:center;width:100%;height:100%;min-height:40px;font-size:28px;font-weight:700;color:light-dark(#b3a990,#6d6454)}
+#skn #optNum button.lock .skQ,#skn #optGrid button.lock .skQ{opacity:1}
 </style>
 </head>
 <body>
@@ -732,7 +734,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
       <div class="kgPic"></div>
       <div class="kgKind"></div>
       <div class="kgNew"></div>
-      <div class="kgBtns"><button type="button" class="kgUse">これを使う</button><button type="button" class="kgBack">もどる</button><button type="button" class="torii-retry cursor-interaction">もう一回引く</button></div>
+      <div class="kgBtns"><button type="button" class="kgUse">これを使う</button><button type="button" class="kgBack">もどる</button><button type="button" class="torii-retry cursor-interaction">もう1回引く</button><button type="button" class="torii-retry kgRetry10 cursor-interaction">10回まとめて</button></div>
     </div>
   </div>
  </div>
@@ -1127,7 +1129,10 @@ add('コレクション','cbAll','数独美術館の館長','背景を21種類�
 add('コレクション','cs10','ハンコ収集家','ハンコを10種類集める',c=>c.stN>=10,c=>[c.stN,10,'種類']);
 add('コレクション','csN','ハンコ職人','ノーマルのハンコを9種類集める',c=>c.stNormN>=9,c=>[c.stNormN,9,'種類']);
 
-add('コレクション','cSkin','装いの名人','着せ替えを6種類手に入れる',c=>c.skinN>=6,c=>[c.skinN,6,'種類']);
+if(NEW){/* ガチャで手に入りやすくなったので段階をふやした */
+  [['cSkin',10,'装いの名人'],['cSk20',20,'着こなし上手'],['cSk30',30,'衣装持ち'],['cSk45',45,'着せ替えの目利き']].forEach(([id,n,t])=>add('コレクション',id,t,'着せ替えを'+n+'種類手に入れる',c=>c.skinN>=n,c=>[c.skinN,n,'種類']));
+  add('コレクション','cSkAll','着せ替えの大名人','着せ替えをぜんぶ手に入れる',c=>c.skinN>=KG_ITEMS.length,c=>[c.skinN,KG_ITEMS.length,'種類'])}
+else add('コレクション','cSkin','装いの名人','着せ替えを6種類手に入れる',c=>c.skinN>=6,c=>[c.skinN,6,'種類']);
 /* 隠し称号（もらうまで名前も条件も見えない） */
 [[77,'ラッキーセブン'],[81,'九×九の奇跡'],[99,'九の申し子'],[333,'トリプルスリー'],[777,'大フィーバー！'],[999,'究極の九']].forEach(([n,t])=>add('隠し称号','hn'+n,t,'累計'+n+'問',c=>c.total>=n,null,1));
 add('隠し称号','hAll','全方位型','全部の難易度を解く',c=>['e','n','h','x'].every(k=>c.by[k]>=1),null,1);
@@ -1289,8 +1294,8 @@ function renderSkin(){renderSnd();
   const cnt=(t,n)=>GACHA&&n&&(S.kg.own[kgId(t,n)]||0)>1?`<em class="kgx">×${S.kg.own[kgId(t,n)]}</em>`:'';
   const grp=(t,arr,f)=>{if(!GACHA)return arr.map(f).join('');const R={N:'ノーマル',R:'レア',U:'ウルトラレア'};
     return ['N','R','U'].map(k=>{const a=arr.filter(n=>(n?kgRar(kgId(t,n)):'N')===k);return a.length?`<div class="rarH ${k}">${R[k]}</div>`+a.map(f).join(''):''}).join('')};
-  $('optNum').innerHTML=grp('n',[...Array(NUM_N+1).keys()],n=>`<button data-num="${n}" class="${S.skin.num===n?'on':''}${numOk(n)?'':' lock'}${nw('n',n)}" aria-label="数字ボタン ${n||'ふつう'}">${n?`<img src="num/${n}_5.webp" alt="" loading="lazy">`:'5'}${cnt('n',n)}</button>`);
-  $('optGrid').innerHTML=grp('g',[...Array(GRID_N).keys()],n=>`<button data-grid="${n}" class="${NEW?'gth ':''}${S.skin.grid===n?'on':''}${gridOk(n)?'':' lock'}${nw('g',n)}" aria-label="${esc(GRID_NAMES[n]||'罫線 '+n)}">${NEW?`<img src="${gridThumb(n)}" alt="" loading="lazy">`:''}${GACHA&&!GRID_NAMES[n]?'':`<span>${GRID_NAMES[n]}</span>`}${cnt('g',n)}</button>`);
+  $('optNum').innerHTML=grp('n',[...Array(NUM_N+1).keys()],n=>`<button data-num="${n}" class="${S.skin.num===n?'on':''}${numOk(n)?'':' lock'}${nw('n',n)}" aria-label="数字ボタン ${n||'ふつう'}">${n?(GACHA&&!numOk(n)?'<b class="skQ">？</b>':`<img src="num/${n}_5.webp" alt="" loading="lazy">`):'5'}${cnt('n',n)}</button>`);
+  $('optGrid').innerHTML=grp('g',[...Array(GRID_N).keys()],n=>`<button data-grid="${n}" class="${NEW?'gth ':''}${S.skin.grid===n?'on':''}${gridOk(n)?'':' lock'}${nw('g',n)}" aria-label="${esc(GRID_NAMES[n]||'罫線 '+n)}">${GACHA&&!gridOk(n)?'<b class="skQ">？</b>':`${NEW?`<img src="${gridThumb(n)}" alt="" loading="lazy">`:''}${GACHA&&!GRID_NAMES[n]?'':`<span>${GRID_NAMES[n]}</span>`}`}${cnt('g',n)}</button>`);
   if(GACHA)kgRender();
   $('optGrid').classList.toggle('thumbs',NEW);
 }
@@ -1787,7 +1792,7 @@ $('profEdit').onclick=()=>openProf(true);
 {let tc=0,tt=0;document.querySelector('#home h1').onclick=()=>{const n=Date.now();tc=n-tt<800?tc+1:1;tt=n;
   if(tc>=7){tc=0;S.test=!S.test;save();info(S.test?'テストモード：すべて解放しました':'テストモードを終わりました');renderHome()}}}
 $('optNum').onclick=e=>{const b=e.target.closest('[data-num]');if(!b)return;const n=+b.dataset.num;
-  if(GACHA){skPreview('n',n);return}
+  if(GACHA){if(!numOk(n)){$('lockNote').textContent='🔒 まだ持っていません。ガチャで当たると使えます';return}skPreview('n',n);return}
   if(!numOk(n)){$('lockNote').textContent=GACHA?'🔒 ガチャで当たると使えます':'🔒 「'+awName(UNLOCK_NUM[n])+'」でつかえるようになります';return}
   $('lockNote').textContent='';if(NEWMARK&&S.seen&&n)S.seen.kg.push(kgId('n',n));S.skin.num=n;save();renderSkin();preloadAll();toast('変更しました')};
 
@@ -1811,7 +1816,7 @@ $('skPrev').onclick=e=>{if(e.target.id==='skPrev')$('skPrev').classList.remove('
 $('optKid').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.kid=b.dataset.v==='1';save();renderSnd();se('btn');toast('変更しました')};
 $('optBgm').onclick=$('optSe').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.snd[b.dataset.k]=b.dataset.v==='1';save();renderSnd();bgmUpdate();se('btn');toast('変更しました')};
 $('optGrid').onclick=e=>{const b=e.target.closest('[data-grid]');if(!b)return;const n=+b.dataset.grid;
-  if(GACHA){skPreview('g',n);return}
+  if(GACHA){if(!gridOk(n)){$('lockNote').textContent='🔒 まだ持っていません。ガチャで当たると使えます';return}skPreview('g',n);return}
   if(!gridOk(n)){$('lockNote').textContent=GACHA?'🔒 ガチャで当たると使えます':'🔒 「'+awName(UNLOCK_GRID[n])+'」でつかえるようになります';return}
   $('lockNote').textContent='';if(NEWMARK&&S.seen&&n)S.seen.kg.push(kgId('g',n));S.skin.grid=n;save();renderSkin();preloadAll();toast('変更しました')};
 
@@ -2087,6 +2092,10 @@ function playSelected(){
  clearTimeout(loadTimer);loadTimer=setTimeout(()=>{if(n===sequence&&v===currentVideo&&phase==='opening')showResume('動画の読み込みを待っています')},6500);
 }
 
+/* 結果のあと：1回と、まとめて（コインが2枚以上あるとき。最大10回）を両方出す */
+const retry10=root.querySelector('.kgRetry10');
+function setRetry(){const t=S.kg.t||0,m=kgMax();retry.hidden=!kgCan();retry.textContent=KG_FREE?'もう1回引く':`もう1回引く（コイン${t}枚）`;
+  retry10.hidden=m<2;retry10.textContent=`${m}回まとめて`;retry.classList.toggle('solo',retry10.hidden)}
 function showPrize(note){const p=prize;if(!p)return;const it=p.it;
   end.classList.toggle('multi',p.multi);
   if(p.multi){const cnt={N:0,R:0,U:0};p.items.forEach(x=>cnt[x.k]++);
@@ -2095,7 +2104,7 @@ function showPrize(note){const p=prize;if(!p)return;const it=p.it;
     root.querySelector('.kgMulti').innerHTML=[...p.items].sort((a,b)=>RORD[b.k]-RORD[a.k]).map((x,i)=>`<div class="kgTW" style="--i:${i}"><button type="button" class="kgT ${x.k}" data-t="${x.it.t}" data-n="${x.it.n}"><img src="${x.it.t==='n'?`num/${x.it.n}_5.webp`:gridThumb(x.it.n)}" alt="">${x.first?'<i class="kgTN"></i>':''}</button><span class="kgTL ${x.k}">${RS[x.k]}</span></div>`).join('');
     root.querySelector('.kgKind').textContent=(cnt.U?`ウルトラレア ${cnt.U}　`:'')+(cnt.R?`レア ${cnt.R}　`:'')+`ノーマル ${cnt.N}`;
     const nf=p.items.filter(x=>x.first).length;root.querySelector('.kgNew').textContent=note||(nf?`はじめての着せ替え ${nf}こ（絵を押すと大きく見られます）`:'絵を押すと大きく見られます');
-    const t=S.kg.t||0,m=kgMax();retry.hidden=!kgCan();retry.textContent=KG_FREE?`もう一回（${kgN}回まとめて）`:m>=2?`もう一回（${m}回まとめて）`:`もう一回引く（コイン${t}枚）`;
+    setRetry();
     $('kgLeft').textContent=kgLeftTxt();$('kgClose').disabled=false;return}
   root.querySelector('.kgRar').textContent=RLAB[p.k];root.querySelector('.kgRar').className='kgRar '+p.k;
   const pic=root.querySelector('.kgPic');pic.className='kgPic '+p.k;
@@ -2103,7 +2112,7 @@ function showPrize(note){const p=prize;if(!p)return;const it=p.it;
   root.querySelector('.kgKind').textContent=it.t==='n'?'数字ボタン':'罫線';
   root.querySelector('.kgNew').textContent=note||(p.count===1?'はじめて手に入れました！':`もう持っています（${p.count}こめ）`);
   if(!note&&p.count===1)root.querySelector('.kgNew').insertAdjacentHTML('afterbegin','<img class="kgGet" src="mk_get.webp" alt="GET!">');
-  const t=S.kg.t||0;retry.hidden=!kgCan();retry.textContent=KG_FREE?'もう一回引く':`もう一回引く（コイン${t}枚）`;
+  setRetry();
   root.querySelector('.kgMulti').innerHTML='';
   const use=root.querySelector('.kgUse'),on=it.t==='n'?S.skin.num===it.n:S.skin.grid===it.n;use.disabled=on;use.textContent=on?'使っています':'これを使う';
   $('kgLeft').textContent=kgLeftTxt();$('kgClose').disabled=false;
@@ -2145,7 +2154,8 @@ function reset(){
  mode.disabled=false;touch.disabled=false;instruction.textContent='――祈りを込めて――';hint.textContent='';
  $('kgLeft').textContent=kgLeftTxt();$('kgClose').disabled=false;
 }
-retry.addEventListener('click',()=>{if(!kgCan())return;if(kgN>1)kgN=Math.max(1,kgMax());reset()});
+retry.addEventListener('click',()=>{if(!kgCan())return;kgN=1;reset()});
+retry10.addEventListener('click',()=>{const m=kgMax();if(m<2)return;kgN=m;reset()});
 root.querySelector('.kgMulti').onclick=e=>{const b=e.target.closest('.kgT');if(b)skPreview(b.dataset.t,+b.dataset.n)};
 function close(){if(phase==='opening'||phase==='video')return;reset();kgMusic(false);ov.hidden=true;kgOn=false;bgmUpdate();renderSkin();renderHome()}
 $('kgClose').onclick=close;root.querySelector('.kgBack').onclick=close;
