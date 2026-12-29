@@ -89,7 +89,6 @@ h1,h2{margin:0;font-weight:700;line-height:1.1}
 .kgbox .kgProg{margin-top:8px;font-size:15px;color:var(--sub)}
 .kgx{position:absolute;right:3px;bottom:2px;font-style:normal;font-size:13px;font-weight:700;background:#fffd;color:#6d4a10;border-radius:6px;padding:0 4px;line-height:1.4}
 #optGrid button,#optNum button{position:relative}
-.dl button small .chosen{display:block;width:92%;max-width:110px;height:auto;margin:3px auto 0}
 .aw li.cpend{position:relative;padding-right:74px}
 .awCoin{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:1px;font-weight:700;font-size:16px;color:#6d4a10;background:#fbf0cf;border:2px solid #d8b75a;border-radius:12px;padding:4px 8px;animation:awC 1.6s ease-in-out infinite}
 .awCoin small{font-size:11px;font-weight:700}
@@ -164,11 +163,16 @@ h1,h2{margin:0;font-weight:700;line-height:1.1}
 @keyframes mkBulb{0%,100%{transform:rotate(-9deg);filter:drop-shadow(0 0 1px #ffd76a00)}50%{transform:rotate(7deg);filter:drop-shadow(0 0 9px #ffd76acc)}}
 #torii-release-demo .kgGet{display:block;height:54px;width:auto;margin:0 auto 2px;transform:rotate(-8deg);filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px #fffc);animation:kgGet .55s .2s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes kgGet{from{opacity:0;transform:rotate(-8deg) scale(1.8)}to{opacity:1;transform:rotate(-8deg) scale(1)}}
+.mkChosen{top:-26px;right:-8px;width:124px;height:44px;background:url(mk_chosen.webp) center/contain no-repeat;transform-origin:70% 70%;animation:mkCh 3.6s ease-in-out infinite;filter:drop-shadow(0 2px 3px #0003)}
+.mkChosen::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,250,235,.9) 50%,transparent 60%) no-repeat;background-size:250% 100%;background-position:100% 0;
+  -webkit-mask:url(mk_chosen.webp) center/contain no-repeat;mask:url(mk_chosen.webp) center/contain no-repeat;animation:mkShine 3.6s ease-in-out infinite .8s}
+@keyframes mkCh{0%,100%{transform:rotate(7deg) translateY(0)}50%{transform:rotate(3deg) translateY(-3px)}}
+#home .daily{position:relative;overflow:visible}
 .mkNew::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,250,235,.95) 50%,transparent 60%) no-repeat;background-size:250% 100%;background-position:100% 0;
   -webkit-mask:url(mk_new.webp) left center/contain no-repeat;mask:url(mk_new.webp) left center/contain no-repeat;animation:mkShine 3.4s ease-in-out infinite}
 @keyframes mkShine{0%,58%{background-position:100% 0}86%,100%{background-position:0% 0}}
 /* 「視差効果を減らす」がオンのスマホでも、この小さな印は動かす（ユーザーの希望） */
-@media (prefers-reduced-motion:reduce){.mkNew{animation:mkNew 3.4s ease-in-out infinite!important}.mkNew::after{animation:mkShine 3.4s ease-in-out infinite!important}.mkBulb{animation:mkBulb 3s ease-in-out infinite!important}}
+@media (prefers-reduced-motion:reduce){.mkNew{animation:mkNew 3.4s ease-in-out infinite!important}.mkNew::after{animation:mkShine 3.4s ease-in-out infinite!important}.mkBulb{animation:mkBulb 3s ease-in-out infinite!important}.mkChosen{animation:mkCh 3.6s ease-in-out infinite!important}.mkChosen::after{animation:mkShine 3.6s ease-in-out infinite .8s!important}}
 
 .got li.awg{display:block;padding:10px 14px;border-color:var(--shu)}
 .got .awgT{font-size:17px;font-weight:700;color:var(--shu);margin-bottom:4px}
@@ -236,6 +240,8 @@ body.newmenu .menu .btn{min-height:50px;font-size:14px;padding:6px 1px;white-spa
 body.newmenu .menu #toCal{display:none}body.newmenu .menu #toSet{grid-column:auto}
 .rankrow{position:relative;margin:0 0 12px}
 .rankrow .rank{margin:0}
+.newmenu.bgon .rankrow .rank{width:auto;margin:0 auto;padding:5px 18px;border-radius:999px;background:rgb(251 247 238/.9);box-shadow:0 1px 4px #0002;display:flex;width:fit-content}
+.newmenu.bgon .tst{background:rgb(251 247 238/.88);border-radius:50%;padding:5px;box-shadow:0 1px 4px #0002}
 .tst{--ang:-12deg;position:absolute;right:6%;top:50%;width:72px;height:72px;transform:translateY(-50%) rotate(var(--ang));pointer-events:none}
 .tst.pon{animation:pon2 .5s both cubic-bezier(.2,1.6,.4,1)}
 @keyframes pon2{from{transform:translateY(-50%) scale(2) rotate(-30deg);opacity:0}}
@@ -491,7 +497,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
       <button class="btn" data-tt="yd1">結果発表の見本：1位のとき</button>
       <button class="btn" data-tt="yd3">結果発表の見本：3位のとき</button>
       <button class="btn" data-tt="mk">新しい印（NEW・電球・赤丸）を出す</button>
-      <button class="btn" data-tt="aw">称号のコイン受け取りを出す</button>
+      <button class="btn" data-tt="aw">称号のコインをもう一度受け取れるようにする</button>
       <button class="btn" data-tt="c10">コインを10枚ふやす</button>
       <button class="btn" data-tt="cap">今日のコインの回数をもとにもどす</button>
     </div>
@@ -883,7 +889,7 @@ function renderHome(){
   const d=today();$('dayDate').textContent=fmtD(d);
   const ts=[];
   $('dailyList').innerHTML=[...Array(TA_N).keys()].map(i=>{const n=i+1,t=S.daily[d+':ta'+n],pk=S.taCur[d+':'+n],playing=!!pk;if(t!==undefined)ts.push(t);
-    return `<button data-dk="${n}" class="${t!==undefined?'done':''}">${n}問目<small>${t!==undefined?fmt(t):playing?'とちゅう '+fmt(pk.t):TEST?'<img class="chosen" src="mk_chosen.webp" alt="挑戦求む">':'挑戦する'}</small></button>`}).join('');
+    return `<button data-dk="${n}" class="${t!==undefined?'done':''}">${n}問目<small>${t!==undefined?fmt(t):playing?'とちゅう '+fmt(pk.t):'挑戦する'}</small></button>`}).join('');
   $('taAvg').innerHTML=ts.length?`${ts.length===TA_N?TA_N+'問の平均':'いまの平均（'+ts.length+'問）'} <b>${fmt(ts.reduce((a,b)=>a+b,0)/ts.length)}</b>`:'3問解いて、平均タイムで勝負！';
   $('taAvg').classList.toggle('all',ts.length===TA_N);$('toRk').hidden=!rkView();
   {const m=today().slice(0,7);$('calSub').textContent='今月 '+S.stamps.filter(d=>d.startsWith(m)).length+'日';
@@ -909,7 +915,7 @@ const awName=id=>(AWID[id]||{}).desc||'';
 const NEWMARK=TEST;
 const stOwn=()=>Object.keys(S.stampCnt||{}).filter(k=>S.stampCnt[k]>0);
 function seenInit(){S.seen={kg:Object.keys(S.kg.own),aw:Object.keys(S.awards),bg:[...(S.bgOwned||[])],st:stOwn(),rec:S.hist.length,cal:S.stamps.length}}
-const NW={kg:()=>Object.keys(S.kg.own).filter(k=>S.kg.own[k]&&!S.seen.kg.includes(k)),aw:()=>Object.keys(S.awards).filter(k=>!S.seen.aw.includes(k)||(S.kg.awp||{})[k]),
+const NW={kg:()=>Object.keys(S.kg.own).filter(k=>S.kg.own[k]&&!S.seen.kg.includes(k)),aw:()=>Object.keys(S.awards).filter(k=>!S.seen.aw.includes(k)||awPend(k)),
   bg:()=>(S.bgOwned||[]).filter(k=>!S.seen.bg.includes(k)),st:()=>stOwn().filter(k=>!S.seen.st.includes(k)),
   rec:()=>S.hist.length>S.seen.rec,cal:()=>S.stamps.length>S.seen.cal};
 /* 着せ替え：開いた時点で新しかったものだけ、出るときに「見た」にする（ガチャで今当てたものは、次に開くまで新しいまま） */
@@ -920,6 +926,7 @@ function markSeen(v){if(!NEWMARK||!S.seen)return;const n=S.seen;
 function setMk(el,cls,on){if(!el)return;let m=el.querySelector(':scope>.mk.'+cls);if(on&&!m){m=document.createElement('span');m.className='mk '+cls;m.setAttribute('aria-hidden','true');el.append(m)}else if(!on&&m)m.remove()}
 function renderMarks(){if(!NEWMARK||!S.seen)return;
   setMk($('toSkn'),'mkNew',NW.kg().length>0);setMk($('toCal2'),'mkBulb',NW.cal());
+  {const d=today(),tried=[1,2,3].some(n=>S.daily[d+':ta'+n]!==undefined||S.taCur[d+':'+n]);setMk(document.querySelector('#home .daily'),'mkChosen',!tried)}
   setMk($('toAwd'),'mkDot',NW.aw().length>0);setMk($('toCol'),'mkDot',NW.bg().length+NW.st().length>0);setMk($('toRec'),'mkDot',NW.rec())}
 const nwSet=k=>new Set(NEWMARK&&S.seen?NW[k]().map(String):[]);
 
@@ -1146,7 +1153,7 @@ function finish(){
     if(ts.length===TA_N)$('clMs').textContent=(ms?$('clMs').textContent+'　':'')+'3問の平均 '+fmt(ts.reduce((a,b)=>a+b,0)/TA_N)}
   if(TEST)got.sort((x,y)=>y.includes('class="item"')-x.includes('class="item"'));
   if(awg.length)got.push(`<li class="awg"><div class="awgT">🏅 称号獲得${awg.length>1?'（'+awg.length+'こ）':''}</div>${awg.map(a=>`<div class="awgI${a.hid?' hid':''}"><b>${esc(a.name)}</b><small>${a.hid?'隠し称号・':''}${pastDesc(a.desc)}</small></div>`).join('')}</li>`);
-  $('clGot').innerHTML=got.join('');$('clear').classList.toggle('many',got.length>0);
+  $('clGot').innerHTML=got.join('');if(coin&&coin.n)setTimeout(()=>coinSE(true),700);$('clear').classList.toggle('many',got.length>0);
   if(g.ta)delete S.taCur[g.daily+':'+g.ta];
   S.cur=null;save();
   $('clT').textContent=(g.ta?'タイムアタック '+g.ta+'問目':lvOf(k).name)+'　'+fmt(t);
@@ -1199,8 +1206,8 @@ function checkAwards(){const d=today(),out=[];
   const st=new Set(S.stamps),months=new Set(S.stamps.map(x=>x.slice(0,7)));
   for(const m of months){const id='m-'+m;if(S.awards[id])continue;const [y,mo]=m.split('-').map(Number),n=new Date(y,mo,0).getDate();
     let ok=true;for(let i=1;i<=n;i++)if(!st.has(m+'-'+String(i).padStart(2,'0'))){ok=false;break}
-    if(ok){S.awards[id]=d;out.push(id);if(GACHA)(S.kg.awp=S.kg.awp||{})[id]=1;const last=m+'-'+String(n).padStart(2,'0'),ks=kaikinStamp(last);S.stampImg[last]=ks;S.stampCnt[ks]=(S.stampCnt[ks]||0)+1}}
-  for(let pass=0;pass<2;pass++){const c=ctx();for(const a of AW)if(!S.awards[a.id]&&a.ok(c)){S.awards[a.id]=d;out.push(a.id);if(GACHA&&S.kg)(S.kg.awp=S.kg.awp||{})[a.id]=1}}
+    if(ok){S.awards[id]=d;out.push(id);const last=m+'-'+String(n).padStart(2,'0'),ks=kaikinStamp(last);S.stampImg[last]=ks;S.stampCnt[ks]=(S.stampCnt[ks]||0)+1}}
+  for(let pass=0;pass<2;pass++){const c=ctx();for(const a of AW)if(!S.awards[a.id]&&a.ok(c)){S.awards[a.id]=d;out.push(a.id)}}
   return out}
 function maybeNewBg(){const un=[...Array(BG_N).keys()].map(i=>i+1).filter(i=>!S.bgOwned.includes(i));
   if(!un.length||Math.random()>=BG_GET_P)return 0;
@@ -1227,10 +1234,12 @@ let awNew=new Set();
 function awItem(a,c){const g=S.awards[a.id];
   if(!g&&a.hid)return `<li><span class="md">？</span><span><b>？？？</b><small>隠し称号</small></span></li>`;
   let pr='';if(!g&&a.prog){const [cur,tg,u]=a.prog(c);pr=`<div class="prog sm"><i style="width:${Math.min(100,Math.round(cur/tg*100))}%"></i></div><small>いま ${Math.min(cur,tg)} / ${tg}${u}</small>`}
-  const cp=g&&GACHA&&(S.kg.awp||{})[a.id];
+  const cp=g&&awPend(a.id);
   return `<li class="${g?'got':''}${a.hid?' hid':''}${awNew.has(a.id)?' nw':''}${cp?' cpend':''}"${cp?` data-aw="${a.id}"`:''}>${cp?'<span class="awCoin"><i class="coinI"></i>＋1<small>タップ</small></span>':''}<span class="md">${g?(a.hid?'秘':'賞'):'？'}</span><span style="flex:1"><b>${g?esc(a.name):'？？？'}</b><small>${a.desc}${g?'　'+fmtD(g):''}</small>${pr}</span></li>`}
-$('awList').onclick=e=>{const li=e.target.closest('li[data-aw]');if(!li||!GACHA)return;const id=li.dataset.aw;if(!(S.kg.awp||{})[id])return;
-  delete S.kg.awp[id];S.kg.t=(S.kg.t||0)+COIN_AW;if(S.seen&&!S.seen.aw.includes(id))S.seen.aw.push(id);save();
+/* 称号のコイン：とった称号は1つにつき1枚、タップで受け取る（数の制限なし。前にとった称号も受け取れる） */
+const awPend=id=>GACHA&&!!S.kg&&!!S.awards[id]&&!(S.kg.awc||{})[id];
+$('awList').onclick=e=>{const li=e.target.closest('li[data-aw]');if(!li||!GACHA)return;const id=li.dataset.aw;if(!awPend(id))return;
+  (S.kg.awc=S.kg.awc||{})[id]=1;S.kg.t=(S.kg.t||0)+COIN_AW;coinSE(false);if(S.seen&&!S.seen.aw.includes(id))S.seen.aw.push(id);save();
   li.classList.remove('cpend','nw');li.removeAttribute('data-aw');const b=li.querySelector('.awCoin');if(b){b.classList.add('got');setTimeout(()=>b.remove(),700)}
   toast('コイン ＋'+COIN_AW+'枚（いま '+S.kg.t+'枚）')};
 function renderAwd(){
@@ -1246,7 +1255,7 @@ function renderAwd(){
     const list=AW.filter(a=>a.c===cat),got=list.filter(a=>S.awards[a.id]),rest=list.filter(a=>!S.awards[a.id]);
     const showRest=cat==='隠し称号'||cat==='早解き'||cat==='コレクション'||cat==='自己ベスト'||cat==='誕生日'||cat==='月間クリア日数'?rest:rest.slice(0,2);
     const more=rest.length-showRest.length;
-    const extra=cat==='月間クリア日数'&&months.length?months.map(m=>{const cp=GACHA&&(S.kg.awp||{})[m];return `<li class="got${awNew.has(m)?' nw':''}${cp?' cpend':''}"${cp?` data-aw="${m}"`:''}>${cp?'<span class="awCoin"><i class="coinI"></i>＋1<small>タップ</small></span>':''}<span class="md">皆</span><span><b>${m.slice(2,4)}年${+m.slice(5)}月の皆勤賞</b><small>ひと月毎日解いた</small></span></li>`}).join(''):'';
+    const extra=cat==='月間クリア日数'&&months.length?months.map(m=>{const cp=awPend(m);return `<li class="got${awNew.has(m)?' nw':''}${cp?' cpend':''}"${cp?` data-aw="${m}"`:''}>${cp?'<span class="awCoin"><i class="coinI"></i>＋1<small>タップ</small></span>':''}<span class="md">皆</span><span><b>${m.slice(2,4)}年${+m.slice(5)}月の皆勤賞</b><small>ひと月毎日解いた</small></span></li>`}).join(''):'';
     const hasNew=list.some(a=>awNew.has(a.id))||(cat==='月間クリア日数'&&months.some(m=>awNew.has(m)));
     return `<div class="sec"><details class="acc"><summary><span class="at">${cat}${hasNew?'<span class="mk mkDot in" aria-label="新しい称号"></span>':''}</span><span class="ac">${got.length} / ${cat==='隠し称号'?'？':list.length}</span><span class="arw" aria-hidden="true">▼</span></summary><ul class="aw">${extra}${got.concat(showRest).map(a=>awItem(a,c)).join('')}</ul>${more>0?`<p class="note">ほか${more}個の称号があります</p>`:''}</details></div>`}).join('');
 }
@@ -1374,6 +1383,11 @@ function tone(f,t0,dur,vol,type='triangle'){
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
   o.connect(g).connect(master);o.start(t0);o.stop(t0+dur+.02);
 }
+/* コインの音（Kenney「RPG Audio」CC0）。音楽と重ねて鳴らせるように Web Audio で鳴らす */
+const coinBuf={};
+function coinSE(big){if(!S.snd.se)return;if(!ac)audioStart();if(!ac)return;const f=big?'se_coins.mp3':'se_coin.mp3';
+  const go=b=>{try{const src=ac.createBufferSource(),g=ac.createGain();src.buffer=b;g.gain.value=.9;src.connect(g).connect(ac.destination);src.start()}catch(e){}};
+  if(coinBuf[f]&&coinBuf[f].length)go(coinBuf[f]);else if(!coinBuf[f])coinBuf[f]=fetch(f).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>ac.decodeAudioData(a,ok,ng))).then(b=>{coinBuf[f]=b;go(b)}).catch(()=>{delete coinBuf[f]})}
 function se(kind){
   if(!S.snd.se||!ac)return;
   try{const t=ac.currentTime;
@@ -1794,7 +1808,7 @@ async function checkYday(){if(!TEST||ydBusy||!rkView())return;const RS=rkSelf();
   ydBusy=true;try{const r=await rkResult(y);if(!r.ok)return;
     S.rkShown=y;let coin=0;S.kg.rk1=S.kg.rk1||{};
     if(GACHA&&r.me&&r.me.rank===1&&!S.kg.rk1[y]){S.kg.rk1[y]=1;S.kg.t=(S.kg.t||0)+COIN_RK1;coin=COIN_RK1}
-    save();showRkResult(r,coin);renderHome()}catch(e){}finally{ydBusy=false}}
+    save();showRkResult(r,coin);if(coin)setTimeout(()=>coinSE(true),500);renderHome()}catch(e){}finally{ydBusy=false}}
 function showRkResult(r,coin){const[,mm,dd]=r.date.split('-');
   $('ydT').textContent=`${+mm}月${+dd}日のランキング結果`;
   $('ydBody').innerHTML=rkRows(r)+(coin?`<div class="ydCoin"><i class="coinI"></i>1位のごほうび　コイン ＋${coin}枚</div>`:'');
@@ -1808,20 +1822,19 @@ if(TEST){$('testSec').hidden=false;
   $('testSec').onclick=e=>{const b=e.target.closest('[data-tt]');if(!b)return;const t=b.dataset.tt;
     if(t==='yd'){if(!rkSelf().code){info('本番のアプリで合言葉を入れていると出せます');return}
       rkResult(addDay(today(),-1)).then(r=>{if(!r.ok){info('読み込めませんでした');return}if(!r.all){info('昨日のランキングはだれも参加していませんでした');return}showRkResult(r,0)}).catch(()=>info('つながりませんでした'))}
-    else if(t==='yd1')showRkResult(demo(1),COIN_RK1);
+    else if(t==='yd1'){showRkResult(demo(1),COIN_RK1);setTimeout(()=>coinSE(true),500)}
     else if(t==='yd3')showRkResult(demo(3),0);
     else if(t==='mk'){S.seen={kg:[],aw:[],bg:[],st:[],rec:0,cal:0};save();toast('ホームとページに印が出ます')}
-    else if(t==='aw'){const got=Object.keys(S.awards);let ids=got.slice(0,3);
-      if(!ids.length){const c=AW.slice(0,3);c.forEach(a=>S.awards[a.id]=today());ids=c.map(a=>a.id)}
-      S.kg.awp=S.kg.awp||{};ids.forEach(id=>S.kg.awp[id]=1);save();toast('称号のページに受け取れるコインが出ます')}
-    else if(t==='c10'){S.kg.t=(S.kg.t||0)+10;save();toast('コイン 10枚ふやしました（いま '+S.kg.t+'枚）')}
+    else if(t==='aw'){if(!Object.keys(S.awards).length)AW.slice(0,3).forEach(a=>S.awards[a.id]=today());S.kg.awc={};save();toast('とった称号ぜんぶのコインを、もう一度受け取れるようにしました')}
+    else if(t==='c10'){S.kg.t=(S.kg.t||0)+10;coinSE(true);save();toast('コイン 10枚ふやしました（いま '+S.kg.t+'枚）')}
     else if(t==='cap'){S.kg.dc=null;if(S.kg.ta3)delete S.kg.ta3[today()];save();toast('今日のコインの回数をもとにもどしました')}}}
 /* ---- 起動 ---- */
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S);
 const start=d=>{load();if(d&&d.hist)S=d;S.skin=S.skin||{num:0,grid:0};S.daily=S.daily||{};if(!S.profile&&!location.hash.startsWith('#move='))setTimeout(()=>openProf(false),300);S.taCur=S.taCur||{};S.anniv=(S.anniv||[]).filter(a=>a.bday);
   for(const k in S.taCur)if(k.slice(0,10)!==today())delete S.taCur[k];
-  if(S.cur&&S.cur.ta){S.taCur[S.cur.daily+':'+S.cur.ta]=S.cur;S.cur=S.freeCur||null;S.freeCur=null}S.snd=S.snd||{bgm:true,se:true};S.kg=S.kg||{t:0,own:{},log:[]};initRewards();if(NEWMARK&&!S.seen)seenInit();S.stampImg=S.stampImg||{};
+  if(S.cur&&S.cur.ta){S.taCur[S.cur.daily+':'+S.cur.ta]=S.cur;S.cur=S.freeCur||null;S.freeCur=null}S.snd=S.snd||{bgm:true,se:true};S.kg=S.kg||{t:0,own:{},log:[]};initRewards();
+  if(GACHA&&!S.kg.mig){for(let n=1;n<=5;n++)if(S.awards[UNLOCK_NUM[n]])S.kg.own['n'+n]=S.kg.own['n'+n]||1;if(S.awards[UNLOCK_GRID[1]])S.kg.own.g1=S.kg.own.g1||1;S.kg.mig=1}if(NEWMARK&&!S.seen)seenInit();S.stampImg=S.stampImg||{};
   if(!S.pid){S.pid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);save()}
   $('testTag').hidden=!TEST;
   {const NEWUI=TEST;document.body.classList.toggle('newmenu',NEWUI);$('menuBig').hidden=!NEWUI;$('kidSec').hidden=!NEWUI;
