@@ -195,7 +195,7 @@ h1,h2{margin:0;font-weight:700;line-height:1.1}
 .ntList li{font-size:18px;font-weight:700;padding:9px 6px 9px 30px;border-top:1px dashed var(--thin);position:relative}
 .ntList .ntM{position:absolute;left:6px;width:22px;text-align:center}
 .ntList .ntD2{display:block;font-size:16px;font-weight:400;color:var(--sub);line-height:1.5;margin-top:3px}
-.ntList .ntA{color:#c0392b}.ntList .ntC{color:#1d5fa8}.ntList .ntD{color:#7a7a7a}
+.ntList .ntA,.ntList .ntP{color:#c0392b}.ntList .ntC{color:#1d5fa8}.ntList .ntD{color:#7a7a7a}
 .ntArc details{border-top:1px solid var(--thin);padding:6px 0;text-align:start}
 .ntArc summary{font-size:17px;font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
 </style>
@@ -1120,7 +1120,7 @@ const LVN={e:'やさしい',n:'ふつう',h:'むずかしい',x:'達人'};
 for(const k in LVT)LVT[k].forEach(([n,t])=>add(LVN[k]+'の累計','L'+k+n,t,LVN[k]+'を'+n+'問',c=>c.by[k]>=n,c=>[c.by[k],n,'問']));
 const FT={e:[[5,'お見事！'],[3,'早っ！'],[2,'まばたき厳禁']],n:[[10,'頭脳明晰！'],[6,'さては天才？'],[4,'電光石火']],h:[[15,'達人現る！'],[10,'脳内演算装置'],[7,'思考速度、測定不能']],x:[[25,'名人芸！'],[15,'数独の神'],[10,'人間の所業ではない']]};
 for(const k in FT)FT[k].forEach(([m,t])=>add('早解き','f'+k+m,t,LVN[k]+'を'+m+'分以内',c=>c.fast(k,m*60)));
-[[1,'昨日の自分を超えて'],[5,'努力は裏切らない'],[10,'進化中！'],[20,'成長の達人'],[30,'限界突破'],[50,'終わらない成長期']].forEach(([n,t])=>add('自己ベスト','b'+n,t,'自己ベストを'+(n===1?'はじめて':n+'回')+'更新',c=>c.bestUps>=n,c=>[c.bestUps,n,'回']));
+/* 自己ベストの称号はなくした（ユーザーの希望） */
 add('誕生日','an1','おめでたい一問','誕生日に解く',c=>c.anniv);
 [[10,'和の目利き'],[20,'背景収集家']].forEach(([n,t])=>add('コレクション','cb'+n,t,'背景を'+n+'種類集める',c=>c.bgN>=n,c=>[c.bgN,n,'種類']));
 add('コレクション','cbAll','数独美術館の館長','背景を21種類集める',c=>c.bgN>=21,c=>[c.bgN,21,'種類']);
@@ -1546,7 +1546,7 @@ function ctx(){const by={e:0,n:0,h:0,x:0,t:0},perDay={},perMonth={};S.hist.forEa
     rareSt:RARE_STAMPS.some(i=>S.stampCnt[i]>0),rareBg:S.bgOwned.some(i=>BG_RARE.includes(i)),
     bgN:S.bgOwned.length,stN:STAMPS.filter(x=>S.stampCnt[x[0]]>0).length,
     stNormN:normal.filter(x=>S.stampCnt[x[0]]>0).length,rareN:RARE_STAMPS.filter(i=>S.stampCnt[i]>0).length,
-    skinN:[1,2,3,4,5].filter(n=>S.awards[UNLOCK_NUM[n]]).length+(S.awards[UNLOCK_GRID[1]]?1:0)}}
+    skinN:GACHA?KG_ITEMS.filter(i=>S.kg&&S.kg.own&&S.kg.own[i.id]).length:[1,2,3,4,5].filter(n=>S.awards[UNLOCK_NUM[n]]).length+(S.awards[UNLOCK_GRID[1]]?1:0)}}
 function checkAwards(){const d=today(),out=[];
   /* 皆勤賞：その月の全日にハンコ */
   const st=new Set(S.stamps),months=new Set(S.stamps.map(x=>x.slice(0,7)));
@@ -1714,6 +1714,8 @@ let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.ad
 /* ---- 音 ---- */
 let ac=null,bgm=null,master=null,kgOn=false;
 function audioStart(){
+  /* iPhoneは「音を消す」スイッチが入っていると Web Audio の効果音が鳴らないので、音楽と同じ扱いにする */
+  try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
   try{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(A){ac=new A();const c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=6;master=ac.createGain();master.gain.value=2.5;master.connect(c).connect(ac.destination)}}if(ac&&ac.state==='suspended')ac.resume()}catch(e){}
   bgmUpdate();
 }
@@ -1737,6 +1739,9 @@ function coinSE(big){if(!S.snd.se)return;if(!ac)audioStart();if(!ac)return;const
   if(coinBuf[f]&&coinBuf[f].length)go(coinBuf[f]);else if(!coinBuf[f])coinBuf[f]=fetch(f).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>ac.decodeAudioData(a,ok,ng))).then(b=>{coinBuf[f]=b;go(b)}).catch(()=>{delete coinBuf[f]})}
 function se(kind){
   if(!S.snd.se||!ac)return;
+  if(ac.state!=='running'){ac.resume().then(()=>se2(kind)).catch(()=>{});return}
+  se2(kind)}
+function se2(kind){
   try{const t=ac.currentTime;
     if(kind==='sel')tone(1200,t,.05,.05);
     else if(kind==='put'){tone(660,t,.14,.1);tone(1320,t,.06,.025)}
@@ -2231,7 +2236,7 @@ if(TEST){$('testSec').hidden=false;
       if(S.cur&&S.cur.ta)S.cur=S.freeCur||null;if(S.kg.ta3)delete S.kg.ta3[d];save();renderHome();toast('今日の問題を3問とも、もう一度解けるようにしました')}
     else if(t==='cap'){S.kg.dc=null;if(S.kg.ta3)delete S.kg.ta3[today()];save();toast('今日のコインの回数をもとにもどしました')}}}
 /* お知らせ：新しいお知らせは、その日はじめて開いたときに1回だけ出す。あとはホームの下の「お知らせ」でいつでも見られる */
-const NOTES=[{id:'v2.0',ver:'Ver.2.0',date:'2026年12月30日',items:['◎ガチャ実装','◎タイムアタック難易度調整','◎レイアウト変更','・ガチャコイン実装','・家族ランキングの結果発表実装','・こどもモード実装(設定→モードオン)'],
+const NOTES=[{id:'v2.0',ver:'Ver.2.0',date:'2026年12月30日 6:47 更新',items:['◎ガチャ実装','◎タイムアタック難易度調整','◎レイアウト変更','・ガチャコイン実装','・家族ランキングの結果発表実装','・こどもモード実装(設定→モードオン)'],
   detail:[['◎ガチャ実装','着せ替えのページから、コインを使ってガチャが引けます。10回まとめて引くこともできます。'],
    ['◎タイムアタック難易度調整','今日の問題（タイムアタック）を、前より解きやすくしました。'],
    ['◎レイアウト変更','ホームのボタンの並びや、ページの見た目を新しくしました。'],
@@ -2246,11 +2251,12 @@ const NOTES=[{id:'v2.0',ver:'Ver.2.0',date:'2026年12月30日',items:['◎ガチ
    ['・タイムアタックの「次の問題へ」追加','お見事の画面から、そのまま次の問題に進めます。'],
    ['・新着マーク実装','新しいものや、まだ見ていないものに、NEW・電球・赤い丸がつきます。'],
    ['・タップ音追加','メニューのボタンを押すと音が鳴ります。'],
-   ['・お知らせ機能実装','ホームのいちばん下の「お知らせ」から、これまでのお知らせが見られます。']]}];
+   ['・お知らせ機能実装','ホームのいちばん下の「お知らせ」から、これまでのお知らせが見られます。'],
+   ['・自己ベストの称号削除','自己ベストを更新したときにもらえる称号をなくしました。']]}];
 let ntThen=null;
-const ntTitle=t=>`<span class="ntM">${t[0]}</span>${esc(t.slice(1)).replace(/\([^)]*\)/g,m=>`<span style="white-space:nowrap">${m}</span>`).replace(/実装|変更|調整|削除/g,w=>`<b class="nt${w==='実装'?'A':w==='削除'?'D':'C'}">${w}</b>`)}`;
+const ntTitle=t=>`<span class="ntM">${t[0]}</span>${esc(t.slice(1)).replace(/\([^)]*\)/g,m=>`<span style="white-space:nowrap">${m}</span>`).replace(/実装|追加|変更|調整|削除/g,w=>`<b class="nt${w==='実装'?'A':w==='追加'?'P':w==='削除'?'D':'C'}">${w}</b>`)}`;
 const ntDetail=n=>`<div class="ntVer">${n.ver}　${n.date}</div><ul class="ntList">${(n.detail||n.items.map(t=>[t,''])).map(([t,d])=>`<li>${ntTitle(t)}${d?`<small class="ntD2">${esc(d)}</small>`:''}</li>`).join('')}</ul>`;
-const ntHtml=n=>`<div class="ntVer">${n.ver}　${n.date}</div><ul class="ntList">${n.items.map(t=>`<li${t[0]==='◎'?' class="top"':''}><span class="ntM">${t[0]}</span>${esc(t.slice(1)).replace(/\([^)]*\)/g,m=>`<span style="white-space:nowrap">${m}</span>`).replace(/実装|変更|調整|削除/g,w=>`<b class="nt${w==='実装'?'A':w==='削除'?'D':'C'}">${w}</b>`)}</li>`).join('')}</ul>`;
+const ntHtml=n=>`<div class="ntVer">${n.ver}　${n.date}</div><ul class="ntList">${n.items.map(t=>`<li${t[0]==='◎'?' class="top"':''}><span class="ntM">${t[0]}</span>${esc(t.slice(1)).replace(/\([^)]*\)/g,m=>`<span style="white-space:nowrap">${m}</span>`).replace(/実装|追加|変更|調整|削除/g,w=>`<b class="nt${w==='実装'?'A':w==='追加'?'P':w==='削除'?'D':'C'}">${w}</b>`)}</li>`).join('')}</ul>`;
 function showNote(){const n=NOTES[0];$('ntBody').innerHTML=`<h2>アップデートのお知らせ</h2>${ntHtml(n)}`;$('ntOv').classList.add('on')}
 function showNoteArc(){$('ntBody').innerHTML=`<h2>お知らせ</h2><div class="ntArc">${NOTES.map((n,i)=>`<details${i?'':' open'}><summary>アップデートのお知らせ（${n.ver}）</summary>${ntDetail(n)}</details>`).join('')}</div>`;$('ntOv').classList.add('on')}
 function startNotes(){const n=NOTES[0];
