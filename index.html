@@ -315,7 +315,7 @@ body.newmenu .menu #toCal{display:none}body.newmenu .menu #toSet{grid-column:aut
       <div class="time-challenge-head"><h2>タイムチャレンジ</h2><span>むずかしい</span></div>
       <div class="time-challenge-body">
         <div class="time-challenge-record"><span>自己ベスト <small id="chCount">0回</small></span><b id="chBest">—</b></div>
-        <button id="chPlay" class="btn">挑戦する</button>
+        <div class="chBtns"><button id="chPlay" class="btn">挑戦する</button><button id="chNew" class="btn" hidden>はじめから</button></div>
       </div>
     </div>
     <button class="btn shared-rk" id="toRk" hidden>家族ランキング</button>
@@ -1438,6 +1438,7 @@ body.newmenu #home .menu .btn {font-size:17px;min-height:48px;padding:8px 4px}
 #home .time-challenge-record>span{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:650;color:var(--sub)}
 #home .time-challenge-record small{font-size:11px;color:var(--sub);font-weight:500}
 #home #chBest{display:block;font:750 27px/1.1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#284c53}
+#home .chBtns{display:flex;flex-direction:column;gap:6px}#home #chNew.btn{min-height:40px;padding:6px 5px;font-size:15px;border-radius:11px;white-space:nowrap;background:transparent;border:1.5px solid #a3392c;color:#a3392c}
 #home #chPlay.btn{background:#a3392c!important;color:#fff!important;border:1px solid #a3392c;border-radius:11px;min-height:48px;padding:8px 5px;font-size:16px;white-space:nowrap;box-shadow:0 2px 0 #74291c42}
 #home .time-hub #toRk{display:block;margin:12px 0 0;width:100%;min-height:48px;font-size:17px;border-radius:11px}
 #home .time-hub #toRk[hidden]{display:none!important}
@@ -1756,7 +1757,7 @@ function show(id){const was=document.querySelector('.view.on');if(was&&was.id!==
 function renderHome(){
   $('levels').innerHTML=LV.filter(l=>!l.hidden).map(l=>`<button class="lv" data-k="${l.k}"><b><img class="lvi" src="brush_lv_${l.k==='x'?'x-kana':l.k}.webp" alt="${l.name}"></b><span class="dots">${[1,2,3,4].map(n=>`<i class="${n<=l.dots?'f':''}"></i>`).join('')}</span></button>`).join('');
   $('cont').hidden=!S.cur||S.cur.lv==='z';
-  const cHist=challengeRecords(),cBest=cHist.reduce((v,h)=>Math.min(v,h.t),Infinity);$('chBest').textContent=Number.isFinite(cBest)?fmt(cBest):'—';$('chCount').textContent=(S.chN||0)+'回';$('chPlay').textContent=(challengeResume(S.challengeCur)||challengeResume(S.cur))?'つづきから挑戦':'挑戦する';
+  const cHist=challengeRecords(),cBest=cHist.reduce((v,h)=>Math.min(v,h.t),Infinity);$('chBest').textContent=Number.isFinite(cBest)?fmt(cBest):'—';$('chCount').textContent=(S.chN||0)+'回';{const r=!!(challengeResume(S.challengeCur)||challengeResume(S.cur));$('chPlay').textContent=r?'つづきから':'挑戦する';$('chNew').hidden=!r}
   if(S.cur)$('cont').textContent='つづきから遊ぶ（'+(S.cur.ta?'タイムアタック'+S.cur.ta+'問目':lvOf(S.cur.lv).name)+'）';
   const d=today();$('dayDate').textContent=fmtD(d);
   const ts=[];
@@ -2324,6 +2325,7 @@ function zoomStamp(k){
   setTimeout(suppon,250)}
 /* 真ん中を通るときの「カチッ」 */
 function kachi(){
+  dbg('カチッ ac='+(ac?ac.state:'なし')+' se='+S.snd.se);
   if(!S.snd.se||!ac)return;
   try{const t=ac.currentTime,len=.025,buf=ac.createBuffer(1,Math.floor(ac.sampleRate*len),ac.sampleRate),dd=buf.getChannelData(0);
     for(let i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/dd.length,4);
@@ -2369,17 +2371,20 @@ let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.ad
 
 /* ---- 音 ---- */
 let ac=null,bgm=null,master=null,kgOn=false;
+/* おためし版だけ：音の状態を画面の下に出す（iPhoneで音が鳴らない原因さがし用。原因がわかったら消す） */
+function dbg(m){if(!TEST)return;let b=document.getElementById('dbgAu');if(!b){b=document.createElement('div');b.id='dbgAu';b.style.cssText='position:fixed;left:4px;right:4px;bottom:4px;z-index:99999;background:#000c;color:#fff;font:12px/1.35 monospace;padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre-wrap;max-height:40vh;overflow:hidden';document.body.appendChild(b);dbg.l=[]}
+  const t=new Date();dbg.l.push(t.getMinutes()+':'+String(t.getSeconds()).padStart(2,'0')+' '+m);if(dbg.l.length>14)dbg.l.shift();b.textContent=dbg.l.join('\n')}
 function audioStart(){
   /* iPhoneは「音を消す」スイッチが入っていると Web Audio の効果音が鳴らないので、音楽と同じ扱いにする */
   try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
-  try{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(A){ac=new A();const c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=6;master=ac.createGain();master.gain.value=2.5;master.connect(c).connect(ac.destination)}}if(ac&&ac.state==='suspended')ac.resume()}catch(e){}
+  try{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(A){ac=new A();dbg('音の準備 ac作成 '+ac.state);try{ac.addEventListener('statechange',()=>dbg('ac状態 → '+ac.state))}catch(e){}const c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=6;master=ac.createGain();master.gain.value=2.5;master.connect(c).connect(ac.destination)}}if(ac&&ac.state==='suspended')ac.resume()}catch(e){}
   bgmUpdate();
 }
 function bgmUpdate(){
   try{
     if(S.snd.bgm&&!document.hidden&&!kgOn){
       if(!bgm){bgm=new Audio('bgm.mp3');bgm.loop=true;bgm.volume=.22}
-      if(bgm.paused)bgm.play().catch(()=>{});
+      if(bgm.paused)bgm.play().then(()=>dbg('通常BGM 再生')).catch(e=>dbg('通常BGM 失敗 '+(e&&e.name)));
     }else if(bgm&&!bgm.paused)bgm.pause();
   }catch(e){}
 }
@@ -2416,6 +2421,9 @@ document.addEventListener('visibilitychange',bgmUpdate);
 
 /* ---- 操作 ---- */
 $('chPlay').onclick=openChallenge;
+/* タイムチャレンジを途中でやめて、はじめから（ユーザーの希望）。やめた問題は記録に残さない */
+$('chNew').onclick=()=>ask('今のタイムチャレンジをやめて、はじめから挑戦しますか？\n（やめた問題は記録に残りません）','はじめから',()=>{
+  if(S.cur?.lv==='z')S.cur=null;delete S.challengeCur;save();openChallenge()});
 $('levels').onclick=e=>{const b=e.target.closest('.lv');if(!b)return;const k=b.dataset.k;
   if(S.cur)ask('途中の問題があります。新しく始めますか？','新しく始める',()=>newGame(k));else newGame(k)};
 $('dailyList').onclick=e=>{const b=e.target.closest('[data-dk]');if(!b)return;const n=+b.dataset.dk,d=today();
@@ -2696,7 +2704,7 @@ $('iconCopy').onclick=async()=>{const t=NEW_URL;try{await navigator.clipboard.wr
 $('iconAdd').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;renderIcon()};
 
 /* 自動で最新にする：開いたときと、アプリに戻ってきたときに、新しい版があれば読み直す */
-const VER='20261231043250';
+const VER='20261231085650';
 async function checkVer(){if(!onNew||TEST)return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==VER&&new URLSearchParams(location.search).get('v')!==v){save();location.replace(location.pathname+'?v='+encodeURIComponent(v))}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('game').classList.contains('on')){checkVer();checkYday()}});
@@ -2720,14 +2728,14 @@ let kgAud=null,kgPlaying=false,kgBuf=null,kgSrc=null,kgLoad=null;
 /* iPhone・iPad は audio の volume が効かない（値を入れても無視される）ので、ふだんの音楽は元の大きさで鳴っている。それに合わせる */
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const volWorks=!isIOS&&(()=>{try{const a=new Audio();a.volume=.5;return a.volume===.5}catch(e){return true}})();
-function kgMusic(on){kgPlaying=on;
+function kgMusic(on){kgPlaying=on;dbg('ガチャBGM '+(on?'開始':'停止')+' ac='+(ac?ac.state:'なし')+' bgm設定='+S.snd.bgm+' 読込済='+!!kgBuf);
   if(!on){if(kgSrc){try{kgSrc.stop()}catch(e){}kgSrc=null}if(kgAud)kgAud.pause();return}
   if(!S.snd.bgm)return;
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   if(!ac)audioStart();else if(ac.state==='suspended')ac.resume();
   if(!ac){if(!kgAud){kgAud=new Audio('gacha/bgm_gacha.mp3');kgAud.loop=true;kgAud.volume=.22}kgAud.play().catch(()=>{});return}
-  const go=()=>{if(!kgPlaying||kgSrc||!kgBuf)return;const src=ac.createBufferSource(),g=ac.createGain();src.buffer=kgBuf;src.loop=true;g.gain.value=volWorks?.22:1;src.connect(g).connect(ac.destination);src.start();kgSrc=src};
-  if(kgBuf)go();else if(!kgLoad)kgLoad=fetch('gacha/bgm_gacha.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>ac.decodeAudioData(b,ok,ng))).then(buf=>{kgBuf=buf;go()}).catch(()=>{kgLoad=null})}
+  const go=()=>{if(!kgPlaying||kgSrc||!kgBuf)return;const src=ac.createBufferSource(),g=ac.createGain();src.buffer=kgBuf;src.loop=true;g.gain.value=volWorks?.22:1;src.connect(g).connect(ac.destination);src.start();kgSrc=src;dbg('ガチャBGM 再生した ac='+ac.state)};
+  if(kgBuf)go();else if(!kgLoad)kgLoad=fetch('gacha/bgm_gacha.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>ac.decodeAudioData(b,ok,ng))).then(buf=>{kgBuf=buf;dbg('ガチャBGM 読み込みOK');go()}).catch(e=>{kgLoad=null;dbg('ガチャBGM 読み込み失敗 '+e)})}
 const RORD={N:0,R:1,U:2};
 function kgPull(n){n=KG_FREE?n:Math.min(n,S.kg.t||0);if(n<1)n=1;const items=[];let best='N';
   for(let i=0;i<n;i++){
