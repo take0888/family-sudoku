@@ -215,7 +215,10 @@ h1,h2{margin:0;font-weight:700;line-height:1.1}
 .cdIn{position:relative;z-index:1;text-shadow:0 0 3px var(--paper),0 0 6px var(--paper),0 0 10px var(--paper)}
 .cdIn h2{font-size:24px;margin:0 0 10px}.cdIn h2 small{font-size:17px;color:var(--sub);margin-left:4px}
 .cdH{font-size:18px;font-weight:700;margin:12px 0 4px}.cdH b{color:var(--shu)}
-.cdR{display:grid;grid-template-columns:minmax(0,1fr) 4.5em 3em;white-space:nowrap;gap:8px;font-size:18px;padding:3px 0 3px 14px;border-bottom:1px dotted var(--thin)}
+.cdNo{font-style:normal;font-weight:400;color:var(--sub);font-size:.85em}
+.cdR.cdTh{border:0;padding-bottom:0}.cdR.cdTh b,.cdR.cdTh i{font-size:13px;font-weight:400;color:var(--sub);text-align:right}
+.cdR span small{display:block;font-size:12px;color:var(--sub);line-height:1.2}
+.cdR{display:grid;grid-template-columns:minmax(0,1fr) 5.2em 4.6em;white-space:nowrap;gap:8px;font-size:18px;padding:3px 0 3px 14px;border-bottom:1px dotted var(--thin)}
 .cdR b{font-variant-numeric:tabular-nums}.cdR i{font-style:normal;color:var(--sub);font-size:15px;text-align:right}
 #cdOk{position:relative;z-index:1;width:100%;margin-top:14px}
 </style>
@@ -2152,17 +2155,18 @@ function myCard(){
   const pv=a=>Math.floor(straight(a)*10)/10,dd=today(),ta2=(S.stampAng||{})[dd];
   return{nm:myName(),rk:rankOf(points()).name,ta:ta===null?null:Math.round(ta),lv,pb:angs.length?Math.max(...angs.map(pv)):null,
     pt:typeof ta2==='number'?pv(ta2):null,st:(S.stampImg||{})[dd]||null,sa:typeof ta2==='number'?ta2:null,d:dd}}
-function showCard(c){if(!c)return;const fm=v=>v==null?'----':fmt(v),L={e:'やさしい',n:'ふつう',h:'むずかしい',x:'達人'};
+function showCard(c){if(!c)return;const fm=v=>v==null?'<em class="cdNo">まだ</em>':fmt(v),L={e:'やさしい',n:'ふつう',h:'むずかしい',x:'達人'};
   if(!$('cdOv'))document.body.insertAdjacentHTML('beforeend','<div class="ov" id="cdOv"><div class="box cdBox"><img class="cdSt" id="cdSt" alt=""><div class="cdIn" id="cdIn"></div><button class="btn main" id="cdOk">とじる</button></div></div>');
   $('cdOk').onclick=()=>$('cdOv').classList.remove('on');$('cdOv').onclick=e=>{if(e.target.id==='cdOv')$('cdOv').classList.remove('on')};
   const st=$('cdSt'),todayOk=c.d===today()&&c.st;st.hidden=!todayOk;if(todayOk){st.src=stampUrl(c.st);st.style.transform=`translate(-50%,-50%) rotate(${c.sa??0}deg)`}
   $('cdIn').innerHTML=`<h2>${esc(c.nm||'なまえなし')}<small>（${esc(c.rk||'')}）</small></h2>
    <div class="cdH">● 最速記録</div>
-   <div class="cdR"><span>タイムアタック</span><b>${fm(c.ta)}</b><i></i></div>
-   ${['e','n','h','x'].map(k=>{const v=(c.lv||{})[k]||[null,0];return`<div class="cdR"><span>${L[k]}</span><b>${fm(v[0])}</b><i>${v[1]?v[1]+'回':''}</i></div>`}).join('')}
+   <div class="cdR cdTh"><span></span><b>いちばん速い</b><i>解いた回数</i></div>
+   <div class="cdR"><span>タイムアタック<small>（3問の平均）</small></span><b>${fm(c.ta)}</b><i></i></div>
+   ${['e','n','h','x'].map(k=>{const v=(c.lv||{})[k]||[null,0];return`<div class="cdR"><span>${L[k]}</span><b>${fm(v[0])}</b><i>${v[1]?v[1]+'回':'<em class="cdNo">0回</em>'}</i></div>`}).join('')}
    <div class="cdH">● タイムアタック　1位回数　<b>${c.first||0}回</b></div>
-   <div class="cdH">● 最高ぴったり率　<b>${c.pb==null?'----':c.pb.toFixed(1)+'%'}</b></div>
-   <div class="cdH">● 今日のぴったり率　<b>${c.d===today()&&c.pt!=null?c.pt.toFixed(1)+'%':'----'}</b></div>`;
+   <div class="cdH">● 最高ぴったり率　<b>${c.pb==null?'<em class="cdNo">まだ</em>':c.pb.toFixed(1)+'%'}</b></div>
+   <div class="cdH">● 今日のぴったり率　<b>${c.d===today()&&c.pt!=null?c.pt.toFixed(1)+'%':'<em class="cdNo">今日はまだ</em>'}</b></div>`;
   $('cdOv').classList.add('on')}
 async function rkGet(params){const u=RANK_GET+'?'+new URLSearchParams(params);const r=await fetch(u);return r.json()}
 let rkDay=null;
