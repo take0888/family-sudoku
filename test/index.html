@@ -534,6 +534,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
       <button class="btn" data-tt="clRare">お見事の見本：自己ベスト・レア・複数報酬</button>
       <button class="btn" data-tt="press">ハンコ押しを試す（何度でも・記録なし）</button>
       <button class="btn" data-tt="clSp">お見事の見本：特別なハンコ（ぴったり率100%）</button>
+      <button class="btn" data-tt="card">名刺と印の見本（今日のランキングの見本・記録なし）</button>
       <button class="btn" data-tt="pittari">ぴったりチャレンジだけ（何度でも・記録なし）</button>
       <button class="btn" data-tt="mk">新しい印（NEW・電球・赤丸）を出す</button>
       <button class="btn" data-tt="aw">称号のコインをもう一度受け取れるようにする</button>
@@ -2036,7 +2037,7 @@ $('toCal').onclick=$('toCal2').onclick=()=>show('calv');
 let calSel='';
 $('cal').onclick=e=>{if(!NEW)return;const im=e.target.closest('img.st');if(im){zoomStamp(im.dataset.k);return}
   const c=e.target.closest('[data-day]');if(c&&c.dataset.day<=today()&&rkView()&&rkSelf().code)openRkDay(c.dataset.day)};
-let rkFrom='';
+let rkFrom='',rkDemo=null;/* おためし用：名刺と印の見本 */
 function openRkDay(d){$('zoom').classList.remove('on');rkFrom='calv';rkDay=d;show('rk');rkLoad()}
 $('zoom').onclick=()=>$('zoom').classList.remove('on');
 $('toSkn').onclick=()=>{show('skn');renderSkin();$('lockNote').textContent=''};
@@ -2170,9 +2171,9 @@ const addDay=(d,k)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+k);re
 async function rkLoad(){
   $('rkDate').textContent=fmtD(rkDay)+(rkDay===today()?'（今日）':'');$('rkNext').disabled=rkDay>=today();
   $('rkNote').textContent=!S.profile||!S.profile.name?'ニックネームが登録されていないので「なまえなし」で出ます。設定の「ニックネームと誕生日」で登録できます。':'';
-  const RS=rkSelf();if(!RS.code){$('rkList').innerHTML='<div class="rkmsg">'+(TEST?'本番のアプリで合言葉を入れると、ここでも見られます':'合言葉を入れると見られます')+'</div>';return}
+  const RS=rkDemo?{code:'demo',pid:S.pid}:rkSelf();if(!RS.code){$('rkList').innerHTML='<div class="rkmsg">'+(TEST?'本番のアプリで合言葉を入れると、ここでも見られます':'合言葉を入れると見られます')+'</div>';return}
   $('rkList').innerHTML='<div class="rkmsg">読み込んでいます…</div>';
-  try{const j=await rkGet({op:'day',code:RS.code,date:rkDay});
+  try{const j=rkDemo?(rkDay===today()?rkDemo:{ok:true,rows:[]}):await rkGet({op:'day',code:RS.code,date:rkDay});
     if(!j.ok){$('rkList').innerHTML='<div class="rkmsg">'+(j.err==='code'?'合言葉が変わったようです。設定から入れ直してください。':'読み込めませんでした')+'</div>';return}
     const by={};for(const r of j.rows){(by[r.pid]=by[r.pid]||{name:r.name,t:{}}).t[r.n]=r.sec;by[r.pid].name=r.name}
     const cards=j.cards||{},canCard=rkDay===today()&&rkFrom!=='calv';
@@ -2186,7 +2187,7 @@ async function rkLoad(){
       if(p.avg!==null)row.dataset.rank=String(no);
       const a=document.createElement('div');a.className='no';a.textContent=p.avg!==null?no+'位':'未完';
       const b=document.createElement('div');b.className='nm';b.innerHTML=rkNameHtml(p);
-      const cd=canCard&&(p.pid===RS.pid&&!TEST?Object.assign(myCard(),{first:(cards[p.pid]||{}).first||0}):cards[p.pid]);
+      const cd=canCard&&(p.pid===RS.pid&&(!TEST||rkDemo)?Object.assign(myCard(),{first:(cards[p.pid]||{}).first||0}):cards[p.pid]);
       if(cd){b.classList.add('cdLink');b.setAttribute('role','button');b.onclick=()=>showCard(cd)}
       const c=document.createElement('div');c.className='av';c.textContent=p.avg!==null?'平均 '+fmt(p.avg):p.c+'/3問';
       const t=document.createElement('div');t.className='ts';t.textContent=[1,2,3].map(n=>n+'問目 '+(p.t[n]!==undefined?fmt(p.t[n]):'—')).join('　');
@@ -2221,7 +2222,7 @@ $('rkPrev').onclick=()=>{rkDay=addDay(rkDay,-1);rkLoad()};
 $('rkNext').onclick=()=>{if(rkDay<today()){rkDay=addDay(rkDay,1);rkLoad()}};
 $('rkReload').onclick=()=>rkFlush().then(rkLoad);
 $('toRk').onclick=openRk;
-document.querySelectorAll('#rk [data-back]').forEach(b=>b.onclick=()=>{const f=rkFrom;rkFrom='';show(f||'home')});
+document.querySelectorAll('#rk [data-back]').forEach(b=>b.onclick=()=>{const f=rkFrom;rkFrom='';rkDemo=null;show(f||'home')});
 $('coinBox').onclick=()=>{show('skn');renderSkin()};
 function renderFam(){$('famSec').hidden=!rkOn();$('famNow').textContent=S.fam&&S.fam.code?'合言葉は登録してあります':'まだ合言葉を入れていません';$('famEdit').textContent=S.fam&&S.fam.code?'合言葉を入れ直す':'合言葉を入れる'}
 /* 引っ越し：前のアプリ（claude.ai）→ 新しいアプリ（GitHub） */
@@ -2648,6 +2649,13 @@ if(TEST){$('testSec').hidden=false;
     else if(t==='cl'||t==='clRare')demoClear(t==='clRare');
     else if(t==='press')pressGame(401,a=>demoClear(false,a));
     else if(t==='pittari')pittari();
+    else if(t==='card'){const d=today(),me=myCard();
+      rkDemo={ok:true,rows:[...[1,2,3].map(n=>({n,name:myName(),sec:[95,102,110][n-1],pid:S.pid,h:0,kid:false})),
+        ...[1,2,3].map(n=>({n,name:'さとか（見本）',sec:[240,260,250][n-1],pid:'demoKid',h:n===2?1:0,kid:true})),
+        ...[1,2,3].map(n=>({n,name:'かあさん（見本）',sec:[130,150,140][n-1],pid:'demoMom',h:n===1?2:0,kid:false}))],
+        cards:{[S.pid]:{first:3},demoKid:{nm:'さとか（見本）',rk:'見習い',ta:250,lv:{e:[260,14],n:[880,2],h:[null,0],x:[null,0]},pb:93.4,pt:84.2,st:605,sa:-11.5,d,first:1},
+          demoMom:{nm:'かあさん（見本）',rk:'二段',ta:140,lv:{e:[190,40],n:[420,25],h:[900,6],x:[2400,1]},pb:99.6,pt:96.1,st:701,sa:2.9,d,first:7}}};
+      rkFrom='';rkDay=d;show('rk');rkLoad()}
     else if(t==='clSp')demoClear(true,0,701);
     else if(t==='mk'){S.seen={kg:[],aw:[],bg:[],st:[],rec:0,cal:0};save();toast('ホームとページに印が出ます')}
     else if(t==='aw'){if(!Object.keys(S.awards).length)AW.slice(0,3).forEach(a=>S.awards[a.id]=today());S.kg.awc={};save();toast('とった称号ぜんぶのコインを、もう一度受け取れるようにしました')}
