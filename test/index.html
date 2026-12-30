@@ -605,7 +605,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
     <div id="rkChList" class="rk-ch-list"></div>
     <div class="rk-ch-note">同タイムは先に記録した方が上位。<br>1人で何件でもランクインできます。</div>
     <button class="btn" id="rkChPlay">挑戦する</button>
-    <details id="rkChLegacy" class="rk-ch-note" hidden><summary id="rkChLegacyTitle">旧難易度の記録</summary><div id="rkChLegacyList"></div></details>
+    <div id="rkChMine" class="rk-ch-mine" hidden><h3>自分のベスト5<small id="rkChMineN"></small></h3><ol id="rkChMineList"></ol></div>
   </div>
   <button class="btn back2" data-back>‹ もどる</button>
 </section>
@@ -1379,6 +1379,13 @@ body.newmenu #home .menu .btn {font-size:17px;min-height:48px;padding:8px 4px}
 #rk .rk-ch-row .place{font-family:system-ui,sans-serif;font-size:17px;font-weight:750;text-align:center;color:#766047;font-variant-numeric:tabular-nums}
 #rk .rk-ch-row .place small{font-size:12px}
 #rk .rk-ch-row .person{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:3px;line-height:1.24}
+#rk .rk-ch-mine{margin-top:14px;padding-top:10px;border-top:1px solid var(--thin)}
+#rk .rk-ch-mine h3{font-size:18px;margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline}#rk .rk-ch-mine h3 small{font-size:15px;font-weight:400;color:var(--sub)}
+#rk .rk-ch-mine ol{list-style:none;margin:0;padding:0}
+#rk .rk-ch-mine li{display:grid;grid-template-columns:3em 4.2em 1fr;align-items:baseline;gap:6px;padding:6px 2px;border-top:1px dotted var(--thin);font-size:17px}
+#rk .rk-ch-mine li:first-child{border-top:0}#rk .rk-ch-mine li span{font-weight:700;font-variant-numeric:tabular-nums}#rk .rk-ch-mine li small{font-size:15px;color:var(--sub);text-align:right}
+#rk .rk-ch-mine li.none{display:block;color:var(--sub)}
+#rk .rk-ch-row .person .rkNm{display:block;font-size:17px;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
 #rk .rk-ch-row .person button{font-size:17px;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%;padding:0;text-align:left}
 #rk .rk-ch-row .person span.date{font-size:12px;color:#696453}
 #rk .rk-ch-row .time{font:750 22px/1 system-ui,sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:#293b36}
@@ -1723,11 +1730,18 @@ function makeChallengePuzzle(){
   return g;
 }
 function challengeRecords(){return (S.challengeHist||[]).filter(h=>!h.cheat&&h.blanks===CHALLENGE_BLANKS&&Number.isFinite(h.t))}
+/* タイムチャレンジ：スマホに残すのは、自分の速い5件（日時つき）と挑戦回数と今日の回数だけ（ユーザーの希望。変えるときは要確認）。
+   家族のランキングは受け取り役が10位までだけ残す */
+const CH_KEEP=5;
+function chTrim(){if(S.chN===undefined)S.chN=challengeRecords().length;
+  S.challengeHist=challengeRecords().sort((a,b)=>a.t-b.t||(a.at||0)-(b.at||0)).slice(0,CH_KEEP);delete S.oldChallengeGames}
+function chDayAdd(nh){const d=today();if(!S.chDay||S.chDay.d!==d)S.chDay={d,n:0,nh:0};S.chDay.n++;if(nh)S.chDay.nh++}
+const chDayN=k=>S.chDay&&S.chDay.d===today()?S.chDay[k]||0:0;
 function challengeResume(g){return g?.lv==='z'&&blankCount(g)===CHALLENGE_BLANKS}
 function archiveOldChallenge(){
   for(const k of ['cur','challengeCur','freeCur']){
     const g=S[k];
-    if(g?.lv==='z'&&!challengeResume(g)){(S.oldChallengeGames||(S.oldChallengeGames=[])).push(g);delete S[k]}
+    if(g?.lv==='z'&&!challengeResume(g)){delete S[k]}
   }
 }
 
@@ -1742,7 +1756,7 @@ function show(id){const was=document.querySelector('.view.on');if(was&&was.id!==
 function renderHome(){
   $('levels').innerHTML=LV.filter(l=>!l.hidden).map(l=>`<button class="lv" data-k="${l.k}"><b><img class="lvi" src="brush_lv_${l.k==='x'?'x-kana':l.k}.webp" alt="${l.name}"></b><span class="dots">${[1,2,3,4].map(n=>`<i class="${n<=l.dots?'f':''}"></i>`).join('')}</span></button>`).join('');
   $('cont').hidden=!S.cur||S.cur.lv==='z';
-  const cHist=challengeRecords(),cBest=cHist.reduce((v,h)=>Math.min(v,h.t),Infinity);$('chBest').textContent=Number.isFinite(cBest)?fmt(cBest):'—';$('chCount').textContent=cHist.length+'回';$('chPlay').textContent=(challengeResume(S.challengeCur)||challengeResume(S.cur))?'つづきから挑戦':'挑戦する';
+  const cHist=challengeRecords(),cBest=cHist.reduce((v,h)=>Math.min(v,h.t),Infinity);$('chBest').textContent=Number.isFinite(cBest)?fmt(cBest):'—';$('chCount').textContent=(S.chN||0)+'回';$('chPlay').textContent=(challengeResume(S.challengeCur)||challengeResume(S.cur))?'つづきから挑戦':'挑戦する';
   if(S.cur)$('cont').textContent='つづきから遊ぶ（'+(S.cur.ta?'タイムアタック'+S.cur.ta+'問目':lvOf(S.cur.lv).name)+'）';
   const d=today();$('dayDate').textContent=fmtD(d);
   const ts=[];
@@ -1811,9 +1825,9 @@ function msStat(){const d=today(),hs=S.hist.filter(h=>h.d===d),by={e:0,n:0,h:0,x
   const dOf=at=>ymd(new Date(at));
   return{by,lvN:Object.values(by).filter(v=>v>0).length,
     ta:[1,2,3].filter(n=>S.daily[d+':ta'+n]!==undefined).length,
-    noHint:hs.filter(h=>h.hn===0).length+(S.challengeHist||[]).filter(x=>!x.cheat&&dOf(x.at)===d&&!x.hints).length,
+    noHint:hs.filter(h=>h.hn===0).length+chDayN('nh'),
     pt90:hs.filter(h=>(h.angs||[]).some(a=>ptRate(a)>=90)).length,
-    ch:(S.challengeHist||[]).filter(x=>!x.cheat&&dOf(x.at)===d).length,
+    ch:chDayN('n'),
     gacha:((S.kg&&S.kg.log)||[]).filter(x=>dOf(x.at)===d).length}}
 function msToday(){const d=today();
   if(!S.ms||S.ms.d!==d){const R0=seeded('ms:'+(S.pid||S.msSeed||(S.msSeed=String(Math.random()).slice(2)))+':'+d),pool=MS.rnd.map(m=>m.id);
@@ -1883,11 +1897,11 @@ function openChallenge(){
 }
 function finishChallenge(g){
   const t=Math.floor(g.t),old=S.challengeHist||[],best=challengeRecords().reduce((b,h)=>Math.min(b,h.t),Infinity);
-  const msPrev=GACHA?msReady().map(m=>m.id):[];const next={t,at:Date.now(),cheat:!!g.cheat,blanks:blankCount(g),hints:g.hints||0,pid:S.pid,name:myName(),kid:!!S.kid};next.id=(S.pid||'x')+'-'+next.at;if(!next.cheat){S.challengeHist=[...old,next];chQueue(next)}
+  const msPrev=GACHA?msReady().map(m=>m.id):[];const next={t,at:Date.now(),cheat:!!g.cheat,blanks:blankCount(g),hints:g.hints||0,pid:S.pid,name:myName(),kid:!!S.kid};next.id=(S.pid||'x')+'-'+next.at;if(!next.cheat){S.challengeHist=[...old,next];S.chN=(S.chN||0)+1;chDayAdd(!next.hints);chTrim();chQueue(next)}
   S.cur=null;delete S.challengeCur;cardDirty();save();
   const ov=$('clear');ov.dataset.demo='';ov.dataset.coins='0';ov.classList.remove('cl-fresh','cl-special','cl-perfect','party','many');
   $('clMode').textContent='タイムチャレンジ';$('clTime').textContent=fmt(t);$('clNew').textContent=!next.cheat&&t<best?'自己ベスト更新！':'';
-  $('clStamps').innerHTML='';$('clRare').textContent='';$('clMs').textContent=next.cheat?'おためしクリア（記録なし）':'挑戦 '+challengeRecords().length+'回';
+  $('clStamps').innerHTML='';$('clRare').textContent='';$('clMs').textContent=next.cheat?'おためしクリア（記録なし）':'挑戦 '+(S.chN||0)+'回';
   const b=challengeRecords().reduce((v,h)=>Math.min(v,h.t),Infinity);
   const entryRank=next.cheat?0:challengeRanking(false).findIndex(x=>x.id===next.id)+1;/* いま手元にある家族の記録とくらべた順位 */
   $('clGot').innerHTML=(Number.isFinite(b)?'<li><span>自己ベスト<b>'+fmt(b)+'</b></span></li>':'')+
@@ -1995,9 +2009,9 @@ function findHint(g){
     ks.sort((a,b)=>score(a)-score(b));const top=ks.filter(i=>score(i)===score(ks[0]));return{i:top[Math.floor(Math.random()*top.length)]}}
   const e=[];for(let i=0;i<81;i++)if(!v[i])e.push(i);
   e.sort((x,y)=>pc(cand[x])-pc(cand[y]));return e.length?{i:e[0]}:null}
-function renderHint(){const g=S.cur,on=HINT_ON&&!!g;$('hintBtn').hidden=!on;$('botP').style.setProperty('--tn',on?4:3);
+function renderHint(){const g=S.cur,on=HINT_ON&&!!g&&g.lv!=='z';/* タイムチャレンジはヒントなし（ユーザーの希望） */$('hintBtn').hidden=!on;$('botP').style.setProperty('--tn',on?4:3);
   if(on){const left=hintN()-(g.hints||0);$('hintSt').textContent=left;$('hintBtn').disabled=left<=0&&g.hintAt==null}}
-function useHint(){const g=S.cur;if(!g)return;
+function useHint(){const g=S.cur;if(!g||g.lv==='z')return;
   if(g.hintAt!=null){sel=g.hintAt;renderBoard();return}
   if((g.hints||0)>=hintN()){toast('この問題のヒントは使い切りました');return}
   const h=findHint(g);if(!h)return;
@@ -2582,17 +2596,17 @@ async function renderChallengeRank(){
  const all=challengeRanking(rkChallengeSample),rows=all.slice(0,10),host=$('rkChList');
  $('rkChSummary').textContent=rkChallengeSample?'各挑戦のタイムを個別に集計':(all.length?'家族の記録 '+all.length+'件':'まだクリア記録がありません')+(rkChErr==='op'?'（家族の記録はまだつながっていません。自分の記録だけです）':rkChErr==='net'?'（つながらないので、自分の記録だけです）':rkChErr==='code'?'（合言葉を入れると家族の記録も見られます）':'');
  $('rkChSample').hidden=!rkChallengeSample;
- const legacy=(S.challengeHist||[]).filter(h=>!h.cheat&&h.blanks!==CHALLENGE_BLANKS&&Number.isFinite(h.t)).slice().sort((a,b)=>(b.at||0)-(a.at||0));
- $('rkChLegacy').hidden=rkChallengeSample||!legacy.length;
- $('rkChLegacyTitle').textContent='旧難易度の記録 '+legacy.length+'件（ランキング対象外）';
- $('rkChLegacyList').textContent=legacy.map(h=>fmt(h.t)).join('　/　');
+ const mine=challengeRecords().sort((a,b)=>a.t-b.t||(a.at||0)-(b.at||0)),dt=at=>{const x=new Date(at||0);return x.getFullYear()+'年'+(x.getMonth()+1)+'月'+x.getDate()+'日 '+x.getHours()+':'+String(x.getMinutes()).padStart(2,'0')};
+ $('rkChMine').hidden=rkChallengeSample;
+ $('rkChMineList').innerHTML=mine.length?mine.map((h,i)=>`<li><b>${i+1}位</b><span>${fmt(h.t)}</span><small>${dt(h.at)}</small></li>`).join(''):'<li class="none">まだ記録がありません</li>';
+ $('rkChMineN').textContent='挑戦 '+(S.chN||0)+'回';
  host.innerHTML='';
  for(let i=0;i<10;i++){const h=rows[i],row=document.createElement('div');row.dataset.rank=String(i+1);
   if(!h){row.className='rk-ch-row empty';row.innerHTML='<div class="place">'+(i+1)+'<small>位</small></div><div class="person">—</div><div class="time">—</div>';host.append(row);continue}
   const myPid=rkSelf().pid||S.pid,pid=h.pid||myPid,me=pid===myPid,name=me?myName():h.name||'なまえなし',date=new Date(h.at||0),day=Number.isFinite(date.getTime())?(date.getMonth()+1)+'/'+date.getDate():'';
-  row.className='rk-ch-row'+(me?' me':'');row.innerHTML='<div class="place">'+(i+1)+'<small>位</small></div><div class="person"><button type="button">'+rkNameHtml({name,crown:!h.hints,kid:!!h.kid})+'</button><span class="date">'+day+'</span></div><div class="time">'+fmt(h.t)+'</div>';
-  const b=row.querySelector('button'),cd=me&&!rkChallengeSample?Object.assign(myCard(),{first:(rkChCards[pid]||{}).first||0}):rkChCards[pid];if(h.unsent)row.querySelector('.date').textContent+=' 送信待ち';
-  if(cd)b.onclick=()=>showCard(cd);else{b.disabled=true;b.classList.add('nocard')}host.append(row)
+  row.className='rk-ch-row'+(me?' me':'');row.innerHTML='<div class="place">'+(i+1)+'<small>位</small></div><div class="person"><span class="rkNm">'+rkNameHtml({name,crown:!h.hints,kid:!!h.kid})+'</span><span class="date">'+day+'</span></div><div class="time">'+fmt(h.t)+'</div>';
+  if(h.unsent)row.querySelector('.date').textContent+=' 送信待ち';
+  host.append(row)
  }
 }
 function openRk(mode='daily',sample=false){rkDemo=null;rkFrom='';rkDay=today();rkChallengeSample=sample===true;rkModeSet(mode);show('rk');if(rkMode==='challenge'){renderChallengeRank();return}if(!rkSelf().code){if(TEST)rkLoad();else openFam(true)}else{rkFlush().then(rkLoad)}}
@@ -3257,6 +3271,7 @@ hot?.snapshot?.(()=>S);
 const start=d=>{load();if(d&&d.hist)S=d;archiveOldChallenge();S.skin=S.skin||{num:0,grid:0};S.daily=S.daily||{};if(!S.profile&&!location.hash.startsWith('#move='))setTimeout(()=>openProf(false),300);S.taCur=S.taCur||{};S.anniv=(S.anniv||[]).filter(a=>a.bday);
   for(const k in S.taCur)if(k.slice(0,10)!==today())delete S.taCur[k];
   if(S.cur&&S.cur.ta){S.taCur[S.cur.daily+':'+S.cur.ta]=S.cur;S.cur=S.freeCur||null;S.freeCur=null}S.snd=S.snd||{bgm:true,se:true};S.kg=Object.assign({t:0,own:{},log:[]},S.kg||{});if(!Array.isArray(S.kg.log))S.kg.log=[];if(!S.kg.own)S.kg.own={};initRewards();
+  chTrim();
   if(GACHA&&!S.kg.mig){for(let n=1;n<=5;n++)if(S.awards[UNLOCK_NUM[n]])S.kg.own['n'+n]=S.kg.own['n'+n]||1;if(S.awards[UNLOCK_GRID[1]])S.kg.own.g1=S.kg.own.g1||1;S.kg.mig=1}if(NEWMARK&&!S.seen)seenInit();S.stampImg=S.stampImg||{};
   if(!S.pid){S.pid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);save()}
   $('testTag').hidden=!TEST;
