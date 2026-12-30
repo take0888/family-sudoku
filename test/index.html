@@ -200,6 +200,12 @@ h1,h2{margin:0;font-weight:700;line-height:1.1}
 .ntArc summary{font-size:17px;font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
 .skQ{display:grid;place-items:center;width:100%;height:100%;min-height:40px;font-size:28px;font-weight:700;color:light-dark(#b3a990,#6d6454)}
 #skn #optNum button.lock .skQ,#skn #optGrid button.lock .skQ{opacity:1}
+.ptBox{text-align:center;width:min(100%,400px)}.ptBox h2{margin:0 0 6px}
+.ptBig{font-size:46px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.ptSub{font-size:16px;color:var(--sub);margin:4px 0}
+.ptLeg{display:grid;gap:4px;text-align:start;font-size:16px;margin:12px 0;padding:10px;border:1px solid var(--thin);border-radius:10px}
+.ptLeg i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:8px}
+.ptRow{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:6px 0 10px}.ptRow span{border:2px solid;border-radius:8px;padding:2px 6px;font-size:15px;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -515,6 +521,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
       <button class="btn" data-tt="cl">お見事の見本：通常クリア</button>
       <button class="btn" data-tt="clRare">お見事の見本：自己ベスト・レア・複数報酬</button>
       <button class="btn" data-tt="press">ハンコ押しを試す（何度でも・記録なし）</button>
+      <button class="btn" data-tt="pittari">ぴったりチャレンジだけ（何度でも・記録なし）</button>
       <button class="btn" data-tt="mk">新しい印（NEW・電球・赤丸）を出す</button>
       <button class="btn" data-tt="aw">称号のコインをもう一度受け取れるようにする</button>
       <button class="btn" data-tt="c10">コインを10枚ふやす</button>
@@ -2586,6 +2593,7 @@ if(TEST){$('testSec').hidden=false;
     else if(t==='yd3')showRkResult(demo(3),0);
     else if(t==='cl'||t==='clRare')demoClear(t==='clRare');
     else if(t==='press')pressGame(401,a=>demoClear(false,a));
+    else if(t==='pittari')pittari();
     else if(t==='mk'){S.seen={kg:[],aw:[],bg:[],st:[],rec:0,cal:0};save();toast('ホームとページに印が出ます')}
     else if(t==='aw'){if(!Object.keys(S.awards).length)AW.slice(0,3).forEach(a=>S.awards[a.id]=today());S.kg.awc={};save();toast('とった称号ぜんぶのコインを、もう一度受け取れるようにしました')}
     else if(t==='c10'){S.kg.t=(S.kg.t||0)+10;coinSE(true);save();toast('コイン 10枚ふやしました（いま '+S.kg.t+'枚）')}
@@ -2622,6 +2630,19 @@ function startNotes(){const n=NOTES[0];
 $('ntOk').onclick=()=>{$('ntOv').classList.remove('on');const f=ntThen;ntThen=null;if(f)setTimeout(f,300)};
 $('ntOpen').onclick=showNoteArc;
 $('ntWrap').hidden=!NEW;
+/* おためし用：ぴったりチャレンジだけを何度でも（記録・ハンコ・コインは増えない） */
+const PT_BANDS=[[3,'赤','#df3b2f'],[10,'オレンジ','#f39a2b'],[25,'黄','#e6b800'],[120,'灰色','#9a9080']];
+let ptHist=[];
+function pittari(){
+  if(!$('ptOv')){document.body.insertAdjacentHTML('beforeend',`<div class="ov" id="ptOv"><div class="box ptBox"><h2>ぴったりチャレンジ</h2><div id="ptNow"></div><div class="ptLeg">${PT_BANDS.map(([d,n,c],i)=>`<div><i style="background:${c}"></i>${n}：${i<3?fmtStraight(d)+'以上（'+d+'°以内）':fmtStraight(PT_BANDS[2][0])+'より下'}</div>`).join('')}</div><div id="ptList"></div><div class="row2"><button class="btn" id="ptEnd">おわる</button><button class="btn main" id="ptAgain">もう一回</button></div></div></div>`);
+    $('ptAgain').onclick=()=>{$('ptOv').classList.remove('on');pittari()};
+    $('ptEnd').onclick=()=>{$('ptOv').classList.remove('on');ptHist=[]}}
+  pressGame(401+Math.floor(Math.random()*9),a=>{ptHist.unshift(a);
+    const band=PT_BANDS.find(([d])=>Math.abs(a)<=d),best=Math.min(...ptHist.map(Math.abs));
+    $('ptNow').innerHTML=`<div class="ptBig" style="color:${band[2]}">${fmtStraight(a)}</div><div class="ptSub">${band[1]}の枠　傾き ${Math.abs(a).toFixed(1)}°</div>`;
+    $('ptList').innerHTML=`<div class="ptSub">これまで ${ptHist.length}回　いちばん ${fmtStraight(best)}</div><div class="ptRow">${ptHist.slice(0,12).map(x=>`<span style="border-color:${PT_BANDS.find(([d])=>Math.abs(x)<=d)[2]}">${fmtStraight(x)}</span>`).join('')}</div>`;
+    $('ptOv').classList.add('on')})}
+if(TEST&&location.hash==='#pittari')setTimeout(()=>{$('ntOv')&&$('ntOv').classList.remove('on');pittari()},1500);
 /* ---- 起動 ---- */
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S);
