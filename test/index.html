@@ -687,7 +687,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
   <p class="ptxt" id="pTxt"></p>
   <div class="pstage"><svg id="pZone" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45.5" fill="none" stroke="#e6dccb" stroke-width="7"/><path d="M29.29 5.59 A49 49 0 0 1 70.71 5.59 L67.75 11.94 A42 42 0 0 0 32.25 11.94Z" fill="#f5cf3f"/><path d="M41.49 1.74 A49 49 0 0 1 58.51 1.74 L57.29 8.64 A42 42 0 0 0 42.71 8.64Z" fill="#f39a2b"/><path d="M47.44 1.07 A49 49 0 0 1 52.56 1.07 L52.20 8.06 A42 42 0 0 0 47.80 8.06Z" fill="#df3b2f"/><line x1="50" y1="1" x2="50" y2="13" stroke="#3a2a1c" stroke-width="1.2"/><g id="pHit" visibility="hidden"><polygon points="50,0.5 47.6,-4 52.4,-4" transform="translate(0 4.5)" fill="#1a6fd0"/><line x1="50" y1="1" x2="50" y2="14" stroke="#1a6fd0" stroke-width="1.4"/></g></svg><img id="pSeal" src="stamp/seal.webp" alt="印鑑"><img id="pRes" alt="" hidden></div>
   <p class="pjudge brush" id="pJudge"></p>
-  <div class="p-score" id="pScore" aria-live="polite"><span>まっすぐ度</span><strong id="pValue"></strong></div>
+  <div class="p-score" id="pScore" aria-live="polite"><span>ぴったり率</span><strong id="pValue"></strong></div>
 </div></div>
 <div class="ov" id="skPrev"><div class="box"><div class="spT" id="spT"></div><div class="spPic" id="spPic"></div><p class="spN" id="spN"></p><div class="row2"><button class="btn" id="spNo">もどる</button><button class="btn main" id="spYes">着せ替える</button></div></div></div>
 <div class="ov" id="ntOv"><div class="box ntBox"><div class="ntBody" id="ntBody"></div><button class="btn main" id="ntOk" style="width:100%;margin-top:14px">とじる</button></div></div>
@@ -1873,12 +1873,12 @@ function pressGame(st,done){
   // Keep the existing accidental-double-tap guard.
   setTimeout(()=>{if(!stop)ov.onpointerdown=e=>{e.preventDefault();go()}},300);
 }
-/* まっすぐ度：傾き0°が100.0%、いちばん傾いた120°が0%。小数1けた */
+/* ぴったり率：傾き0°が100.0%、いちばん傾いた120°が0%。小数1けた */
 const straight=a=>Math.max(0,(1-Math.abs(a)/120)*100);
 const fmtStraight=a=>{const v=Math.floor(straight(a)*10)/10;return v.toFixed(1)+'%'};
 function renderClearStamps(ids){
  const el=$('clStamps');el.classList.toggle('two',ids.length>1);
- el.innerHTML=ids.map((id,i)=>`<figure class="cl-stamp-card"><img class="hanko${SUPER_STAMPS.includes(id)?' sup':''}" src="${stampUrl(id)}" alt="${esc(STAMPS.find(x=>x[0]===id)?.[1]||'ハンコ')}"><figcaption class="cl-accuracy" hidden><span>まっすぐ度</span><strong></strong></figcaption></figure>`).join('');
+ el.innerHTML=ids.map((id,i)=>`<figure class="cl-stamp-card"><img class="hanko${SUPER_STAMPS.includes(id)?' sup':''}" src="${stampUrl(id)}" alt="${esc(STAMPS.find(x=>x[0]===id)?.[1]||'ハンコ')}"><figcaption class="cl-accuracy" hidden><span>ぴったり率</span><strong></strong></figcaption></figure>`).join('');
 }
 function updateClearStampAngles(angs){
  $('clStamps').querySelectorAll('.cl-stamp-card').forEach((card,i)=>{
@@ -1901,7 +1901,7 @@ function zoomStamp(k){
   const z=$('zoom'),im=$('zImg'),a=(S.stampAng||{})[k];
   im.src=stampUrl(S.stampImg[k]);const ang=a??-12,rot=`rotate(${ang}deg)`;im.style.transform=rot;
   const [yy,mm,dd]=k.split('-');$('zDate').textContent=(+mm)+'月'+(+dd)+'日';
-  $('zPct').textContent=a===undefined?'':'まっすぐ度 '+fmtStraight(a);
+  $('zPct').textContent=a===undefined?'':'ぴったり率 '+fmtStraight(a);
   $('zRk').hidden=!(NEW&&rkView()&&rkSelf().code);$('zRk').onclick=e=>{e.stopPropagation();openRkDay(k)};
   z.classList.add('on');
   im.animate([{transform:rot+' scale(1.5)',opacity:0},{transform:rot+' scale(.94)',opacity:1,offset:.7},{transform:rot+' scale(1)',opacity:1}],{duration:380,easing:'cubic-bezier(.3,1.4,.5,1)'});
