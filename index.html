@@ -200,6 +200,12 @@ h1,h2{margin:0;font-weight:700;line-height:1.1}
 .ntArc summary{font-size:17px;font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
 .skQ{display:grid;place-items:center;width:100%;height:100%;min-height:40px;font-size:28px;font-weight:700;color:light-dark(#b3a990,#6d6454)}
 #skn #optNum button.lock .skQ,#skn #optGrid button.lock .skQ{opacity:1}
+.ptBox{text-align:center;width:min(100%,400px)}.ptBox h2{margin:0 0 6px}
+.ptBig{font-size:46px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.ptSub{font-size:16px;color:var(--sub);margin:4px 0}
+.ptLeg{display:grid;gap:4px;text-align:start;font-size:16px;margin:12px 0;padding:10px;border:1px solid var(--thin);border-radius:10px}
+.ptLeg i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:8px}
+.ptRow{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:6px 0 10px}.ptRow span{border:2px solid;border-radius:8px;padding:2px 6px;font-size:15px;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -515,6 +521,8 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
       <button class="btn" data-tt="cl">お見事の見本：通常クリア</button>
       <button class="btn" data-tt="clRare">お見事の見本：自己ベスト・レア・複数報酬</button>
       <button class="btn" data-tt="press">ハンコ押しを試す（何度でも・記録なし）</button>
+      <button class="btn" data-tt="clSp">お見事の見本：特別なハンコ（ぴったり率100%）</button>
+      <button class="btn" data-tt="pittari">ぴったりチャレンジだけ（何度でも・記録なし）</button>
       <button class="btn" data-tt="mk">新しい印（NEW・電球・赤丸）を出す</button>
       <button class="btn" data-tt="aw">称号のコインをもう一度受け取れるようにする</button>
       <button class="btn" data-tt="c10">コインを10枚ふやす</button>
@@ -680,7 +688,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
   <p class="ptxt" id="pTxt"></p>
   <div class="pstage"><svg id="pZone" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45.5" fill="none" stroke="#e6dccb" stroke-width="7"/><path d="M29.29 5.59 A49 49 0 0 1 70.71 5.59 L67.75 11.94 A42 42 0 0 0 32.25 11.94Z" fill="#f5cf3f"/><path d="M41.49 1.74 A49 49 0 0 1 58.51 1.74 L57.29 8.64 A42 42 0 0 0 42.71 8.64Z" fill="#f39a2b"/><path d="M47.44 1.07 A49 49 0 0 1 52.56 1.07 L52.20 8.06 A42 42 0 0 0 47.80 8.06Z" fill="#df3b2f"/><line x1="50" y1="1" x2="50" y2="13" stroke="#3a2a1c" stroke-width="1.2"/><g id="pHit" visibility="hidden"><polygon points="50,0.5 47.6,-4 52.4,-4" transform="translate(0 4.5)" fill="#1a6fd0"/><line x1="50" y1="1" x2="50" y2="14" stroke="#1a6fd0" stroke-width="1.4"/></g></svg><img id="pSeal" src="stamp/seal.webp" alt="印鑑"><img id="pRes" alt="" hidden></div>
   <p class="pjudge brush" id="pJudge"></p>
-  <div class="p-score" id="pScore" aria-live="polite"><span>まっすぐ度</span><strong id="pValue"></strong></div>
+  <div class="p-score" id="pScore" aria-live="polite"><span>ぴったり率</span><strong id="pValue"></strong></div>
 </div></div>
 <div class="ov" id="skPrev"><div class="box"><div class="spT" id="spT"></div><div class="spPic" id="spPic"></div><p class="spN" id="spN"></p><div class="row2"><button class="btn" id="spNo">もどる</button><button class="btn main" id="spYes">着せ替える</button></div></div></div>
 <div class="ov" id="ntOv"><div class="box ntBox"><div class="ntBody" id="ntBody"></div><button class="btn main" id="ntOk" style="width:100%;margin-top:14px">とじる</button></div></div>
@@ -1288,8 +1296,15 @@ const LV_STAMP={e:5,n:1,h:3,x:2,t:1};const DAY_STAMPS=[4,6,7,9];const BDAY_STAMP
 const STAMPS=[...['達成','見事','一歩','福','吉','喜','晴','光','実'].map((n,i)=>[401+i,n,'ノーマル']),
  ...['秀逸','咲','灯','香','卓越','匠','誉','宝','開花','鶴','亀','富士山','最高','天才','蓮'].map((n,i)=>[501+i,n,'レア']),
  [5,'良','前のハンコ'],[1,'優','前のハンコ'],[6,'木蓮','前のハンコ'],[7,'花','前のハンコ'],[9,'桜','前のハンコ'],[4,'幸','前のハンコ'],[201,'祝（雲）','誕生日'],[202,'祝（菊）','誕生日'],[203,'祝（鶴）','誕生日'],
- ...['百花繚乱','明鏡止水','天下無双','虹','神','極'].map((n,i)=>[601+i,n,'ウルトラレア'])]
+ ...['百花繚乱','明鏡止水','天下無双','虹','神','極'].map((n,i)=>[601+i,n,'ウルトラレア']),
+ [701,'唯我独尊','特別（ぴったり率100%）']]
  .concat(['一月・松','二月・梅','三月・桃','四月・桜','五月・菖蒲','六月・紫陽花','七月・朝顔','八月・花火','九月・月とすすき','十月・菊','十一月・紅葉','十二月・椿'].map((n,i)=>[101+i,n,(i+1)+'月の皆勤賞']));
+/* ぴったり率でのハンコの出方（ユーザーの希望。変えるときは要確認）
+   100%：特別なハンコ確定、99%以上：ウルトラレア確定、赤（3°以内）：ウルトラ75・レア25、
+   オレンジ（10°以内）：ウルトラ5・レア45・ノーマル50、黄（25°以内）：レア20・ノーマル80、灰色：ノーマル100 */
+const SPECIAL_STAMPS=[701];/* 特別なハンコ。唯我独尊（文字に光が走る動く絵） */
+const stampRarity=a=>{const v=Math.floor(Math.max(0,(1-Math.abs(a)/120)*100)*10)/10,ab=Math.abs(a);
+  return v>=100?'SP':v>=99?[100,0]:ab<=3?[75,25]:ab<=10?[5,45]:ab<=25?[0,20]:[0,0]};
 const RARE_STAMPS=[...RARE_LIST,...SUPER_STAMPS],kaikinStamp=d=>100+(+d.slice(5,7));
 /* 背景：最初から持っている・レア */
 const BG_START=[1,2,3,6,11],BG_RARE=[7,9,13,17],BG_GET_P=.4,W_NORMAL=10,W_RARE=2;
@@ -1364,7 +1379,7 @@ const kgRar=id=>KG_RAR[id]||'N';
 const KG_FREE=TEST;
 const kgHas=(t,n)=>!!(S.kg&&S.kg.own[kgId(t,n)]);
 
-const stampUrl=i=>i>600?'stamp/u'+(i-600)+'.webp':i>500?'stamp/r'+(i-500)+'.webp':i>400?'stamp/n'+(i-400)+'.webp':i>300?'stamp/s'+(i-300)+'.webp':i>200?'stamp/b'+(i-200)+'.webp':i>100?'stamp/k'+String(i-100).padStart(2,'0')+'.webp':'stamp/'+i+'.webp';
+const stampUrl=i=>i>700?'stamp/x'+(i-700)+'.webp':i>600?'stamp/u'+(i-600)+'.webp':i>500?'stamp/r'+(i-500)+'.webp':i>400?'stamp/n'+(i-400)+'.webp':i>300?'stamp/s'+(i-300)+'.webp':i>200?'stamp/b'+(i-200)+'.webp':i>100?'stamp/k'+String(i-100).padStart(2,'0')+'.webp':'stamp/'+i+'.webp';
 let sel=-1,memoMode=false,undo=[],tick=null,calOff=0,openAll={};
 
 const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)S=Object.assign(S,d)}catch(e){}};
@@ -1656,7 +1671,7 @@ function finish(){
   if(g.ta&&g.daily&&!g.cheat)rkQueue(g.daily,g.ta,t);
   const isAnniv=annivToday();
   /* ハンコのガチャ：難しさごとに1日1回（達人は2個）、タイムアタックは3問ぜんぶ解いて1回。
-     ノーマル60%・レア35%・ウルトラレア5%。誕生日はその日の最初の1個が祝。
+     出方は押したときのぴったり率で決める（stampRarity）。誕生日はその日の最初の1個が祝。
      カレンダーとメニューには、その日最初にもらったハンコ（達人で2個のときはどちらか）。カレンダーのハンコを決めている場合はそちら */
   S.stampAng=S.stampAng||{};S.gacha=S.gacha||{};
   if(!S.stamps.includes(d))S.stamps.push(d);
@@ -1664,19 +1679,26 @@ function finish(){
   let gkey=null;
   if(g.ta){if([...Array(TA_N).keys()].every(i=>S.daily[g.daily+':ta'+(i+1)]!==undefined)&&g.daily===d)gkey='ta'}else gkey=k;
   const gk=gkey&&d+':'+gkey,fresh=!!gk&&!S.gacha[gk];
-  let sts=[],sup=false,rare=false,calIdx=-1;
-  if(fresh){const firstOfDay=!S.stampImg[d];
-    for(let n=0;n<(k==='x'&&!g.ta?2:1);n++){let st;
-      if(isAnniv&&firstOfDay&&n===0)st=pk(BDAY_STAMPS);
-      else{const rr=Math.random();if(rr<SUPER_P){st=pk(SUPER_STAMPS);sup=true}else if(rr<SUPER_P+RARE_STAMP_P){st=pk(RARE_LIST);rare=true}else st=pk(NORMAL_STAMPS)}
-      S.stampCnt[st]=(S.stampCnt[st]||0)+1;sts.push(st)}
-    S.gacha[gk]=sts.slice();
-    if(firstOfDay){calIdx=Math.floor(Math.random()*sts.length);S.stampImg[d]=S.calStamp&&S.stampCnt[S.calStamp]?S.calStamp:sts[calIdx]}}
-  else if(gk)sts=S.gacha[gk];
+  let sts=[],sup=false,rare=false,spc=false,calIdx=-1;const angs=[];
+  /* ハンコは押したあとに、ぴったり率で決める（ユーザーの希望。変えるときは要確認） */
+  const firstOfDay=!S.stampImg[d],nSt=fresh?(k==='x'&&!g.ta?2:1):0;
+  const roll=(n,a)=>{if(isAnniv&&firstOfDay&&n===0)return pk(BDAY_STAMPS);
+    const r=stampRarity(a),q=Math.random()*100;
+    if(r==='SP')return SPECIAL_STAMPS.length?pk(SPECIAL_STAMPS):pk(SUPER_STAMPS);
+    const [u,rr]=r;return q<u?pk(SUPER_STAMPS):q<u+rr?pk(RARE_LIST):pk(NORMAL_STAMPS)};
+  if(fresh){S.cur=null;if(g.ta)delete S.taCur[g.daily+':'+g.ta];save();
+    const step=i=>{if(i>=nSt)return after();pressGame(a=>roll(i,a),(a,st)=>{angs[i]=a;sts[i]=st;step(i+1)})};return step(0)}
+  if(gk)sts=S.gacha[gk];
+  after();
+  function after(){
+  if(fresh){for(const st of sts){S.stampCnt[st]=(S.stampCnt[st]||0)+1;if(SPECIAL_STAMPS.includes(st)){sup=true;spc=true}else if(SUPER_STAMPS.includes(st))sup=true;else if(RARE_LIST.includes(st))rare=true}
+    S.gacha[gk]=sts.slice();S.gacha[gk+':a']=angs.slice();
+    if(firstOfDay){calIdx=Math.floor(Math.random()*sts.length);S.stampImg[d]=S.calStamp&&S.stampCnt[S.calStamp]?S.calStamp:sts[calIdx];S.stampAng[d]=angs[calIdx]}
+    h.ang=angs[0]}
   if(sup)rare=true;
   const nm=i=>'「'+(STAMPS.find(x=>x[0]===i)||[0,''])[1]+'」';
   renderClearStamps(sts);
-  $('clRare').textContent=fresh?(sup?'ウルトラレア！ ':rare?'レア！ ':'')+sts.map(nm).join('')+'を獲得'+(sup?'！！':rare?'！':'')
+  $('clRare').textContent=fresh?(spc?'特別なハンコ！ ':sup?'ウルトラレア！ ':rare?'レア！ ':'')+sts.map(nm).join('')+'を獲得'+(sup?'！！':rare?'！':'')
     :g.ta&&!gkey?'3問ぜんぶ解くとハンコがもらえます':'今日の'+(g.ta?'タイムアタック':lvOf(k).name)+'のハンコはもらってあります';
   $('clRare').classList.toggle('sup',sup);$('clStamps').classList.toggle('two',sts.length>1);
   const nb=maybeNewBg();if(rare||BG_RARE.includes(nb))h.rare=1;
@@ -1709,11 +1731,8 @@ function finish(){
   $('clNext').dataset.k=k;
   const nextTa=NEW&&g.ta?[...Array(TA_N).keys()].map(i=>i+1).find(n=>S.daily[g.daily+':ta'+n]===undefined&&g.daily===today()):0;
   $('clNext').dataset.ta=nextTa||'';$('clNext').hidden=!!g.ta&&!nextTa;$('clNext').textContent=nextTa?nextTa+'問目へ':'もう一問';
-  const angs=(S.gacha[gk+':a'])||[];
-  const show=()=>{updateClearStampAngles(angs);save();renderHome();openClearPresentation(fresh, fresh&&rare||isNew||ms)};
-  if(fresh){const step=i=>{if(i>=sts.length){S.gacha[gk+':a']=angs;if(calIdx>=0)S.stampAng[d]=angs[calIdx];h.ang=angs[0];return show()}
-      pressGame(sts[i],a=>{angs[i]=a;step(i+1)})};step(0)}
-  else show()
+  updateClearStampAngles((S.gacha[gk+':a'])||[]);save();renderHome();openClearPresentation(fresh, fresh&&rare||isNew||ms);
+  }
 }
 function startTick(){stopTick();let last=Date.now();
   tick=setInterval(()=>{const now=Date.now();if(S.cur&&!document.hidden){S.cur.t+=(now-last)/1000;$('timer').textContent=fmt(S.cur.t)}last=now},500);
@@ -1848,30 +1867,30 @@ function pressGame(st,done){
   const go=()=>{
     if(stop)return;stop=true;cancelAnimationFrame(raf);ov.onpointerdown=null;
     // Match the latest rendered pose, rather than recomputing a future angle after the input.
-    const a=Math.round(ang*100)/100,rot=`rotate(${a}deg)`;
+    const a=Math.round(ang*100)/100,rot=`rotate(${a}deg)`,stv=typeof st==='function'?st(a):st;
     seal.style.transform=rot;const hit=$('pHit');hit.style.transform=rot;hit.setAttribute('visibility','visible');
     const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
     if(!reduced)seal.animate([{transform:rot+' scale(1)',filter:'drop-shadow(0 5px 4px #57251d4d)',opacity:1},{transform:rot+' scale(.94)',filter:'drop-shadow(0 0 0 transparent)',opacity:1,offset:.58},{transform:rot+' scale(.94)',filter:'drop-shadow(0 0 0 transparent)',opacity:0}],{duration:210,easing:'cubic-bezier(.32,.74,.21,1)',fill:'forwards'});
     setTimeout(()=>{
-      seal.hidden=true;stage.classList.add('pressed');res.src=stampUrl(st);res.style.transform=rot;res.hidden=false;
+      seal.hidden=true;stage.classList.add('pressed');res.src=stampUrl(stv);res.style.transform=rot;res.hidden=false;
       if(!reduced)res.animate([{transform:rot+' scale(1.025)',opacity:.25},{transform:rot+' scale(.99)',opacity:1,offset:.35},{transform:rot+' scale(1)',opacity:1}],{duration:200,easing:'ease-out'});
       reviewSE('stamp',.93,1,()=>ov.classList.contains('on'));
       const ab=Math.abs(a);$('pTxt').textContent='';
-      $('pJudge').textContent=ab<=3?'まっすぐ！お見事':ab<=10?'ほぼまっすぐ！':ab<=25?'ちょっとななめ':'ななめ！それも味';
+      $('pJudge').textContent=ab<=3?'ぴったり！？お見事！':ab<=10?'ほぼまっすぐ！':ab<=25?'ちょっとななめ':['ふふっ。','次、がんばる','おっと。よそ見してた'][Math.floor(Math.random()*3)];
       $('pJudge').style.color=ab<=3?'#ffcf75':ab<=10?'#ffdc8f':ab<=25?'#f1d68b':'#e8e0d4';
       $('pValue').textContent=fmtStraight(a);score.classList.add('visible');
     },reduced?20:140);
-    setTimeout(()=>{ov.classList.remove('on');stage.classList.remove('pressed');done(a)},1800)
+    setTimeout(()=>{ov.classList.remove('on');stage.classList.remove('pressed');done(a,stv)},1800)
   };
   // Keep the existing accidental-double-tap guard.
   setTimeout(()=>{if(!stop)ov.onpointerdown=e=>{e.preventDefault();go()}},300);
 }
-/* まっすぐ度：傾き0°が100.0%、いちばん傾いた120°が0%。小数1けた */
+/* ぴったり率：傾き0°が100.0%、いちばん傾いた120°が0%。小数1けた */
 const straight=a=>Math.max(0,(1-Math.abs(a)/120)*100);
 const fmtStraight=a=>{const v=Math.floor(straight(a)*10)/10;return v.toFixed(1)+'%'};
 function renderClearStamps(ids){
  const el=$('clStamps');el.classList.toggle('two',ids.length>1);
- el.innerHTML=ids.map((id,i)=>`<figure class="cl-stamp-card"><img class="hanko${SUPER_STAMPS.includes(id)?' sup':''}" src="${stampUrl(id)}" alt="${esc(STAMPS.find(x=>x[0]===id)?.[1]||'ハンコ')}"><figcaption class="cl-accuracy" hidden><span>まっすぐ度</span><strong></strong></figcaption></figure>`).join('');
+ el.innerHTML=ids.map((id,i)=>`<figure class="cl-stamp-card"><img class="hanko${SUPER_STAMPS.includes(id)?' sup':''}" src="${stampUrl(id)}" alt="${esc(STAMPS.find(x=>x[0]===id)?.[1]||'ハンコ')}"><figcaption class="cl-accuracy" hidden><span>ぴったり率</span><strong></strong></figcaption></figure>`).join('');
 }
 function updateClearStampAngles(angs){
  $('clStamps').querySelectorAll('.cl-stamp-card').forEach((card,i)=>{
@@ -1894,7 +1913,7 @@ function zoomStamp(k){
   const z=$('zoom'),im=$('zImg'),a=(S.stampAng||{})[k];
   im.src=stampUrl(S.stampImg[k]);const ang=a??-12,rot=`rotate(${ang}deg)`;im.style.transform=rot;
   const [yy,mm,dd]=k.split('-');$('zDate').textContent=(+mm)+'月'+(+dd)+'日';
-  $('zPct').textContent=a===undefined?'':'まっすぐ度 '+fmtStraight(a);
+  $('zPct').textContent=a===undefined?'':'ぴったり率 '+fmtStraight(a);
   $('zRk').hidden=!(NEW&&rkView()&&rkSelf().code);$('zRk').onclick=e=>{e.stopPropagation();openRkDay(k)};
   z.classList.add('on');
   im.animate([{transform:rot+' scale(1.5)',opacity:0},{transform:rot+' scale(.94)',opacity:1,offset:.7},{transform:rot+' scale(1)',opacity:1}],{duration:380,easing:'cubic-bezier(.3,1.4,.5,1)'});
@@ -2187,7 +2206,7 @@ $('iconCopy').onclick=async()=>{const t=NEW_URL;try{await navigator.clipboard.wr
 $('iconAdd').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;renderIcon()};
 
 /* 自動で最新にする：開いたときと、アプリに戻ってきたときに、新しい版があれば読み直す */
-const VER='20261230085312';
+const VER='20261230100626';
 async function checkVer(){if(!onNew||TEST)return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==VER&&new URLSearchParams(location.search).get('v')!==v){save();location.replace(location.pathname+'?v='+encodeURIComponent(v))}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('game').classList.contains('on')){checkVer();checkYday()}});
@@ -2566,12 +2585,12 @@ function openClearPresentation(fresh,special){
  if(fresh&&$('clStamps').children.length){q(330,()=>reviewSE('stamp',.87,1,valid));if($('clStamps').children.length>1)q(490,()=>reviewSE('stamp',.8,1.04,valid))}
  if(Number(ov.dataset.coins)>0)q(850,()=>coinSE(true));
 }
-function demoClear(special,angle=special?.24:12.4){
+function demoClear(special,angle=special?.24:12.4,stOver=0){
  const ov=$('clear');ov.dataset.demo='1';ov.dataset.coins='2';ov.classList.remove('party');ov.classList.toggle('cl-special',special);ov.classList.add('cl-fresh','many');
  $('clMode').textContent='ふつう';$('clTime').textContent=special?'02:38':'04:12';$('clNew').textContent=special?'自己ベスト更新！':'';
- const stamp=special?501:401;const label=STAMPS.find(x=>x[0]===stamp)?.[1]||'達成';
+ const stamp=stOver||(special?501:401);const label=STAMPS.find(x=>x[0]===stamp)?.[1]||'達成';
  renderClearStamps([stamp]);updateClearStampAngles([angle]);
- $('clStamps').classList.remove('two');$('clRare').classList.toggle('sup',special);$('clRare').textContent=(special?'レア！ ':'')+'「'+label+'」を獲得！';$('clMs').textContent='';
+ $('clStamps').classList.remove('two');$('clRare').classList.toggle('sup',special);$('clRare').textContent=(stamp===701?'特別なハンコ！ ':special?'レア！ ':'')+'「'+label+'」を獲得！';$('clMs').textContent='';
  $('clGot').innerHTML=(special?'<li class="item"><img src="thumb/01.webp" alt=""><span>背景がふえた<b>新しい背景</b></span><button class="go" disabled>コレクションへ</button></li><li><span>段位<b>初段に昇段！</b></span></li>':'')+'<li class="item coin"><i class="coinI"></i><span>コイン ＋2枚<b>ふつうをクリア</b></span><button class="go" disabled>ガチャへ</button></li>'+(special?'<li class="awg"><div class="awgT">称号獲得（4こ）</div><div class="awgI"><b>頭脳明晰！</b><small>ふつうを10分以内に解いた</small></div><div class="awgI"><b>さては天才？</b><small>ふつうを6分以内に解いた</small></div><div class="awgI"><b>電光石火</b><small>ふつうを4分以内に解いた</small></div><div class="awgI"><b>福の神の微笑み</b><small>はじめてレアなハンコを獲得</small></div></li>':'');
  $('clNext').hidden=false;$('clNext').textContent='もう一問';openClearPresentation(true,special);
 }
@@ -2586,6 +2605,8 @@ if(TEST){$('testSec').hidden=false;
     else if(t==='yd3')showRkResult(demo(3),0);
     else if(t==='cl'||t==='clRare')demoClear(t==='clRare');
     else if(t==='press')pressGame(401,a=>demoClear(false,a));
+    else if(t==='pittari')pittari();
+    else if(t==='clSp')demoClear(true,0,701);
     else if(t==='mk'){S.seen={kg:[],aw:[],bg:[],st:[],rec:0,cal:0};save();toast('ホームとページに印が出ます')}
     else if(t==='aw'){if(!Object.keys(S.awards).length)AW.slice(0,3).forEach(a=>S.awards[a.id]=today());S.kg.awc={};save();toast('とった称号ぜんぶのコインを、もう一度受け取れるようにしました')}
     else if(t==='c10'){S.kg.t=(S.kg.t||0)+10;coinSE(true);save();toast('コイン 10枚ふやしました（いま '+S.kg.t+'枚）')}
@@ -2622,6 +2643,19 @@ function startNotes(){const n=NOTES[0];
 $('ntOk').onclick=()=>{$('ntOv').classList.remove('on');const f=ntThen;ntThen=null;if(f)setTimeout(f,300)};
 $('ntOpen').onclick=showNoteArc;
 $('ntWrap').hidden=!NEW;
+/* おためし用：ぴったりチャレンジだけを何度でも（記録・ハンコ・コインは増えない） */
+const PT_BANDS=[[3,'赤','#df3b2f'],[10,'オレンジ','#f39a2b'],[25,'黄','#e6b800'],[120,'灰色','#9a9080']];
+let ptHist=[];
+function pittari(){
+  if(!$('ptOv')){document.body.insertAdjacentHTML('beforeend',`<div class="ov" id="ptOv"><div class="box ptBox"><h2>ぴったりチャレンジ</h2><div id="ptNow"></div><div class="ptLeg">${PT_BANDS.map(([d,n,c],i)=>`<div><i style="background:${c}"></i>${n}：${i<3?fmtStraight(d)+'以上（'+d+'°以内）':fmtStraight(PT_BANDS[2][0])+'より下'}</div>`).join('')}</div><div id="ptList"></div><div class="row2"><button class="btn" id="ptEnd">おわる</button><button class="btn main" id="ptAgain">もう一回</button></div></div></div>`);
+    $('ptAgain').onclick=()=>{$('ptOv').classList.remove('on');pittari()};
+    $('ptEnd').onclick=()=>{$('ptOv').classList.remove('on');ptHist=[]}}
+  pressGame(401+Math.floor(Math.random()*9),a=>{ptHist.unshift(a);
+    const band=PT_BANDS.find(([d])=>Math.abs(a)<=d),best=Math.min(...ptHist.map(Math.abs));
+    $('ptNow').innerHTML=`<div class="ptBig" style="color:${band[2]}">${fmtStraight(a)}</div><div class="ptSub">${band[1]}の枠　傾き ${Math.abs(a).toFixed(1)}°</div><div class="ptSub">この押し方のハンコ：${(r=>r==='SP'?'特別なハンコ確定':r[0]>=100?'ウルトラレア確定':[r[0]?'ウルトラレア'+r[0]+'%':'',r[1]?'レア'+r[1]+'%':'',100-r[0]-r[1]?'ノーマル'+(100-r[0]-r[1])+'%':''].filter(Boolean).join('・'))(stampRarity(a))}</div>`;
+    $('ptList').innerHTML=`<div class="ptSub">これまで ${ptHist.length}回　いちばん ${fmtStraight(best)}</div><div class="ptRow">${ptHist.slice(0,12).map(x=>`<span style="border-color:${PT_BANDS.find(([d])=>Math.abs(x)<=d)[2]}">${fmtStraight(x)}</span>`).join('')}</div>`;
+    $('ptOv').classList.add('on')})}
+if(TEST&&location.hash==='#pittari')setTimeout(()=>{$('ntOv')&&$('ntOv').classList.remove('on');pittari()},1500);
 /* ---- 起動 ---- */
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S);
