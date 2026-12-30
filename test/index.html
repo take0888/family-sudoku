@@ -305,6 +305,7 @@ body.newmenu .menu #toCal{display:none}body.newmenu .menu #toSet{grid-column:aut
   <div id="testTag" hidden style="text-align:center;font-weight:700;color:#fff;background:#c0392b;border-radius:10px;padding:4px 10px;margin:6px auto 0;width:fit-content">おためし版（記録は別・ランキングは見るだけ）</div>
   </header>
   <div class="rankrow"><button class="rank" id="rankLine"></button><img id="todayStamp" class="tst" alt="今日のハンコ" hidden></div>
+  <button class="btn msBar" id="toMs" hidden><i class="coinI" aria-hidden="true"></i><b>コインGETミッション</b><span id="msCnt"></span><span class="arw" aria-hidden="true">›</span></button>
   <button id="cont" class="btn main" hidden>つづきから遊ぶ</button>
   <div class="sec daily time-hub">
     <h2><span>今日のタイムアタック<button class="hint" id="taHint" aria-label="説明">？</button></span><small class="cnt" id="dayDate"></small></h2>
@@ -486,6 +487,12 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
   </div>
   <button class="btn back2" data-back>‹ もどる</button>
 </section>
+<section id="msn" class="view pg">
+  <div class="sbar"><button data-back>‹ もどる</button><b>コインGETミッション</b></div>
+  <div id="msList"></div>
+  <p class="note">ミッションは毎日0時に新しくなります。達成したらタップしてコインを受け取ってください。</p>
+  <button class="btn back2" data-back>‹ もどる</button>
+</section>
 <section id="awd" class="view pg">
   <div class="sbar"><button data-back>‹ もどる</button><b>称号</b></div>
   <div class="sec" id="rankBox"></div>
@@ -501,7 +508,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 </section>
 <section id="skn" class="view pg">
   <div class="sbar"><button data-back>‹ もどる</button><b>着せ替え</b></div>
-  <div class="sec kgbox" id="kgBox" hidden><h2>着せ替えガチャ</h2><div class="kgCnt" id="kgCnt"></div><div class="kgGos"><button class="btn main kgGo" id="kgGo">1回引く</button><button class="btn main kgGo" id="kgGo10">10回まとめて</button></div><p class="note">1回にコイン1枚。コインは問題を解くともらえます（やさしい1枚・ふつう2枚・むずかしい3枚・達人4枚。それぞれ1日3回まで。今日のタイムアタック3問で3枚・ランキング1位で5枚・称号1つで1枚）。</p><div class="kgProg" id="kgProg"></div></div>
+  <div class="sec kgbox" id="kgBox" hidden><h2>着せ替えガチャ</h2><div class="kgCnt" id="kgCnt"></div><div class="kgGos"><button class="btn main kgGo" id="kgGo">1回引く</button><button class="btn main kgGo" id="kgGo10">10回まとめて</button></div><p class="note">1回にコイン1枚。コインは、コインGETミッション・タイムアタックの家族1位（5枚）・称号（1つで1枚）でもらえます。</p><div class="kgProg" id="kgProg"></div></div>
   <div id="skinHome"></div>
   <button class="btn back2" data-back>‹ もどる</button>
 </section>
@@ -628,6 +635,24 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 
 <!-- ダイアログ・クリア -->
 <style>
+.msBar{position:relative;display:flex;align-items:center;gap:8px;width:100%;margin:10px 0 4px;padding:12px 14px;text-align:left;white-space:nowrap}
+.msBar b{flex:1;font-size:18px;min-width:0;overflow:hidden;text-overflow:ellipsis}.msBar #msCnt{font-size:15px;font-weight:700;color:var(--sub)}.msBar .arw{font-size:24px;line-height:1}
+#msList .sec h2 small{font-weight:400;font-size:14px;margin-left:6px}
+#msList .ms{display:flex;align-items:center;gap:10px;padding:12px 2px;border-top:1px solid var(--thin);color:var(--ink);font-family:"Zen Maru Gothic",system-ui,sans-serif}
+#msList .ms:first-of-type{border-top:0}
+#msList .ms .mt{flex:1;min-width:0}
+#msList .ms .mt b{display:block;font-size:18px;line-height:1.35;color:var(--ink)}
+#msList .ms .mq{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:15px;color:var(--sub)}
+#msList .ms .mq i.bar{flex:1;height:8px;border-radius:4px;background:var(--hl);overflow:hidden;display:block}
+#msList .ms .mq i.bar i{display:block;height:100%;background:#c79a3a}
+#msList .ms .mr{flex:none;min-width:84px;display:flex;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:16px;color:var(--ink)}
+#msList .ms button.mGet{font:inherit;font-weight:700;color:var(--ink);border:2px solid #b99347;background:light-dark(#fff6dc,#4a3d22);border-radius:12px;padding:6px 8px;min-width:84px;line-height:1.2;display:flex;flex-direction:column;align-items:center}
+#msList .ms button.mGet small{font-size:13px;font-weight:400}
+#msList .ms.got{opacity:.45;filter:grayscale(1)}
+#bgOv .bgBox{display:flex;flex-direction:column;align-items:center;gap:8px}
+#bgOv img{max-width:92vw;max-height:80vh;border-radius:12px;box-shadow:0 6px 24px #0007}
+#bgOv p{color:#fff;margin:0;font-size:15px}
+#bgList .bgc[data-bg]{cursor:pointer}
 .ov{position:fixed;inset:0;display:none;place-items:center;background:rgb(0 0 0/.45);padding:18px;z-index:9}
 .ov.on{display:grid}
 .press{background:rgb(20 16 12/.7);z-index:12;touch-action:manipulation;user-select:none}
@@ -703,6 +728,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
   <div class="row2"><button class="btn" id="pfSkip">あとで</button><button class="btn main" id="pfOk">はじめる</button></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="ov" id="bgOv"><div class="bgBox"><img id="bgOvImg" alt=""><p>タップでとじる</p></div></div>
 <div class="ov" id="zoom"><div class="zbox">
   <div id="zDate" class="zdate"></div>
   <img id="zImg" class="zimg" alt="ハンコ">
@@ -1605,7 +1631,7 @@ add('隠し称号','hLong','諦めなかった者','1時間以上かけて解く
 add('隠し称号','hBack','おかえりなさい','7日以上あけて、また解く',c=>c.back,null,1);
 add('隠し称号','h909','9時9分の奇跡','9時9分に解く',c=>c.t909,null,1);
 /* ウルトラレア（特別なハンコもふくむ）が対象（ユーザーの希望） */[[1,'hRs','福の神の微笑み'],[3,'cr3','神の祝福'],[5,'cr5','幻の鑑定士'],[7,'cr7','神に愛されし者']].forEach(([n,id,t])=>add('隠し称号',id,t,n===1?'はじめてウルトラレアのハンコが出る':'ウルトラレアのハンコを'+n+'種類集める',c=>c.ultraN>=n,null,1));
-add('隠し称号','hRb','幸運の発見者','はじめてレア背景をもらう',c=>c.rareBg,null,1);
+/* はじめてレア背景の称号はなくした（ユーザーの希望） */
 add('隠し称号','hR2','運まで天才！','2問続けてウルトラレアのハンコが出る',c=>c.ultra2,null,1);
 const MILESTONES=[100,500,1000];
 const AWID={};AW.forEach(a=>AWID[a.id]=a);
@@ -1705,7 +1731,7 @@ function archiveOldChallenge(){
 let homeY=0;
 function show(id){const was=document.querySelector('.view.on');if(was&&was.id!==id){markSeen(was.id);if(id==='skn'&&NEWMARK&&S.seen)kgEnter=NW.kg()}if(was&&was.id==='home')homeY=scrollY;if(id!=='game'&&!$('clear').classList.contains('on'))setBg(homeBg());document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
   if(id==='game')startTick();else{stopTick();park()}
-  if(id==='home')renderHome();if(id==='rec')renderRec();if(id==='awd')renderAwd();if(id==='col')renderCol();if(id==='set')renderSet();if(id==='calv'){calOff=0;renderCal()}
+  if(id==='home')renderHome();if(id==='rec')renderRec();if(id==='awd')renderAwd();if(id==='col')renderCol();if(id==='set')renderSet();if(id==='calv'){calOff=0;renderCal()}if(id==='msn')renderMs();
   const y=id==='home'?homeY:0;scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y))}
 
 /* ---- ホーム ---- */
@@ -1727,7 +1753,7 @@ function renderHome(){
   const r=rankOf(points());$('rankLine').innerHTML=`段位 <b>${r.name}</b>`;
 
   if(GACHA){$('coinRow').hidden=false;$('coinN').textContent=S.kg.t||0}
-  renderMarks();
+  renderMarks();renderMsBar();
   setTimeout(preloadAll,300);
 }
 function renderSnd(){
@@ -1757,13 +1783,54 @@ function renderMarks(){if(!NEWMARK||!S.seen)return;
   setMk($('toAwd'),'mkDot',NW.aw().length>0);setMk($('toCol'),'mkDot',NW.bg().length+NW.st().length>0);setMk($('toRec'),'mkDot',NW.rec())}
 const nwSet=k=>new Set(NEWMARK&&S.seen?NW[k]().map(String):[]);
 
-/* コインをわたす（1問解いたとき）。タイムアタックは3問そろったときだけ（1日1回） */
-function kgCoin(g,k){S.kg.ta3=S.kg.ta3||{};
-  if(g.ta){const d=g.daily,done=[1,2,3].filter(n=>S.daily[d+':ta'+n]!==undefined).length;
-    if(done<TA_N)return{n:0,left:TA_N-done};if(S.kg.ta3[d])return{n:0};S.kg.ta3[d]=1;S.kg.t=(S.kg.t||0)+COIN_TA3;return{n:COIN_TA3,why:'今日のタイムアタック3問クリア'}}
-  const d=today();if(!S.kg.dc||S.kg.dc.d!==d)S.kg.dc={d,c:{}};const c=S.kg.dc.c;
-  if((c[k]||0)>=COIN_CAP)return{n:0,cap:lvOf(k).name};c[k]=(c[k]||0)+1;
-  const n=COIN_LV[k]||0;S.kg.t=(S.kg.t||0)+n;return{n,why:lvOf(k).name+'をクリア（今日'+c[k]+'/'+COIN_CAP+'回目）'}}
+/* ---- コインGETミッション（ユーザーの希望。数や条件を変えるときは要確認）
+   数・枚数はこの表だけを書きかえれば変わる。n＝達成に必要な回数、coin＝もらえる枚数。
+   fix：毎日かならず出るもの。rnd：毎日この中からRND_N個を一人ずつ別に選んで出す */
+const MS={
+  fix:[
+    {id:'e3',name:'やさしいを3問解く',n:3,coin:3,f:t=>t.by.e},
+    {id:'n3',name:'ふつうを3問解く',n:3,coin:6,f:t=>t.by.n},
+    {id:'h3',name:'むずかしいを3問解く',n:3,coin:9,f:t=>t.by.h},
+    {id:'x3',name:'たつじんを3問解く',n:3,coin:12,f:t=>t.by.x},
+    {id:'ta3',name:'今日のタイムアタックを3問クリア',n:3,coin:3,f:t=>t.ta}],
+  rnd:[
+    {id:'nh1',name:'ヒントなしで1問解く',n:1,coin:1,f:t=>t.noHint},
+    {id:'pt90',name:'ぴったり率90%以上でハンコを押す',n:1,coin:1,f:t=>t.pt90},
+    {id:'ch1',name:'タイムチャレンジに1回挑戦する',n:1,coin:1,f:t=>t.ch},
+    {id:'lv2',name:'2つの難易度を解く',n:2,coin:1,f:t=>t.lvN},
+    {id:'x1',name:'たつじんを1問解く',n:1,coin:1,f:t=>t.by.x},
+    {id:'g1',name:'ガチャを1回引く',n:1,coin:1,f:t=>t.gacha}],
+  RND_N:2};
+const ptRate=a=>Math.floor(Math.max(0,(1-Math.abs(a)/120)*100)*10)/10;
+function msStat(){const d=today(),hs=S.hist.filter(h=>h.d===d),by={e:0,n:0,h:0,x:0};
+  for(const h of hs)if(by[h.lv]!==undefined)by[h.lv]++;
+  const dOf=at=>ymd(new Date(at));
+  return{by,lvN:Object.values(by).filter(v=>v>0).length,
+    ta:[1,2,3].filter(n=>S.daily[d+':ta'+n]!==undefined).length,
+    noHint:hs.filter(h=>h.hn===0).length+(S.challengeHist||[]).filter(x=>!x.cheat&&dOf(x.at)===d&&!x.hints).length,
+    pt90:hs.filter(h=>(h.angs||[]).some(a=>ptRate(a)>=90)).length,
+    ch:(S.challengeHist||[]).filter(x=>!x.cheat&&dOf(x.at)===d).length,
+    gacha:((S.kg&&S.kg.log)||[]).filter(x=>dOf(x.at)===d).length}}
+function msToday(){const d=today();
+  if(!S.ms||S.ms.d!==d){const R0=seeded('ms:'+(S.pid||S.msSeed||(S.msSeed=String(Math.random()).slice(2)))+':'+d),pool=MS.rnd.map(m=>m.id);
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(R0()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+    S.ms={d,rnd:pool.slice(0,MS.RND_N),got:{}};save()}
+  const t=msStat(),mk=m=>({...m,cur:Math.min(m.n,m.f(t)||0),got:!!S.ms.got[m.id]});
+  return{fix:MS.fix.map(mk),rnd:S.ms.rnd.map(id=>MS.rnd.find(m=>m.id===id)).filter(Boolean).map(mk)}}
+const msAll=()=>{const m=msToday();return m.fix.concat(m.rnd)};
+const msReady=()=>msAll().filter(m=>m.cur>=m.n&&!m.got);
+function renderMsBar(){if(!GACHA)return;const a=msAll(),done=a.filter(m=>m.got).length;$('toMs').hidden=false;
+  $('msCnt').textContent=done+' / '+a.length;setMk($('toMs'),'mkDot',msReady().length>0)}
+function renderMs(){const m=msToday();
+  const row=x=>`<div class="ms${x.got?' got':''}"><div class="mt"><b>${x.name}</b><div class="mq"><i class="bar"><i style="width:${Math.round(x.cur/x.n*100)}%"></i></i><span>${x.cur} / ${x.n}</span></div></div>`+
+    (x.got?`<div class="mr">受け取りずみ</div>`:x.cur>=x.n?`<button class="mGet" data-ms="${x.id}"><span><i class="coinI"></i> ＋${x.coin}</span><small>タップ</small></button>`:`<div class="mr"><i class="coinI"></i> ${x.coin}枚</div>`)+`</div>`;
+  $('msList').innerHTML=`<div class="sec"><h2>毎日のミッション</h2>${m.fix.map(row).join('')}</div><div class="sec"><h2>今日のミッション<small>日がわりで2つ</small></h2>${m.rnd.map(row).join('')}</div>`}
+$('msList').onclick=e=>{const b=e.target.closest('button[data-ms]');if(!b)return;const id=b.dataset.ms,x=msAll().find(m=>m.id===id);if(!x||x.got||x.cur<x.n)return;
+  S.ms.got[id]=1;S.kg.t=(S.kg.t||0)+x.coin;save();coinSE(x.coin>=3);renderMs();toast('コイン ＋'+x.coin+'枚（いま '+S.kg.t+'枚）')};
+/* 解いたときのお知らせ用：その1問で新しく達成したミッション */
+function kgCoin(g,k){const prev=kgCoin.prev||[];kgCoin.prev=null;return{prev}}
+const msNew=coin=>{const prev=(coin&&coin.prev)||[];return msReady().filter(m=>!prev.includes(m.id))};
+const msLi=m=>`<li class="item coin"><i class="coinI"></i><span>コインGETミッション達成！<b>${m.name}</b>コイン${m.coin}枚を受け取れます</span><button class="go" data-go="msn">受け取る</button></li>`;
 /* 称号の条件を「〜した」の形にする（クリア画面用） */
 const pastDesc=d=>{d=d.replace(/（.*?）$/,'');
   for(const [a,b] of [[/解く$/,'解いた'],[/集める$/,'集めた'],[/手に入れる$/,'手に入れた'],[/出る$/,'出た'],[/もらう$/,'もらった'],[/以内$/,'以内に解いた'],[/問$/,'問解いた'],[/更新$/,'更新した'],[/回$/,'回とった']])if(a.test(d))return d.replace(a,b);return d};
@@ -1812,7 +1879,7 @@ function openChallenge(){
 }
 function finishChallenge(g){
   const t=Math.floor(g.t),old=S.challengeHist||[],best=challengeRecords().reduce((b,h)=>Math.min(b,h.t),Infinity);
-  const next={t,at:Date.now(),cheat:!!g.cheat,blanks:blankCount(g),hints:g.hints||0,pid:S.pid,name:myName(),kid:!!S.kid};next.id=(S.pid||'x')+'-'+next.at;if(!next.cheat){S.challengeHist=[...old,next];chQueue(next)}
+  const msPrev=GACHA?msReady().map(m=>m.id):[];const next={t,at:Date.now(),cheat:!!g.cheat,blanks:blankCount(g),hints:g.hints||0,pid:S.pid,name:myName(),kid:!!S.kid};next.id=(S.pid||'x')+'-'+next.at;if(!next.cheat){S.challengeHist=[...old,next];chQueue(next)}
   S.cur=null;delete S.challengeCur;cardDirty();save();
   const ov=$('clear');ov.dataset.demo='';ov.dataset.coins='0';ov.classList.remove('cl-fresh','cl-special','cl-perfect','party','many');
   $('clMode').textContent='タイムチャレンジ';$('clTime').textContent=fmt(t);$('clNew').textContent=!next.cheat&&t<best?'自己ベスト更新！':'';
@@ -1820,7 +1887,7 @@ function finishChallenge(g){
   const b=challengeRecords().reduce((v,h)=>Math.min(v,h.t),Infinity);
   const entryRank=next.cheat?0:challengeRanking(false).findIndex(x=>x.id===next.id)+1;/* いま手元にある家族の記録とくらべた順位 */
   $('clGot').innerHTML=(Number.isFinite(b)?'<li><span>自己ベスト<b>'+fmt(b)+'</b></span></li>':'')+
-    '<li class="item"><span>タイムチャレンジランキング<b>'+ (entryRank&&entryRank<=10?entryRank+'位':next.cheat?'記録なし':'10位圏外')+'</b></span><button class="go" data-go="challengeRank">ランキングを見る</button></li>';
+    '<li class="item"><span>タイムチャレンジランキング<b>'+ (entryRank&&entryRank<=10?entryRank+'位':next.cheat?'記録なし':'10位圏外')+'</b></span><button class="go" data-go="challengeRank">ランキングを見る</button></li>'+(GACHA?msNew({prev:msPrev}).map(msLi).join(''):'');
   $('clNext').hidden=false;$('clNext').dataset.ta='';$('clNext').dataset.k='z';$('clNext').textContent='もう一問';renderHome();openClearPresentation(false,!next.cheat&&t<best);
 }
 function newGame(k,daily){
@@ -1956,7 +2023,7 @@ function finish(resume=null){
   const r0=resume?.r0||rankOf(points());
   let h,coin;
   if(resume){h=S.hist.find(x=>x.at===resume.hAt);coin=resume.coin;if(!h)return}
-  else{h={lv:k,t,d,at:Date.now()};if(g.daily){h.daily=g.daily;S.daily[g.daily+(g.ta?':ta'+g.ta:':'+k)]=t}S.hist.push(h);coin=GACHA?kgCoin(g,k):null;
+  else{kgCoin.prev=GACHA?msReady().map(m=>m.id):[];h={lv:k,t,d,at:Date.now(),hn:g.hints||0};if(g.daily){h.daily=g.daily;S.daily[g.daily+(g.ta?':ta'+g.ta:':'+k)]=t}S.hist.push(h);coin=GACHA?kgCoin(g,k):null;
     if(g.ta&&g.daily&&!g.cheat)rkQueue(g.daily,g.ta,t,g.hints||0,S.kid?1:0)}
   const isAnniv=resume?.isAnniv??annivToday();
   /* ハンコのガチャ：難しさごとに1日1回（達人は2個）、タイムアタックは3問ぜんぶ解いて1回。
@@ -1984,7 +2051,7 @@ function finish(resume=null){
   if(fresh){for(const st of sts){S.stampCnt[st]=(S.stampCnt[st]||0)+1;if(SPECIAL_STAMPS.includes(st)){sup=true;spc=true}else if(SUPER_STAMPS.includes(st))sup=true;else if(RARE_LIST.includes(st))rare=true}
     S.gacha[gk]=sts.slice();S.gacha[gk+':a']=angs.slice();
     if(firstOfDay){calIdx=Math.floor(Math.random()*sts.length);S.stampImg[d]=S.calStamp&&S.stampCnt[S.calStamp]?S.calStamp:sts[calIdx];S.stampAng[d]=angs[calIdx]}
-    h.ang=angs[0]}
+    h.ang=angs[0];h.angs=angs.slice()}
   if(sup)rare=true;
   $('clear').classList.toggle('cl-perfect',fresh&&spc);
   const nm=i=>'「'+(STAMPS.find(x=>x[0]===i)||[0,''])[1]+'」';
@@ -2004,9 +2071,7 @@ function finish(resume=null){
     if(NEW)awg.push(a);else got.push(a.hid?`<li class="sp"><span>隠し称号！<b>${esc(a.name)}</b>${a.desc}</span></li>`:`<li><span>称号<b>${esc(a.name)}</b>${a.desc}</span></li>`);
     if(!GACHA)for(const [n,u] of Object.entries(UNLOCK_NUM))if(u===id)got.push(NEW?`<li class="item"><img src="num/${n}_5.webp" alt="" style="height:48px"><span>🎁 着せ替えがふえた<b>数字ボタン</b></span><button class="go" data-go="skn">着せ替えへ</button></li>`:`<li><img src="num/${n}_5.webp" alt="" style="height:48px"><span>着せ替え<b>数字ボタンが解放</b>設定で選べます</span></li>`);
     if(!GACHA)for(const [n,u] of Object.entries(UNLOCK_GRID))if(u===id&&GRID_NAMES[n])got.push(NEW?`<li class="item"><span>🎁 着せ替えがふえた<b>${GRID_NAMES[n]}の罫線</b></span><button class="go" data-go="skn">着せ替えへ</button></li>`:`<li><span>着せ替え<b>筆の罫線が解放</b>設定で選べます</span></li>`)}
-  if(coin&&coin.n)got.push(`<li class="item coin"><i class="coinI"></i><span>コイン ＋${coin.n}枚<b>${coin.why}</b>いま ${S.kg.t}枚</span><button class="go" data-go="gacha">ガチャへ</button></li>`);
-  else if(coin&&coin.cap)got.push(`<li class="item coin"><i class="coinI"></i><span>コイン<b>今日の${coin.cap}のぶんは${COIN_CAP}回もらいました</b>また明日もらえます</span></li>`);
-  else if(coin&&coin.left)got.push(`<li class="item coin"><i class="coinI"></i><span>今日のタイムアタック<b>あと${coin.left}問でコイン${COIN_TA3}枚</b></span></li>`);
+  if(GACHA&&coin)for(const m of msNew(coin))got.push(msLi(m));
   if(nb)got.push(NEW?`<li class="item"><img src="thumb/${String(nb).padStart(2,'0')}.webp" alt=""><span>🎁 背景がふえた${BG_RARE.includes(nb)?'（レア）':''}<b>新しい背景</b></span><button class="go" data-go="col">コレクションへ</button></li>`:`<li${BG_RARE.includes(nb)?' class="sp"':''}><img src="thumb/${String(nb).padStart(2,'0')}.webp" alt=""><span>背景${BG_RARE.includes(nb)?'（レア）':''}<b>新しい背景をもらった</b>コレクションで見られます</span></li>`);
   const ms=MILESTONES.includes(S.hist.length);
   $('clear').classList.toggle('party',ms);$('clMs').textContent=ms?`祝　${S.hist.length}問達成！`:'';
@@ -2014,7 +2079,7 @@ function finish(resume=null){
     if(ts.length===TA_N)$('clMs').textContent=(ms?$('clMs').textContent+'　':'')+'3問の平均 '+fmt(ts.reduce((a,b)=>a+b,0)/TA_N)}
   if(NEW)got.sort((x,y)=>y.includes('class="item"')-x.includes('class="item"'));
   if(awg.length)got.push(`<li class="awg"><div class="awgT">🏅 称号獲得${awg.length>1?'（'+awg.length+'こ）':''}</div>${awg.map(a=>`<div class="awgI${a.hid?' hid':''}"><b>${esc(a.name)}</b><small>${a.hid?'隠し称号・':''}${pastDesc(a.desc)}</small></div>`).join('')}</li>`);
-  $('clGot').innerHTML=got.join('');$('clear').dataset.coins=String(coin&&coin.n||0);$('clear').classList.toggle('many',got.length>0);
+  $('clGot').innerHTML=got.join('');$('clear').dataset.coins='0';$('clear').classList.toggle('many',got.length>0);
   if(g.ta)delete S.taCur[g.daily+':'+g.ta];
   S.cur=null;delete S.pendingPress;cardDirty();save();
   $('clMode').textContent=g.ta?'タイムアタック '+g.ta+'問目':lvOf(k).name;$('clTime').textContent=fmt(t);
@@ -2123,7 +2188,7 @@ function renderCol(){
   $('bgCount').innerHTML=`集めた背景 <b>${own.length}</b> / ${BG_N}<div class="fs-meter" role="progressbar" aria-label="背景収集数" aria-valuemin="0" aria-valuemax="${BG_N}" aria-valuenow="${own.length}"><i style="width:${100*own.length/Math.max(1,BG_N)}%"></i></div>`;
   const nbg=nwSet('bg'),nst=nwSet('st');
   $('bgList').innerHTML=all.map(i=>{const o=own.includes(i),rare=BG_RARE.includes(i);
-    return `<div class="bgc${rare?' rare':''}${nbg.has(String(i))?' nw':''}">${o?`<img src="thumb/${String(i).padStart(2,'0')}.webp" alt="背景${i}" loading="lazy">`:'<div class="q">？</div>'}
+    return `<div class="bgc${rare?' rare':''}${nbg.has(String(i))?' nw':''}"${o?` data-bg="${i}" role="button" aria-label="背景${i}を大きく見る"`:''}>${o?`<img src="thumb/${String(i).padStart(2,'0')}.webp" alt="背景${i}" loading="lazy">`:'<div class="q">？</div>'}
       <div>${rare?'<span class="rr">レア</span> ':''}${o?(S.bgDate[i]?fmtD(S.bgDate[i]):'はじめから'):'出る確率 '+bgChance(i).toFixed(1)+'%'}</div></div>`}).join('');
   $('stList').innerHTML=STAMPS.filter(x=>!OLD_STAMPS.includes(x[0])||S.stampCnt[x[0]]>0).map(([i,n,how])=>{const c=S.stampCnt[i]||0;
     return `<div class="stc${nst.has(String(i))?' nw':''}"><div class="stw">${c||S.test?`<img src="${stampUrl(i)}" alt="${n}">`:'<div class="q">？</div>'}${c?`<span class="cb">×${c}</span>`:''}</div><b>${c?n:'？？？'}</b>${how}</div>`}).join('');
@@ -2349,9 +2414,10 @@ $('cal').onclick=e=>{if(!NEW)return;const im=e.target.closest('img.st');if(im){z
 let rkFrom='',rkDemo=null;/* おためし用：名刺と印の見本 */
 function openRkDay(d){$('zoom').classList.remove('on');rkFrom='calv';rkDay=d;rkChallengeSample=false;rkModeSet('daily');show('rk');rkLoad()}
 $('zoom').onclick=()=>$('zoom').classList.remove('on');
+$('bgList').onclick=e=>{const c=e.target.closest('.bgc[data-bg]');if(!c)return;$('bgOvImg').src=bgUrl(+c.dataset.bg);$('bgOv').classList.add('on')};$('bgOv').onclick=()=>$('bgOv').classList.remove('on');
 $('toSkn').onclick=()=>{show('skn');renderSkin();$('lockNote').textContent=''};
 $('taHint').onclick=e=>{e.stopPropagation();info('今日のタイムアタック\n\n今日は家族みんなに、同じ3問が出ます。1問ずつのタイムと、3問の平均タイムで勝負しましょう。\n\n1問につき1日1回挑戦できます。途中で「もどる」を押せば時間も止まり、あとで続きからできます。日付が変わると、新しい3問になります。')};
-$('toAwd').onclick=$('rankLine').onclick=()=>show('awd');$('toCol').onclick=()=>show('col');$('toSet').onclick=()=>{show('set');renderFam();renderMove();renderIcon()};
+$('toAwd').onclick=$('rankLine').onclick=()=>show('awd');$('toMs').onclick=()=>show('msn');$('toCol').onclick=()=>show('col');$('toSet').onclick=()=>{show('set');renderFam();renderMove();renderIcon()};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show('home'));
 $('optCal').onclick=e=>{const b=e.target.closest('[data-cs]');if(!b)return;S.calStamp=+b.dataset.cs;save();renderCalOpt();se('btn');toast('変更しました')};
 $('pfOk').onclick=saveProf;
@@ -2419,7 +2485,7 @@ $('recList').onclick=e=>{
     ask(h.d.slice(5).replace('-','月')+'日 '+fmt(h.t)+' の記録を消しますか？','消す',()=>{S.hist.splice(ix,1);save();renderRec()})}};
 $('clHome').onclick=()=>{const ov=$('clear'),demo=ov.dataset.demo==='1';ov.classList.remove('on');stopClearPresentation();if(!demo)show('home')};
 $('clGot').onclick=e=>{const b=e.target.closest('.go');if(!b||$('clear').dataset.demo==='1')return;stopClearPresentation();$('clear').classList.remove('on');show('home');const v=b.dataset.go;
-  if(v==='challengeRank'){openRk('challenge')}else if(v==='skn'||v==='gacha'){show('skn');renderSkin();$('lockNote').textContent='';if(v==='gacha')kgOpen()}else $('toCol').click()};
+  if(v==='challengeRank'){openRk('challenge')}else if(v==='msn'){show('msn')}else if(v==='skn'||v==='gacha'){show('skn');renderSkin();$('lockNote').textContent='';if(v==='gacha')kgOpen()}else $('toCol').click()};
 $('clNext').onclick=e=>{const ov=$('clear'),demo=ov.dataset.demo==='1';stopClearPresentation();ov.classList.remove('on');if(demo)return;const ta=+e.target.dataset.ta;if(ta)openTA(ta);else newGame(e.target.dataset.k)};
 addEventListener('keydown',e=>{if(!$('game').classList.contains('on'))return;
   if(/^[1-9]$/.test(e.key))put(+e.key);else if(e.key==='Backspace'||e.key==='Delete')put(0)});
