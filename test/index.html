@@ -206,6 +206,18 @@ h1,h2{margin:0;font-weight:700;line-height:1.1}
 .ptLeg{display:grid;gap:4px;text-align:start;font-size:16px;margin:12px 0;padding:10px;border:1px solid var(--thin);border-radius:10px}
 .ptLeg i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:8px}
 .ptRow{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:6px 0 10px}.ptRow span{border:2px solid;border-radius:8px;padding:2px 6px;font-size:15px;font-variant-numeric:tabular-nums}
+.rkKid{color:#d0342c!important}.rkCrown{margin-left:3px;font-size:.95em}
+.rkLeg{font-size:15px;color:var(--sub);line-height:1.6;margin-top:10px;padding-top:8px;border-top:1px dashed var(--thin)}
+.cdLink{text-decoration:underline;text-decoration-color:#c9a23c;text-underline-offset:4px;cursor:pointer}
+.cdBox{position:relative;overflow:hidden;width:min(100%,400px);text-align:start;padding:18px 16px 14px}
+.cdSt{position:absolute;left:50%;top:46%;width:118%;max-width:none;opacity:.2;pointer-events:none;z-index:0}
+#cdOv .cdIn,#cdOv .cdIn h2,#cdOv .cdH{text-align:left}#cdOv .cdR b{text-align:right}
+.cdIn{position:relative;z-index:1;text-shadow:0 0 3px var(--paper),0 0 6px var(--paper),0 0 10px var(--paper)}
+.cdIn h2{font-size:24px;margin:0 0 10px}.cdIn h2 small{font-size:17px;color:var(--sub);margin-left:4px}
+.cdH{font-size:18px;font-weight:700;margin:12px 0 4px}.cdH b{color:var(--shu)}
+.cdR{display:grid;grid-template-columns:minmax(0,1fr) 4.5em 3em;white-space:nowrap;gap:8px;font-size:18px;padding:3px 0 3px 14px;border-bottom:1px dotted var(--thin)}
+.cdR b{font-variant-numeric:tabular-nums}.cdR i{font-style:normal;color:var(--sub);font-size:15px;text-align:right}
+#cdOk{position:relative;z-index:1;width:100%;margin-top:14px}
 </style>
 </head>
 <body>
@@ -1668,7 +1680,7 @@ function finish(){
   const isNew=prev.length>0&&t<Math.min(...prev);
   const r0=rankOf(points());
   const h={lv:k,t,d,at:Date.now()};if(g.daily){h.daily=g.daily;S.daily[g.daily+(g.ta?':ta'+g.ta:':'+k)]=t}S.hist.push(h);const coin=GACHA?kgCoin(g,k):null;
-  if(g.ta&&g.daily&&!g.cheat)rkQueue(g.daily,g.ta,t);
+  if(g.ta&&g.daily&&!g.cheat)rkQueue(g.daily,g.ta,t,g.hints||0,S.kid?1:0);
   const isAnniv=annivToday();
   /* ハンコのガチャ：難しさごとに1日1回（達人は2個）、タイムアタックは3問ぜんぶ解いて1回。
      出方は押したときのぴったり率で決める（stampRarity）。誕生日はその日の最初の1個が祝。
@@ -2115,16 +2127,42 @@ const RANK_GET=RANK_URL||(TEST?'https://script.google.com/macros/s/AKfycby-kkq9O
 const rkSelf=()=>{if(!TEST)return{code:S.fam&&S.fam.code,pid:S.pid,daily:S.daily||{}};
   try{const d=JSON.parse(localStorage.getItem('washi_sudoku_v1')||'null')||{};return{code:d.fam&&d.fam.code,pid:d.pid,daily:d.daily||{}}}catch(e){return{}}};
 const myName=()=>(S.profile&&S.profile.name)||'なまえなし';
-function rkQueue(date,n,sec){if(!RANK_URL)return;S.rankQ=S.rankQ||[];if(!S.rankQ.some(q=>q.date===date&&q.n===n))S.rankQ.push({date,n,sec:Math.round(sec)});save();rkFlush()}
+function rkQueue(date,n,sec,h=0,kid=0){if(!RANK_URL)return;S.rankQ=S.rankQ||[];if(!S.rankQ.some(q=>q.date===date&&q.n===n))S.rankQ.push({date,n,sec:Math.round(sec),h,kid});save();rkFlush()}
 let rkBusy=false;
 async function rkFlush(){
   if(!rkOn()||rkBusy||!S.fam||!S.fam.code||!(S.rankQ||[]).length)return;rkBusy=true;
   try{for(const q of [...S.rankQ]){
-      const r=await fetch(RANK_URL,{method:'POST',body:JSON.stringify({code:S.fam.code,pid:S.pid,name:myName(),date:q.date,n:q.n,sec:q.sec})});
+      const r=await fetch(RANK_URL,{method:'POST',body:JSON.stringify({code:S.fam.code,pid:S.pid,name:myName(),date:q.date,n:q.n,sec:q.sec,h:q.h??0,kid:q.kid??(S.kid?1:0),card:myCard()})});
       const j=await r.json();if(!j.ok&&j.err!=='data')break;
       S.rankQ=S.rankQ.filter(x=>x!==q);save()}}
   catch(e){}finally{rkBusy=false}
 }
+/* ランキングの印：3問ともヒントなし＝👑、こどもモード＝赤い名前（ユーザーの希望） */
+const rkMarks=(rows,pid)=>{const mine=rows.filter(r=>r.pid===pid);
+  return{crown:mine.length===TA_N&&mine.every(r=>r.h===0),kid:mine.some(r=>r.kid)}};
+const rkNameHtml=p=>`<span class="${p.kid?'rkKid':''}">${esc(p.name||'なまえなし')}</span>${p.crown?'<span class="rkCrown" aria-label="ヒントなし">👑</span>':''}`;
+/* 名刺：送るたびに最新の中身で上書き（ユーザーの希望） */
+function myCard(){
+  const d=S.daily||{},days={};for(const k in d){const m=k.match(/^(\d{4}-\d{2}-\d{2}):ta([123])$/);if(m)(days[m[1]]=days[m[1]]||{})[m[2]]=d[k]}
+  let ta=null;for(const k in days){const v=days[k];if(v[1]!=null&&v[2]!=null&&v[3]!=null){const a=(v[1]+v[2]+v[3])/3;if(ta===null||a<ta)ta=a}}
+  const lv={};for(const k of ['e','n','h','x']){const ts=S.hist.filter(h=>h.lv===k).map(h=>h.t);lv[k]=[ts.length?Math.min(...ts):null,ts.length]}
+  const angs=[];for(const k in (S.gacha||{}))if(k.endsWith(':a'))(S.gacha[k]||[]).forEach(a=>{if(typeof a==='number')angs.push(a)});
+  for(const k in (S.stampAng||{}))if(typeof S.stampAng[k]==='number')angs.push(S.stampAng[k]);
+  const pv=a=>Math.floor(straight(a)*10)/10,dd=today(),ta2=(S.stampAng||{})[dd];
+  return{nm:myName(),rk:rankOf(points()).name,ta:ta===null?null:Math.round(ta),lv,pb:angs.length?Math.max(...angs.map(pv)):null,
+    pt:typeof ta2==='number'?pv(ta2):null,st:(S.stampImg||{})[dd]||null,sa:typeof ta2==='number'?ta2:null,d:dd}}
+function showCard(c){if(!c)return;const fm=v=>v==null?'----':fmt(v),L={e:'やさしい',n:'ふつう',h:'むずかしい',x:'達人'};
+  if(!$('cdOv'))document.body.insertAdjacentHTML('beforeend','<div class="ov" id="cdOv"><div class="box cdBox"><img class="cdSt" id="cdSt" alt=""><div class="cdIn" id="cdIn"></div><button class="btn main" id="cdOk">とじる</button></div></div>');
+  $('cdOk').onclick=()=>$('cdOv').classList.remove('on');$('cdOv').onclick=e=>{if(e.target.id==='cdOv')$('cdOv').classList.remove('on')};
+  const st=$('cdSt'),todayOk=c.d===today()&&c.st;st.hidden=!todayOk;if(todayOk){st.src=stampUrl(c.st);st.style.transform=`translate(-50%,-50%) rotate(${c.sa??0}deg)`}
+  $('cdIn').innerHTML=`<h2>${esc(c.nm||'なまえなし')}<small>（${esc(c.rk||'')}）</small></h2>
+   <div class="cdH">● 最速記録</div>
+   <div class="cdR"><span>タイムアタック</span><b>${fm(c.ta)}</b><i></i></div>
+   ${['e','n','h','x'].map(k=>{const v=(c.lv||{})[k]||[null,0];return`<div class="cdR"><span>${L[k]}</span><b>${fm(v[0])}</b><i>${v[1]?v[1]+'回':''}</i></div>`}).join('')}
+   <div class="cdH">● タイムアタック　1位回数　<b>${c.first||0}回</b></div>
+   <div class="cdH">● 最高ぴったり率　<b>${c.pb==null?'----':c.pb.toFixed(1)+'%'}</b></div>
+   <div class="cdH">● 今日のぴったり率　<b>${c.d===today()&&c.pt!=null?c.pt.toFixed(1)+'%':'----'}</b></div>`;
+  $('cdOv').classList.add('on')}
 async function rkGet(params){const u=RANK_GET+'?'+new URLSearchParams(params);const r=await fetch(u);return r.json()}
 let rkDay=null;
 function openRk(){rkFrom='';rkDay=today();show('rk');if(!rkSelf().code){if(TEST)rkLoad();else openFam(true)}else{rkFlush().then(rkLoad)}}
@@ -2137,8 +2175,9 @@ async function rkLoad(){
   try{const j=await rkGet({op:'day',code:RS.code,date:rkDay});
     if(!j.ok){$('rkList').innerHTML='<div class="rkmsg">'+(j.err==='code'?'合言葉が変わったようです。設定から入れ直してください。':'読み込めませんでした')+'</div>';return}
     const by={};for(const r of j.rows){(by[r.pid]=by[r.pid]||{name:r.name,t:{}}).t[r.n]=r.sec;by[r.pid].name=r.name}
+    const cards=j.cards||{},canCard=rkDay===today()&&rkFrom!=='calv';
     if(rkDay===today())for(const q of S.rankQ||[])if(q.date===rkDay){(by[S.pid]=by[S.pid]||{name:myName(),t:{}}).t[q.n]=q.sec}
-    const ps=Object.entries(by).map(([pid,p])=>{const v=[1,2,3].map(n=>p.t[n]).filter(x=>x!==undefined);return{pid,name:p.name,t:p.t,c:v.length,avg:v.length===TA_N?v.reduce((a,b)=>a+b,0)/TA_N:null}});
+    const ps=Object.entries(by).map(([pid,p])=>{const v=[1,2,3].map(n=>p.t[n]).filter(x=>x!==undefined);return{pid,name:p.name,t:p.t,c:v.length,avg:v.length===TA_N?v.reduce((a,b)=>a+b,0)/TA_N:null,...rkMarks(j.rows,pid)}});
     ps.sort((a,b)=>(a.avg===null)-(b.avg===null)||(a.avg??0)-(b.avg??0)||b.c-a.c);
     if(!ps.length){$('rkList').innerHTML='<div class="rkmsg">この日はまだ誰も解いていません</div>';return}
     let no=0;$('rkList').innerHTML='';
@@ -2146,10 +2185,13 @@ async function rkLoad(){
       if(p.avg!==null)no++;
       if(p.avg!==null)row.dataset.rank=String(no);
       const a=document.createElement('div');a.className='no';a.textContent=p.avg!==null?no+'位':'未完';
-      const b=document.createElement('div');b.className='nm';b.textContent=p.name;
+      const b=document.createElement('div');b.className='nm';b.innerHTML=rkNameHtml(p);
+      const cd=canCard&&(p.pid===RS.pid&&!TEST?Object.assign(myCard(),{first:(cards[p.pid]||{}).first||0}):cards[p.pid]);
+      if(cd){b.classList.add('cdLink');b.setAttribute('role','button');b.onclick=()=>showCard(cd)}
       const c=document.createElement('div');c.className='av';c.textContent=p.avg!==null?'平均 '+fmt(p.avg):p.c+'/3問';
       const t=document.createElement('div');t.className='ts';t.textContent=[1,2,3].map(n=>n+'問目 '+(p.t[n]!==undefined?fmt(p.t[n]):'—')).join('　');
-      row.append(a,b,c,t);$('rkList').append(row)}}
+      row.append(a,b,c,t);$('rkList').append(row)}
+    $('rkList').insertAdjacentHTML('beforeend',`<div class="rkLeg">👑＝3問ともヒントなしで解いた人　<span class="rkKid">赤い名前</span>＝こどもモードの人${canCard?'<br>名前を押すと名刺が見られます':''}</div>`)}
   catch(e){$('rkList').innerHTML='<div class="rkmsg">つながりませんでした。電波のよいところで「最新にする」を押してください。</div>'}
 }
 
@@ -2159,12 +2201,12 @@ async function rkResult(date){const RS=rkSelf();if(!rkView()||!RS.code)return{ok
   if(rkCache[date]&&date<today())return rkCache[date];
   const j=await rkGet({op:'day',code:RS.code,date});if(!j.ok)return{ok:false,err:j.err};
   const by={};for(const r of j.rows){(by[r.pid]=by[r.pid]||{name:r.name,t:{}}).t[r.n]=r.sec;by[r.pid].name=r.name}
-  const ps=Object.entries(by).map(([pid,p])=>{const v=[1,2,3].map(n=>p.t[n]).filter(x=>x!==undefined);return{pid,name:p.name,c:v.length,avg:v.length===TA_N?v.reduce((a,b)=>a+b,0)/TA_N:null}});
+  const ps=Object.entries(by).map(([pid,p])=>{const v=[1,2,3].map(n=>p.t[n]).filter(x=>x!==undefined);return{pid,name:p.name,c:v.length,avg:v.length===TA_N?v.reduce((a,b)=>a+b,0)/TA_N:null,...rkMarks(j.rows,pid)}});
   const ranked=ps.filter(p=>p.avg!==null).sort((a,b)=>a.avg-b.avg);let no=0,prev=null;
   ranked.forEach((p,i)=>{if(p.avg!==prev)no=i+1;p.rank=no;prev=p.avg});
   const me=ps.find(p=>p.pid===RS.pid)||null;
   const res={ok:true,date,top:ranked.slice(0,3),list:ranked.concat(ps.filter(p=>p.avg===null).sort((a,b)=>b.c-a.c)),n:ranked.length,all:ps.length,me};if(date<today())rkCache[date]=res;return res}
-const rkRows=r=>r.top.map(p=>`<div class="rkx${r.me&&p.pid===r.me.pid?' me':''}"><b>${p.rank}位</b><span>${esc(p.name)}</span><em>平均 ${fmt(p.avg)}</em></div>`).join('')
+const rkRows=r=>r.top.map(p=>`<div class="rkx${r.me&&p.pid===r.me.pid?' me':''}"><b>${p.rank}位</b><span>${rkNameHtml(p)}</span><em>平均 ${fmt(p.avg)}</em></div>`).join('')
   +`<div class="rkme">${!r.me?'あなたはこの日は参加していません':r.me.rank?`あなたは <b>${r.me.rank}位</b>（${r.n}人中）`:`あなたは ${r.me.c}/3問（3問そろうと順位がつきます）`}</div>`;
 let famThen=false;
 function openFam(fromRk){famThen=fromRk;$('famIn').value='';$('famMsg').textContent='';$('famOv').classList.add('on');setTimeout(()=>$('famIn').focus(),100)}
@@ -2515,7 +2557,7 @@ function showRkResult(r,coin){
     const delay=rank===1?1.18:rank===2?.73:rank===3?.29:.1,done=rank>0;/* 3位→2位→1位の順に出す */
     return `<li class="yd-place${isMe?' is-me':''}" data-rank="${rank}" style="--yd-delay:${delay}s">
       <div class="yd-no">${done?`${rank}<small>位</small>`:'<small>未完</small>'}</div>
-      <div class="yd-person">${esc(p.name||'なまえなし')}${names.get(rank)>1?'<span class="yd-self">同率</span>':''}${isMe?'<span class="yd-self">あなた</span>':''}</div>
+      <div class="yd-person">${rkNameHtml(p)}${names.get(rank)>1?'<span class="yd-self">同率</span>':''}${isMe?'<span class="yd-self">あなた</span>':''}</div>
       <div class="yd-time">${done?`<span>平均</span>${time(p.avg)}`:`<span>解いた数</span>${Number(p.c)||0} / 3問`}</div>
     </li>`;
   }).join('')}</ol>`:`<p class="yd-empty">${all?'3問を解き終わった人はまだいません。':'昨日の参加者はいませんでした。'}</p>`;
