@@ -1295,12 +1295,13 @@ const LV_STAMP={e:5,n:1,h:3,x:2,t:1};const DAY_STAMPS=[4,6,7,9];const BDAY_STAMP
 const STAMPS=[...['達成','見事','一歩','福','吉','喜','晴','光','実'].map((n,i)=>[401+i,n,'ノーマル']),
  ...['秀逸','咲','灯','香','卓越','匠','誉','宝','開花','鶴','亀','富士山','最高','天才','蓮'].map((n,i)=>[501+i,n,'レア']),
  [5,'良','前のハンコ'],[1,'優','前のハンコ'],[6,'木蓮','前のハンコ'],[7,'花','前のハンコ'],[9,'桜','前のハンコ'],[4,'幸','前のハンコ'],[201,'祝（雲）','誕生日'],[202,'祝（菊）','誕生日'],[203,'祝（鶴）','誕生日'],
- ...['百花繚乱','明鏡止水','天下無双','虹','神','極'].map((n,i)=>[601+i,n,'ウルトラレア'])]
+ ...['百花繚乱','明鏡止水','天下無双','虹','神','極'].map((n,i)=>[601+i,n,'ウルトラレア']),
+ [701,'唯我独尊','特別（ぴったり率100%）']]
  .concat(['一月・松','二月・梅','三月・桃','四月・桜','五月・菖蒲','六月・紫陽花','七月・朝顔','八月・花火','九月・月とすすき','十月・菊','十一月・紅葉','十二月・椿'].map((n,i)=>[101+i,n,(i+1)+'月の皆勤賞']));
 /* ぴったり率でのハンコの出方（ユーザーの希望。変えるときは要確認）
    100%：特別なハンコ確定、99%以上：ウルトラレア確定、赤（3°以内）：ウルトラ75・レア25、
    オレンジ（10°以内）：ウルトラ5・レア45・ノーマル50、黄（25°以内）：レア20・ノーマル80、灰色：ノーマル100 */
-const SPECIAL_STAMPS=[];/* 特別なハンコの絵が届いたらここに入れる。空のあいだはウルトラレアから出す */
+const SPECIAL_STAMPS=[701];/* 特別なハンコ。唯我独尊（文字に光が走る動く絵） */
 const stampRarity=a=>{const v=Math.floor(Math.max(0,(1-Math.abs(a)/120)*100)*10)/10,ab=Math.abs(a);
   return v>=100?'SP':v>=99?[100,0]:ab<=3?[75,25]:ab<=10?[5,45]:ab<=25?[0,20]:[0,0]};
 const RARE_STAMPS=[...RARE_LIST,...SUPER_STAMPS],kaikinStamp=d=>100+(+d.slice(5,7));
@@ -1377,7 +1378,7 @@ const kgRar=id=>KG_RAR[id]||'N';
 const KG_FREE=TEST;
 const kgHas=(t,n)=>!!(S.kg&&S.kg.own[kgId(t,n)]);
 
-const stampUrl=i=>i>600?'stamp/u'+(i-600)+'.webp':i>500?'stamp/r'+(i-500)+'.webp':i>400?'stamp/n'+(i-400)+'.webp':i>300?'stamp/s'+(i-300)+'.webp':i>200?'stamp/b'+(i-200)+'.webp':i>100?'stamp/k'+String(i-100).padStart(2,'0')+'.webp':'stamp/'+i+'.webp';
+const stampUrl=i=>i>700?'stamp/x'+(i-700)+'.webp':i>600?'stamp/u'+(i-600)+'.webp':i>500?'stamp/r'+(i-500)+'.webp':i>400?'stamp/n'+(i-400)+'.webp':i>300?'stamp/s'+(i-300)+'.webp':i>200?'stamp/b'+(i-200)+'.webp':i>100?'stamp/k'+String(i-100).padStart(2,'0')+'.webp':'stamp/'+i+'.webp';
 let sel=-1,memoMode=false,undo=[],tick=null,calOff=0,openAll={};
 
 const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)S=Object.assign(S,d)}catch(e){}};
@@ -1677,7 +1678,7 @@ function finish(){
   let gkey=null;
   if(g.ta){if([...Array(TA_N).keys()].every(i=>S.daily[g.daily+':ta'+(i+1)]!==undefined)&&g.daily===d)gkey='ta'}else gkey=k;
   const gk=gkey&&d+':'+gkey,fresh=!!gk&&!S.gacha[gk];
-  let sts=[],sup=false,rare=false,calIdx=-1;const angs=[];
+  let sts=[],sup=false,rare=false,spc=false,calIdx=-1;const angs=[];
   /* ハンコは押したあとに、ぴったり率で決める（ユーザーの希望。変えるときは要確認） */
   const firstOfDay=!S.stampImg[d],nSt=fresh?(k==='x'&&!g.ta?2:1):0;
   const roll=(n,a)=>{if(isAnniv&&firstOfDay&&n===0)return pk(BDAY_STAMPS);
@@ -1689,14 +1690,14 @@ function finish(){
   if(gk)sts=S.gacha[gk];
   after();
   function after(){
-  if(fresh){for(const st of sts){S.stampCnt[st]=(S.stampCnt[st]||0)+1;if(SUPER_STAMPS.includes(st)||SPECIAL_STAMPS.includes(st))sup=true;else if(RARE_LIST.includes(st))rare=true}
+  if(fresh){for(const st of sts){S.stampCnt[st]=(S.stampCnt[st]||0)+1;if(SPECIAL_STAMPS.includes(st)){sup=true;spc=true}else if(SUPER_STAMPS.includes(st))sup=true;else if(RARE_LIST.includes(st))rare=true}
     S.gacha[gk]=sts.slice();S.gacha[gk+':a']=angs.slice();
     if(firstOfDay){calIdx=Math.floor(Math.random()*sts.length);S.stampImg[d]=S.calStamp&&S.stampCnt[S.calStamp]?S.calStamp:sts[calIdx];S.stampAng[d]=angs[calIdx]}
     h.ang=angs[0]}
   if(sup)rare=true;
   const nm=i=>'「'+(STAMPS.find(x=>x[0]===i)||[0,''])[1]+'」';
   renderClearStamps(sts);
-  $('clRare').textContent=fresh?(sup?'ウルトラレア！ ':rare?'レア！ ':'')+sts.map(nm).join('')+'を獲得'+(sup?'！！':rare?'！':'')
+  $('clRare').textContent=fresh?(spc?'特別なハンコ！ ':sup?'ウルトラレア！ ':rare?'レア！ ':'')+sts.map(nm).join('')+'を獲得'+(sup?'！！':rare?'！':'')
     :g.ta&&!gkey?'3問ぜんぶ解くとハンコがもらえます':'今日の'+(g.ta?'タイムアタック':lvOf(k).name)+'のハンコはもらってあります';
   $('clRare').classList.toggle('sup',sup);$('clStamps').classList.toggle('two',sts.length>1);
   const nb=maybeNewBg();if(rare||BG_RARE.includes(nb))h.rare=1;
