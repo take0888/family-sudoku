@@ -315,7 +315,7 @@ body.newmenu .menu #toCal{display:none}body.newmenu .menu #toSet{grid-column:aut
       <div class="time-challenge-head"><h2>タイムチャレンジ</h2><span>むずかしい</span></div>
       <div class="time-challenge-body">
         <div class="time-challenge-record"><span>自己ベスト <small id="chCount">0回</small></span><b id="chBest">—</b></div>
-        <button id="chPlay" class="btn">挑戦する</button>
+        <div class="chBtns"><button id="chPlay" class="btn">挑戦する</button><button id="chNew" class="btn" hidden>はじめから</button></div>
       </div>
     </div>
     <button class="btn shared-rk" id="toRk" hidden>家族ランキング</button>
@@ -1438,6 +1438,7 @@ body.newmenu #home .menu .btn {font-size:17px;min-height:48px;padding:8px 4px}
 #home .time-challenge-record>span{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:650;color:var(--sub)}
 #home .time-challenge-record small{font-size:11px;color:var(--sub);font-weight:500}
 #home #chBest{display:block;font:750 27px/1.1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#284c53}
+#home .chBtns{display:flex;flex-direction:column;gap:6px}#home #chNew.btn{min-height:40px;padding:6px 5px;font-size:15px;border-radius:11px;white-space:nowrap;background:transparent;border:1.5px solid #a3392c;color:#a3392c}
 #home #chPlay.btn{background:#a3392c!important;color:#fff!important;border:1px solid #a3392c;border-radius:11px;min-height:48px;padding:8px 5px;font-size:16px;white-space:nowrap;box-shadow:0 2px 0 #74291c42}
 #home .time-hub #toRk{display:block;margin:12px 0 0;width:100%;min-height:48px;font-size:17px;border-radius:11px}
 #home .time-hub #toRk[hidden]{display:none!important}
@@ -1756,7 +1757,7 @@ function show(id){const was=document.querySelector('.view.on');if(was&&was.id!==
 function renderHome(){
   $('levels').innerHTML=LV.filter(l=>!l.hidden).map(l=>`<button class="lv" data-k="${l.k}"><b><img class="lvi" src="brush_lv_${l.k==='x'?'x-kana':l.k}.webp" alt="${l.name}"></b><span class="dots">${[1,2,3,4].map(n=>`<i class="${n<=l.dots?'f':''}"></i>`).join('')}</span></button>`).join('');
   $('cont').hidden=!S.cur||S.cur.lv==='z';
-  const cHist=challengeRecords(),cBest=cHist.reduce((v,h)=>Math.min(v,h.t),Infinity);$('chBest').textContent=Number.isFinite(cBest)?fmt(cBest):'—';$('chCount').textContent=(S.chN||0)+'回';$('chPlay').textContent=(challengeResume(S.challengeCur)||challengeResume(S.cur))?'つづきから挑戦':'挑戦する';
+  const cHist=challengeRecords(),cBest=cHist.reduce((v,h)=>Math.min(v,h.t),Infinity);$('chBest').textContent=Number.isFinite(cBest)?fmt(cBest):'—';$('chCount').textContent=(S.chN||0)+'回';{const r=!!(challengeResume(S.challengeCur)||challengeResume(S.cur));$('chPlay').textContent=r?'つづきから':'挑戦する';$('chNew').hidden=!r}
   if(S.cur)$('cont').textContent='つづきから遊ぶ（'+(S.cur.ta?'タイムアタック'+S.cur.ta+'問目':lvOf(S.cur.lv).name)+'）';
   const d=today();$('dayDate').textContent=fmtD(d);
   const ts=[];
@@ -2420,6 +2421,9 @@ document.addEventListener('visibilitychange',bgmUpdate);
 
 /* ---- 操作 ---- */
 $('chPlay').onclick=openChallenge;
+/* タイムチャレンジを途中でやめて、はじめから（ユーザーの希望）。やめた問題は記録に残さない */
+$('chNew').onclick=()=>ask('今のタイムチャレンジをやめて、はじめから挑戦しますか？\n（やめた問題は記録に残りません）','はじめから',()=>{
+  if(S.cur?.lv==='z')S.cur=null;delete S.challengeCur;save();openChallenge()});
 $('levels').onclick=e=>{const b=e.target.closest('.lv');if(!b)return;const k=b.dataset.k;
   if(S.cur)ask('途中の問題があります。新しく始めますか？','新しく始める',()=>newGame(k));else newGame(k)};
 $('dailyList').onclick=e=>{const b=e.target.closest('[data-dk]');if(!b)return;const n=+b.dataset.dk,d=today();
