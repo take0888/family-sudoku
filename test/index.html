@@ -1297,6 +1297,12 @@ const STAMPS=[...['達成','見事','一歩','福','吉','喜','晴','光','実'
  [5,'良','前のハンコ'],[1,'優','前のハンコ'],[6,'木蓮','前のハンコ'],[7,'花','前のハンコ'],[9,'桜','前のハンコ'],[4,'幸','前のハンコ'],[201,'祝（雲）','誕生日'],[202,'祝（菊）','誕生日'],[203,'祝（鶴）','誕生日'],
  ...['百花繚乱','明鏡止水','天下無双','虹','神','極'].map((n,i)=>[601+i,n,'ウルトラレア'])]
  .concat(['一月・松','二月・梅','三月・桃','四月・桜','五月・菖蒲','六月・紫陽花','七月・朝顔','八月・花火','九月・月とすすき','十月・菊','十一月・紅葉','十二月・椿'].map((n,i)=>[101+i,n,(i+1)+'月の皆勤賞']));
+/* ぴったり率でのハンコの出方（ユーザーの希望。変えるときは要確認）
+   100%：特別なハンコ確定、99%以上：ウルトラレア確定、赤（3°以内）：ウルトラ75・レア25、
+   オレンジ（10°以内）：ウルトラ5・レア45・ノーマル50、黄（25°以内）：レア20・ノーマル80、灰色：ノーマル100 */
+const SPECIAL_STAMPS=[];/* 特別なハンコの絵が届いたらここに入れる。空のあいだはウルトラレアから出す */
+const stampRarity=a=>{const v=Math.floor(Math.max(0,(1-Math.abs(a)/120)*100)*10)/10,ab=Math.abs(a);
+  return v>=100?'SP':v>=99?[100,0]:ab<=3?[75,25]:ab<=10?[5,45]:ab<=25?[0,20]:[0,0]};
 const RARE_STAMPS=[...RARE_LIST,...SUPER_STAMPS],kaikinStamp=d=>100+(+d.slice(5,7));
 /* 背景：最初から持っている・レア */
 const BG_START=[1,2,3,6,11],BG_RARE=[7,9,13,17],BG_GET_P=.4,W_NORMAL=10,W_RARE=2;
@@ -1663,7 +1669,7 @@ function finish(){
   if(g.ta&&g.daily&&!g.cheat)rkQueue(g.daily,g.ta,t);
   const isAnniv=annivToday();
   /* ハンコのガチャ：難しさごとに1日1回（達人は2個）、タイムアタックは3問ぜんぶ解いて1回。
-     ノーマル60%・レア35%・ウルトラレア5%。誕生日はその日の最初の1個が祝。
+     出方は押したときのぴったり率で決める（stampRarity）。誕生日はその日の最初の1個が祝。
      カレンダーとメニューには、その日最初にもらったハンコ（達人で2個のときはどちらか）。カレンダーのハンコを決めている場合はそちら */
   S.stampAng=S.stampAng||{};S.gacha=S.gacha||{};
   if(!S.stamps.includes(d))S.stamps.push(d);
@@ -1671,15 +1677,22 @@ function finish(){
   let gkey=null;
   if(g.ta){if([...Array(TA_N).keys()].every(i=>S.daily[g.daily+':ta'+(i+1)]!==undefined)&&g.daily===d)gkey='ta'}else gkey=k;
   const gk=gkey&&d+':'+gkey,fresh=!!gk&&!S.gacha[gk];
-  let sts=[],sup=false,rare=false,calIdx=-1;
-  if(fresh){const firstOfDay=!S.stampImg[d];
-    for(let n=0;n<(k==='x'&&!g.ta?2:1);n++){let st;
-      if(isAnniv&&firstOfDay&&n===0)st=pk(BDAY_STAMPS);
-      else{const rr=Math.random();if(rr<SUPER_P){st=pk(SUPER_STAMPS);sup=true}else if(rr<SUPER_P+RARE_STAMP_P){st=pk(RARE_LIST);rare=true}else st=pk(NORMAL_STAMPS)}
-      S.stampCnt[st]=(S.stampCnt[st]||0)+1;sts.push(st)}
-    S.gacha[gk]=sts.slice();
-    if(firstOfDay){calIdx=Math.floor(Math.random()*sts.length);S.stampImg[d]=S.calStamp&&S.stampCnt[S.calStamp]?S.calStamp:sts[calIdx]}}
-  else if(gk)sts=S.gacha[gk];
+  let sts=[],sup=false,rare=false,calIdx=-1;const angs=[];
+  /* ハンコは押したあとに、ぴったり率で決める（ユーザーの希望。変えるときは要確認） */
+  const firstOfDay=!S.stampImg[d],nSt=fresh?(k==='x'&&!g.ta?2:1):0;
+  const roll=(n,a)=>{if(isAnniv&&firstOfDay&&n===0)return pk(BDAY_STAMPS);
+    const r=stampRarity(a),q=Math.random()*100;
+    if(r==='SP')return SPECIAL_STAMPS.length?pk(SPECIAL_STAMPS):pk(SUPER_STAMPS);
+    const [u,rr]=r;return q<u?pk(SUPER_STAMPS):q<u+rr?pk(RARE_LIST):pk(NORMAL_STAMPS)};
+  if(fresh){S.cur=null;if(g.ta)delete S.taCur[g.daily+':'+g.ta];save();
+    const step=i=>{if(i>=nSt)return after();pressGame(a=>roll(i,a),(a,st)=>{angs[i]=a;sts[i]=st;step(i+1)})};return step(0)}
+  if(gk)sts=S.gacha[gk];
+  after();
+  function after(){
+  if(fresh){for(const st of sts){S.stampCnt[st]=(S.stampCnt[st]||0)+1;if(SUPER_STAMPS.includes(st)||SPECIAL_STAMPS.includes(st))sup=true;else if(RARE_LIST.includes(st))rare=true}
+    S.gacha[gk]=sts.slice();S.gacha[gk+':a']=angs.slice();
+    if(firstOfDay){calIdx=Math.floor(Math.random()*sts.length);S.stampImg[d]=S.calStamp&&S.stampCnt[S.calStamp]?S.calStamp:sts[calIdx];S.stampAng[d]=angs[calIdx]}
+    h.ang=angs[0]}
   if(sup)rare=true;
   const nm=i=>'「'+(STAMPS.find(x=>x[0]===i)||[0,''])[1]+'」';
   renderClearStamps(sts);
@@ -1716,11 +1729,8 @@ function finish(){
   $('clNext').dataset.k=k;
   const nextTa=NEW&&g.ta?[...Array(TA_N).keys()].map(i=>i+1).find(n=>S.daily[g.daily+':ta'+n]===undefined&&g.daily===today()):0;
   $('clNext').dataset.ta=nextTa||'';$('clNext').hidden=!!g.ta&&!nextTa;$('clNext').textContent=nextTa?nextTa+'問目へ':'もう一問';
-  const angs=(S.gacha[gk+':a'])||[];
-  const show=()=>{updateClearStampAngles(angs);save();renderHome();openClearPresentation(fresh, fresh&&rare||isNew||ms)};
-  if(fresh){const step=i=>{if(i>=sts.length){S.gacha[gk+':a']=angs;if(calIdx>=0)S.stampAng[d]=angs[calIdx];h.ang=angs[0];return show()}
-      pressGame(sts[i],a=>{angs[i]=a;step(i+1)})};step(0)}
-  else show()
+  updateClearStampAngles((S.gacha[gk+':a'])||[]);save();renderHome();openClearPresentation(fresh, fresh&&rare||isNew||ms);
+  }
 }
 function startTick(){stopTick();let last=Date.now();
   tick=setInterval(()=>{const now=Date.now();if(S.cur&&!document.hidden){S.cur.t+=(now-last)/1000;$('timer').textContent=fmt(S.cur.t)}last=now},500);
@@ -1855,20 +1865,20 @@ function pressGame(st,done){
   const go=()=>{
     if(stop)return;stop=true;cancelAnimationFrame(raf);ov.onpointerdown=null;
     // Match the latest rendered pose, rather than recomputing a future angle after the input.
-    const a=Math.round(ang*100)/100,rot=`rotate(${a}deg)`;
+    const a=Math.round(ang*100)/100,rot=`rotate(${a}deg)`,stv=typeof st==='function'?st(a):st;
     seal.style.transform=rot;const hit=$('pHit');hit.style.transform=rot;hit.setAttribute('visibility','visible');
     const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
     if(!reduced)seal.animate([{transform:rot+' scale(1)',filter:'drop-shadow(0 5px 4px #57251d4d)',opacity:1},{transform:rot+' scale(.94)',filter:'drop-shadow(0 0 0 transparent)',opacity:1,offset:.58},{transform:rot+' scale(.94)',filter:'drop-shadow(0 0 0 transparent)',opacity:0}],{duration:210,easing:'cubic-bezier(.32,.74,.21,1)',fill:'forwards'});
     setTimeout(()=>{
-      seal.hidden=true;stage.classList.add('pressed');res.src=stampUrl(st);res.style.transform=rot;res.hidden=false;
+      seal.hidden=true;stage.classList.add('pressed');res.src=stampUrl(stv);res.style.transform=rot;res.hidden=false;
       if(!reduced)res.animate([{transform:rot+' scale(1.025)',opacity:.25},{transform:rot+' scale(.99)',opacity:1,offset:.35},{transform:rot+' scale(1)',opacity:1}],{duration:200,easing:'ease-out'});
       reviewSE('stamp',.93,1,()=>ov.classList.contains('on'));
       const ab=Math.abs(a);$('pTxt').textContent='';
-      $('pJudge').textContent=ab<=3?'まっすぐ！お見事':ab<=10?'ほぼまっすぐ！':ab<=25?'ちょっとななめ':'ななめ！それも味';
+      $('pJudge').textContent=ab<=3?'ぴったり！？お見事！':ab<=10?'ほぼまっすぐ！':ab<=25?'ちょっとななめ':['ふふっ。','次、がんばる','おっと。よそ見してた'][Math.floor(Math.random()*3)];
       $('pJudge').style.color=ab<=3?'#ffcf75':ab<=10?'#ffdc8f':ab<=25?'#f1d68b':'#e8e0d4';
       $('pValue').textContent=fmtStraight(a);score.classList.add('visible');
     },reduced?20:140);
-    setTimeout(()=>{ov.classList.remove('on');stage.classList.remove('pressed');done(a)},1800)
+    setTimeout(()=>{ov.classList.remove('on');stage.classList.remove('pressed');done(a,stv)},1800)
   };
   // Keep the existing accidental-double-tap guard.
   setTimeout(()=>{if(!stop)ov.onpointerdown=e=>{e.preventDefault();go()}},300);
@@ -2639,7 +2649,7 @@ function pittari(){
     $('ptEnd').onclick=()=>{$('ptOv').classList.remove('on');ptHist=[]}}
   pressGame(401+Math.floor(Math.random()*9),a=>{ptHist.unshift(a);
     const band=PT_BANDS.find(([d])=>Math.abs(a)<=d),best=Math.min(...ptHist.map(Math.abs));
-    $('ptNow').innerHTML=`<div class="ptBig" style="color:${band[2]}">${fmtStraight(a)}</div><div class="ptSub">${band[1]}の枠　傾き ${Math.abs(a).toFixed(1)}°</div>`;
+    $('ptNow').innerHTML=`<div class="ptBig" style="color:${band[2]}">${fmtStraight(a)}</div><div class="ptSub">${band[1]}の枠　傾き ${Math.abs(a).toFixed(1)}°</div><div class="ptSub">この押し方のハンコ：${(r=>r==='SP'?'特別なハンコ確定':r[0]>=100?'ウルトラレア確定':[r[0]?'ウルトラレア'+r[0]+'%':'',r[1]?'レア'+r[1]+'%':'',100-r[0]-r[1]?'ノーマル'+(100-r[0]-r[1])+'%':''].filter(Boolean).join('・'))(stampRarity(a))}</div>`;
     $('ptList').innerHTML=`<div class="ptSub">これまで ${ptHist.length}回　いちばん ${fmtStraight(best)}</div><div class="ptRow">${ptHist.slice(0,12).map(x=>`<span style="border-color:${PT_BANDS.find(([d])=>Math.abs(x)<=d)[2]}">${fmtStraight(x)}</span>`).join('')}</div>`;
     $('ptOv').classList.add('on')})}
 if(TEST&&location.hash==='#pittari')setTimeout(()=>{$('ntOv')&&$('ntOv').classList.remove('on');pittari()},1500);
