@@ -521,6 +521,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
       <button class="btn" data-tt="cl">お見事の見本：通常クリア</button>
       <button class="btn" data-tt="clRare">お見事の見本：自己ベスト・レア・複数報酬</button>
       <button class="btn" data-tt="press">ハンコ押しを試す（何度でも・記録なし）</button>
+      <button class="btn" data-tt="clSp">お見事の見本：特別なハンコ（ぴったり率100%）</button>
       <button class="btn" data-tt="pittari">ぴったりチャレンジだけ（何度でも・記録なし）</button>
       <button class="btn" data-tt="mk">新しい印（NEW・電球・赤丸）を出す</button>
       <button class="btn" data-tt="aw">称号のコインをもう一度受け取れるようにする</button>
@@ -2584,12 +2585,12 @@ function openClearPresentation(fresh,special){
  if(fresh&&$('clStamps').children.length){q(330,()=>reviewSE('stamp',.87,1,valid));if($('clStamps').children.length>1)q(490,()=>reviewSE('stamp',.8,1.04,valid))}
  if(Number(ov.dataset.coins)>0)q(850,()=>coinSE(true));
 }
-function demoClear(special,angle=special?.24:12.4){
+function demoClear(special,angle=special?.24:12.4,stOver=0){
  const ov=$('clear');ov.dataset.demo='1';ov.dataset.coins='2';ov.classList.remove('party');ov.classList.toggle('cl-special',special);ov.classList.add('cl-fresh','many');
  $('clMode').textContent='ふつう';$('clTime').textContent=special?'02:38':'04:12';$('clNew').textContent=special?'自己ベスト更新！':'';
- const stamp=special?501:401;const label=STAMPS.find(x=>x[0]===stamp)?.[1]||'達成';
+ const stamp=stOver||(special?501:401);const label=STAMPS.find(x=>x[0]===stamp)?.[1]||'達成';
  renderClearStamps([stamp]);updateClearStampAngles([angle]);
- $('clStamps').classList.remove('two');$('clRare').classList.toggle('sup',special);$('clRare').textContent=(special?'レア！ ':'')+'「'+label+'」を獲得！';$('clMs').textContent='';
+ $('clStamps').classList.remove('two');$('clRare').classList.toggle('sup',special);$('clRare').textContent=(stamp===701?'特別なハンコ！ ':special?'レア！ ':'')+'「'+label+'」を獲得！';$('clMs').textContent='';
  $('clGot').innerHTML=(special?'<li class="item"><img src="thumb/01.webp" alt=""><span>背景がふえた<b>新しい背景</b></span><button class="go" disabled>コレクションへ</button></li><li><span>段位<b>初段に昇段！</b></span></li>':'')+'<li class="item coin"><i class="coinI"></i><span>コイン ＋2枚<b>ふつうをクリア</b></span><button class="go" disabled>ガチャへ</button></li>'+(special?'<li class="awg"><div class="awgT">称号獲得（4こ）</div><div class="awgI"><b>頭脳明晰！</b><small>ふつうを10分以内に解いた</small></div><div class="awgI"><b>さては天才？</b><small>ふつうを6分以内に解いた</small></div><div class="awgI"><b>電光石火</b><small>ふつうを4分以内に解いた</small></div><div class="awgI"><b>福の神の微笑み</b><small>はじめてレアなハンコを獲得</small></div></li>':'');
  $('clNext').hidden=false;$('clNext').textContent='もう一問';openClearPresentation(true,special);
 }
@@ -2605,6 +2606,7 @@ if(TEST){$('testSec').hidden=false;
     else if(t==='cl'||t==='clRare')demoClear(t==='clRare');
     else if(t==='press')pressGame(401,a=>demoClear(false,a));
     else if(t==='pittari')pittari();
+    else if(t==='clSp')demoClear(true,0,701);
     else if(t==='mk'){S.seen={kg:[],aw:[],bg:[],st:[],rec:0,cal:0};save();toast('ホームとページに印が出ます')}
     else if(t==='aw'){if(!Object.keys(S.awards).length)AW.slice(0,3).forEach(a=>S.awards[a.id]=today());S.kg.awc={};save();toast('とった称号ぜんぶのコインを、もう一度受け取れるようにしました')}
     else if(t==='c10'){S.kg.t=(S.kg.t||0)+10;coinSE(true);save();toast('コイン 10枚ふやしました（いま '+S.kg.t+'枚）')}
