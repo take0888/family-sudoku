@@ -1746,7 +1746,7 @@ const awName=id=>(AWID[id]||{}).desc||'';
 const NEWMARK=NEW;
 const stOwn=()=>Object.keys(S.stampCnt||{}).filter(k=>S.stampCnt[k]>0);
 function seenInit(){S.seen={kg:Object.keys(S.kg.own),aw:Object.keys(S.awards),bg:[...(S.bgOwned||[])],st:stOwn(),rec:S.hist.length,cal:S.stamps.length}}
-const NW={kg:()=>Object.keys(S.kg.own).filter(k=>S.kg.own[k]&&!S.seen.kg.includes(k)),aw:()=>Object.keys(S.awards).filter(k=>!S.seen.aw.includes(k)||awPend(k)),
+const NW={kg:()=>Object.keys(S.kg.own).filter(k=>S.kg.own[k]&&!S.seen.kg.includes(k)),aw:()=>Object.keys(S.awards).filter(k=>!S.seen.aw.includes(k)&&(AWID[k]||k.startsWith('m-'))),
   bg:()=>(S.bgOwned||[]).filter(k=>!S.seen.bg.includes(k)),st:()=>stOwn().filter(k=>!S.seen.st.includes(k)),
   rec:()=>S.hist.length>S.seen.rec,cal:()=>S.stamps.length>S.seen.cal};
 /* 着せ替え：開いた時点で新しかったものだけ、出るときに「見た」にする（ガチャで今当てたものは、次に開くまで新しいまま） */
