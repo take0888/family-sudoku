@@ -708,7 +708,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 #spLy .lyRow b{font-size:15px;color:var(--sub);font-weight:700}
 #spLy .lyRow button{font:inherit;font-size:15px;font-weight:700;min-height:40px;border:1.5px solid var(--thin);border-radius:10px;background:transparent;color:var(--sub)}
 #spLy .lyRow button.on{background:var(--ai);border-color:var(--ai);color:#fff}
-#spLy .padPrev{margin-top:10px;padding:8px 4px;border:2px solid var(--thin);border-radius:12px;background:light-dark(rgb(251 247 238/.92),rgb(29 26 22/.9))}
+#spLy .padPrev{margin:0 0 8px;height:184px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:8px 4px;border:2px solid var(--thin);border-radius:12px;background:light-dark(rgb(251 247 238/.92),rgb(29 26 22/.9))}
 #spLy .padPrev .pad button{pointer-events:none}
 #skPrev .spPic .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;width:96%}
 #skPrev .spPic .nums img{width:100%}
@@ -785,7 +785,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
     <div id="ptHistory" class="pt-history" tabindex="0" aria-label="これまでのぴったり率"></div>
   </div>
 </div></div>
-<div class="ov" id="skPrev"><div class="box"><div class="spT" id="spT"></div><div class="spPic" id="spPic"></div><p class="spN" id="spN"></p><div id="spLy" hidden></div><div class="row2"><button class="btn" id="spNo">もどる</button><button class="btn main" id="spYes">着せ替える</button></div></div></div>
+<div class="ov" id="skPrev"><div class="box"><div class="spT" id="spT"></div><div class="spPic" id="spPic"></div><div id="spLy" hidden></div><p class="spN" id="spN"></p><div class="row2"><button class="btn" id="spNo">もどる</button><button class="btn main" id="spYes">着せ替える</button></div></div></div>
 <div class="ov" id="ntOv"><div class="box ntBox"><div class="ntBody" id="ntBody"></div><button class="btn main" id="ntOk" style="width:100%;margin-top:14px">とじる</button></div></div>
 <div class="ov" id="ydOv" role="dialog" aria-modal="true" aria-labelledby="ydT">
   <div class="box yd-sheet" tabindex="-1">
@@ -1970,7 +1970,7 @@ function fitBoard(){
   const size=Math.floor(Math.max(220,Math.min(want,av())));
   b.style.width=size+'px';b.style.setProperty('--cell',(size/9)+'px');
   const pd=$('pad'),fr=g.classList.contains('ly-one')&&(g.classList.contains('ly-f1')||g.classList.contains('ly-f2'));
-  pd.style.width=fr?size+'px':'';if(fr)pd.style.setProperty('--pl',getComputedStyle(b).getPropertyValue('--line')||'');
+  pd.style.width=fr?size+'px':'';
 }
 addEventListener('resize',fitBoard);
 const LY_FR=['なし','そのまま','アップ'];
@@ -2524,10 +2524,10 @@ $('spNo').onclick=()=>$('skPrev').classList.remove('on');
 function padLy(){return Object.assign({one:0,gap:0,frame:0},S.padLy||{})}
 function padHtml(sk){const f=sk&&NUM_FIT[sk],fs=f?` style="--fk:${f[0]};--fx:${f[1]}%;--fy:${f[2]}%;--fc:${NUM_FIT_PAPER[sk]?'var(--paper)':f[3]};--fw:${NUM_W[sk]||1}"`:'';
   return [1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}" aria-label="${n}"${fs}>${sk?`<img src="num/${sk}_${n}.webp" alt="${n}">`:n}</button>`).join('')}
-function spLyRender(sk){const box=$('spLy');if(sk===null){box.hidden=true;return}box.hidden=false;const L=padLy(),b=(k,v,txt)=>`<button data-k="${k}" data-v="${v}" class="${(+L[k]||0)===v?'on':''}">${txt}</button>`;
-  box.innerHTML=`<div class="lyRow"><b>並べ方</b>${b('one',0,'2列')}${b('one',1,'1列')}</div>`+
-    (L.one?`<div class="lyRow"><b>罫線の枠</b>${b('frame',0,'なし')}${b('frame',1,'あり')}</div>`:`<div class="lyRow"><b>数字の間</b>${b('gap',0,'ふつう')}${b('gap',1,'つめる')}</div>`)+
-    `<div class="padPrev ${L.one?'ly-one':''} ${L.gap?'ly-gap':''} ${L.one&&L.frame?'ly-f2':''}"><div class="pad">${padHtml(sk)}</div></div>`;
+function spLyRender(sk){const box=$('spLy');$('spPic').hidden=sk!==null;if(sk===null){box.hidden=true;return}box.hidden=false;const L=padLy(),b=(k,v,txt)=>`<button data-k="${k}" data-v="${v}" class="${(+L[k]||0)===v?'on':''}">${txt}</button>`;
+  box.innerHTML=`<div class="padPrev ${L.one?'ly-one':''} ${!L.one&&L.gap?'ly-gap':''} ${L.one&&L.frame?'ly-f2':''}"><div class="pad">${padHtml(sk)}</div></div>`+
+    `<div class="lyRow"><b>並べ方</b>${b('one',0,'2列')}${b('one',1,'1列')}</div>`+
+    (L.one?`<div class="lyRow"><b>罫線の枠</b>${b('frame',0,'なし')}${b('frame',1,'あり')}</div>`:`<div class="lyRow"><b>数字の間</b>${b('gap',0,'ふつう')}${b('gap',1,'つめる')}</div>`);
   box.dataset.sk=sk}
 $('spLy').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;S.padLy=padLy();S.padLy[b.dataset.k]=+b.dataset.v;save();se('btn');spLyRender(+$('spLy').dataset.sk)};
 $('skPrev').onclick=e=>{if(e.target.id==='skPrev')$('skPrev').classList.remove('on')};
