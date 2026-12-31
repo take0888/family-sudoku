@@ -390,20 +390,28 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 /* おためし版だけ：遊びながら配置を切りかえる（どれにするか決まったら、決まったものだけ残す） */
 #topP{position:relative}
 #lyTog{position:absolute;left:50%;transform:translateX(-50%);bottom:-2px;font:inherit;font-size:11px;font-weight:700;color:var(--sub);background:transparent;border:0;padding:0 8px;min-height:18px;line-height:18px;z-index:2}
-#lyBar{position:absolute;left:4px;right:4px;top:calc(100% + 4px);z-index:60;display:flex;gap:6px;align-items:center;padding:8px;font-size:13px;color:var(--sub);background:light-dark(rgb(251 247 238/.97),rgb(29 26 22/.97));border-radius:12px;box-shadow:0 4px 16px #0004}
+#lyBar{position:absolute;left:4px;right:4px;top:calc(100% + 4px);z-index:60;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:center;padding:8px;font-size:13px;color:var(--sub);background:light-dark(rgb(251 247 238/.97),rgb(29 26 22/.97));border-radius:12px;box-shadow:0 4px 16px #0004}
 #lyBar[hidden]{display:none}
 #lyBar button{flex:1;font:inherit;font-size:13px;font-weight:700;padding:6px 2px;border:1.5px solid var(--thin);border-radius:9px;color:var(--sub);background:transparent;min-height:34px}
-#lyBar button.on{background:var(--ai);border-color:var(--ai);color:#fff}
+#lyBar button:disabled{opacity:.35}#lyBar button.on{background:var(--ai);border-color:var(--ai);color:#fff}
 #game.ly-down.on{display:flex;flex-direction:column;min-height:100dvh;padding-bottom:max(6px,env(safe-area-inset-bottom))}
 #game.ly-down #board{margin-top:auto}
 #game.ly-one .pad{flex-wrap:nowrap;column-gap:0}
 #game.ly-one .pad button{flex:1 1 0;min-width:0;min-height:58px;font-size:min(8vw,34px);padding:0}
 #game.ly-one .pad img{max-width:100%}
 #game.ly-big{padding-inline:0;overflow-x:clip}
+#game.ly-down.ly-mid #board{margin-bottom:auto}
+#game.ly-gap:not(.ly-one) .pad{column-gap:10px;row-gap:8px}#game.ly-gap:not(.ly-one) .pad button{flex:0 0 calc(20% - 8px)}
+#game.ly-gap.ly-one:not(.ly-f1):not(.ly-f2) .pad{column-gap:5px}
+#game.ly-one.ly-f1 .pad,#game.ly-one.ly-f2 .pad{margin:4px auto 0;border:2.5px solid var(--pl,var(--line));border-radius:6px;background:var(--paper);overflow:hidden;column-gap:0}
+#game.ly-one.ly-f1 .pad button,#game.ly-one.ly-f2 .pad button{aspect-ratio:1;min-height:0;border-radius:0;border-right:1px solid var(--pl,var(--line));overflow:hidden}
+#game.ly-one.ly-f1 .pad button:last-child,#game.ly-one.ly-f2 .pad button:last-child{border-right:0}
+#game.ly-one.ly-f1 .pad img{max-width:92%}
+#game.ly-one.ly-f2 .pad img{max-width:none;width:100%;transform:scale(1.45)}
 #msg{min-height:0;text-align:center;font-size:17px;color:var(--shu);margin-top:8px}
 </style>
 <section id="game" class="view">
-  <div class="panel top" id="topP"><button id="gBack">‹ もどる</button><b id="lvName"></b><b id="timer">0:00</b><button id="lyTog" hidden aria-label="おためし：配置の切りかえ">配置▾</button><div id="lyBar" hidden><span>おためし：</span><button data-ly="down">全体を下げる</button><button data-ly="one">数字1列</button><button data-ly="big">マス大きく</button></div></div>
+  <div class="panel top" id="topP"><button id="gBack">‹ もどる</button><b id="lvName"></b><b id="timer">0:00</b><button id="lyTog" hidden aria-label="おためし：配置の切りかえ">配置▾</button><div id="lyBar" hidden><button data-ly="down">全体を下げる</button><button data-ly="mid">盤をまん中に</button><button data-ly="big">マス大きく</button><button data-ly="one">数字1列</button><button data-ly="gap">数字の間あける</button><button data-ly="frame">数字の枠：なし</button></div></div>
   <div id="board" role="grid" aria-label="数独の盤面"></div>
   <div class="panel bot" id="botP"><div class="tools">
     <button id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>元に戻す</button>
@@ -1952,12 +1960,17 @@ function fitBoard(){
   if(av()<want*.8)g.classList.add('tight2');
   const size=Math.floor(Math.max(220,Math.min(want,av())));
   b.style.width=size+'px';b.style.setProperty('--cell',(size/9)+'px');
+  const pd=$('pad'),fr=g.classList.contains('ly-one')&&(g.classList.contains('ly-f1')||g.classList.contains('ly-f2'));
+  pd.style.width=fr?size+'px':'';if(fr)pd.style.setProperty('--pl',getComputedStyle(b).getPropertyValue('--line')||'');
 }
 addEventListener('resize',fitBoard);
-function lyApply(){const g=$('game'),L=(TEST&&S.ly)||{};['down','one','big'].forEach(k=>g.classList.toggle('ly-'+k,!!L[k]));
-  $('lyTog').hidden=!TEST;$('lyBar').querySelectorAll('button').forEach(b=>b.classList.toggle('on',!!L[b.dataset.ly]))}
+const LY_FR=['なし','そのまま','アップ'];
+function lyApply(){const g=$('game'),L=(TEST&&S.ly)||{};['down','mid','one','big','gap'].forEach(k=>g.classList.toggle('ly-'+k,!!L[k]));
+  g.classList.toggle('ly-f1',L.frame===1);g.classList.toggle('ly-f2',L.frame===2);
+  $('lyTog').hidden=!TEST;$('lyBar').querySelectorAll('button').forEach(b=>{const k=b.dataset.ly;b.classList.toggle('on',k==='frame'?!!L.frame:!!L[k]);
+    if(k==='frame'){b.textContent='数字の枠：'+LY_FR[L.frame||0]+(L.one?'':'（1列のとき）')}if(k==='mid')b.textContent='盤をまん中に'+(L.down?'':'（下げたとき）')})}
 $('lyTog').onclick=()=>{$('lyBar').hidden=!$('lyBar').hidden};
-$('lyBar').onclick=e=>{const b=e.target.closest('button[data-ly]');if(!b)return;S.ly=S.ly||{};S.ly[b.dataset.ly]=!S.ly[b.dataset.ly];save();lyApply();fitBoard()};
+$('lyBar').onclick=e=>{const b=e.target.closest('button[data-ly]');if(!b||b.disabled)return;S.ly=S.ly||{};const k=b.dataset.ly;if(k==='frame')S.ly.frame=((S.ly.frame||0)+1)%3;else S.ly[k]=!S.ly[k];save();lyApply();fitBoard()};
 async function openGame(){lyApply();
   if(!S.cur.bg)S.cur.bg=pickBg(0);
   if(!numOk(S.skin.num))S.skin.num=0;if(!gridOk(S.skin.grid))S.skin.grid=0;
