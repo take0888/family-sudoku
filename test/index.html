@@ -2552,7 +2552,7 @@ function spLyRender(sk){const box=$('spLy');$('spPic').hidden=sk!==null;if(sk===
   box.dataset.sk=sk;requestAnimationFrame(()=>{const pv=box.querySelector('.padPrev');if(!pv)return;const r=pv.getBoundingClientRect();pv.querySelectorAll('.pad button').forEach(b=>{const q=b.getBoundingClientRect();b.style.visibility=(q.left>=r.left-1&&q.right<=r.right+1)?'':'hidden'})})}
 /* マスを選んだときの色（ユーザーの希望。5色から選ぶ）。h＝選んだマスの行・列・箱、h2＝同じ数字、sel＝選んだマス */
 const SEL_COL=[{nm:'今の色',h:'#efe3c6',h2:'#e3cf9e',sel:'#f2c98a'},{nm:'薄い青',h:'#e0ebf6',h2:'#c6daef',sel:'#a8c8ea'},{nm:'薄い緑',h:'#e3f0df',h2:'#c9e3c2',sel:'#a8d39f'},{nm:'薄い桃色',h:'#f7e2e7',h2:'#efc8d2',sel:'#e8a8b8'},{nm:'薄い紫',h:'#eae3f3',h2:'#d6c9ea',sel:'#bfaee0'}];
-const YOU_COL=[{nm:'青',c:'#1d6fe0'},{nm:'赤',c:'#c8322a'}];/* 自分で入れた数字の色（ユーザーの希望） */
+const YOU_COL=[{nm:'青',c:'#1d6fe0'},{nm:'赤',c:'#e8382b'}];/* 自分で入れた数字の色（ユーザーの希望） */
 function selColApply(el){if(S.youCol)el.style.setProperty('--you',YOU_COL[S.youCol].c);else el.style.removeProperty('--you');const c=SEL_COL[S.selCol||0];if(!S.selCol){['--hl','--hl2','--sel'].forEach(k=>el.style.removeProperty(k));return}el.style.setProperty('--hl',c.h);el.style.setProperty('--hl2',c.h2);el.style.setProperty('--sel',c.sel)}
 /* 罫線のプレビュー：盤ぜんたいを出し、さわったマスで選んだときの色を見られる（ユーザーの希望） */
 const PV_SOL='534678912672195348198342567859761423426853791713924856961537284287419635345286179';
