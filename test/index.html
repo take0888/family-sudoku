@@ -843,6 +843,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
     <video class="torii-movie" data-kind="fox" data-src="gacha/fox.mp4" preload="auto" playsinline webkit-playsinline disablepictureinpicture></video>
     <video class="torii-movie" data-kind="phoenix" data-src="gacha/phoenix.mp4" preload="auto" playsinline webkit-playsinline disablepictureinpicture></video>
     <video class="torii-movie" data-kind="goddess" data-src="gacha/goddess.mp4" preload="auto" playsinline webkit-playsinline disablepictureinpicture></video>
+    <video class="torii-movie" data-kind="ultra" data-src="gacha/ultra.mp4" preload="auto" playsinline webkit-playsinline disablepictureinpicture></video>
     <div class="torii-resume" hidden><span class="torii-resume-message"></span><button type="button" class="torii-play-again">動画を再生する</button><button type="button" class="torii-skip">結果を見る</button></div>
     <div class="torii-flash"></div>
     <div class="kgVeil"></div>
@@ -1717,7 +1718,7 @@ const gridM=n=>GRID_M[n]||.0254;
 const COIN_LV={e:1,n:2,h:3,x:4},COIN_CAP=3,COIN_TA3=3,COIN_RK1=5,COIN_AW=1;
 /* ガチャの確率（ユーザーの希望。変えるときは要確認）。限定(L)はガチャでは出ない（配布やイベント用） */
 const KG_LAB={N:'ノーマル',R:'レア',S:'スーパーレア',U:'ウルトラレア',L:'限定'};
-const KG_RATE={N:60,R:29,S:8,U:3},KG_RAR={"g1": "N", "g2": "N", "g3": "N", "g4": "N", "g5": "N", "g6": "N", "g7": "N", "g8": "N", "g9": "N", "g10": "N", "g11": "N", "g12": "N", "g13": "N", "g14": "N", "g15": "R", "g16": "R", "g17": "N", "g18": "R", "g19": "R", "g20": "R", "g21": "N", "g22": "R", "g23": "S", "g24": "N", "g25": "N", "c1": "N", "c2": "N", "c3": "N", "c4": "N", "c5": "N", "c6": "N", "c7": "N", "c8": "N", "c9": "N", "g35": "N", "g36": "N", "g37": "N", "g38": "N", "g39": "R", "g40": "R", "g41": "N", "g42": "R", "g43": "R", "g44": "S", "g45": "S", "g46": "S", "g47": "R", "g48": "R", "g49": "R", "g50": "R", "g51": "R", "g52": "R", "g53": "S", "g54": "R", "g55": "S", "g56": "S", "g57": "S", "g58": "S", "g59": "U", "g60": "R", "g61": "N", "g62": "R", "g63": "N", "g64": "R", "g65": "R", "g66": "R", "g67": "N", "g68": "N", "g69": "R", "g70": "R", "g71": "S", "g72": "R", "g73": "N", "g74": "R", "g75": "S", "g76": "S", "g77": "R", "g78": "S", "g79": "R", "g80": "R", "g81": "S", "g82": "S", "g83": "U", "g84": "U", "g85": "U", "g86": "U", "n1": "N", "n2": "N", "n3": "R", "n4": "N", "n5": "R", "n6": "N", "n7": "N", "n8": "N", "n9": "N", "n10": "S", "n11": "R", "n12": "S", "n13": "R", "n14": "N", "n15": "N", "n16": "S", "n17": "N", "n18": "S", "n19": "R", "n20": "N", "n21": "N", "n22": "N", "n23": "R", "n24": "R", "n25": "R", "n26": "S", "n27": "R", "n28": "N", "n29": "R", "n30": "R", "n31": "N", "n32": "N", "n33": "N", "n34": "R", "n35": "R", "n36": "S", "n37": "S", "n38": "U", "n39": "U", "n40": "U", "n41": "S", "n42": "S", "n43": "U", "n44": "S", "n45": "U"};
+const KG_RATE={N:60,R:32,S:6.5,U:1.5},KG_RAR={"g1": "N", "g2": "N", "g3": "N", "g4": "N", "g5": "N", "g6": "N", "g7": "N", "g8": "N", "g9": "N", "g10": "N", "g11": "N", "g12": "N", "g13": "N", "g14": "N", "g15": "R", "g16": "R", "g17": "N", "g18": "R", "g19": "R", "g20": "R", "g21": "N", "g22": "R", "g23": "S", "g24": "N", "g25": "N", "c1": "N", "c2": "N", "c3": "N", "c4": "N", "c5": "N", "c6": "N", "c7": "N", "c8": "N", "c9": "N", "g35": "N", "g36": "N", "g37": "N", "g38": "N", "g39": "R", "g40": "R", "g41": "N", "g42": "R", "g43": "R", "g44": "S", "g45": "S", "g46": "S", "g47": "R", "g48": "R", "g49": "R", "g50": "R", "g51": "R", "g52": "R", "g53": "S", "g54": "R", "g55": "S", "g56": "S", "g57": "S", "g58": "S", "g59": "U", "g60": "R", "g61": "N", "g62": "R", "g63": "N", "g64": "R", "g65": "R", "g66": "R", "g67": "N", "g68": "N", "g69": "R", "g70": "R", "g71": "S", "g72": "R", "g73": "N", "g74": "R", "g75": "S", "g76": "S", "g77": "R", "g78": "S", "g79": "R", "g80": "R", "g81": "S", "g82": "S", "g83": "U", "g84": "U", "g85": "U", "g86": "U", "n1": "N", "n2": "N", "n3": "R", "n4": "N", "n5": "R", "n6": "N", "n7": "N", "n8": "N", "n9": "N", "n10": "S", "n11": "R", "n12": "S", "n13": "R", "n14": "N", "n15": "N", "n16": "S", "n17": "N", "n18": "S", "n19": "R", "n20": "N", "n21": "N", "n22": "N", "n23": "R", "n24": "R", "n25": "R", "n26": "S", "n27": "R", "n28": "N", "n29": "R", "n30": "R", "n31": "N", "n32": "N", "n33": "N", "n34": "R", "n35": "R", "n36": "S", "n37": "S", "n38": "U", "n39": "U", "n40": "U", "n41": "S", "n42": "S", "n43": "U", "n44": "S", "n45": "U"};
 const kgId=(t,n)=>t==='n'?'n'+n:(n<=25||n>34?'g'+n:'c'+(n-25));
 const KG_ITEMS=[...[...Array(34+NEW_G).keys()].map(i=>({t:'g',n:i+1})),...[...Array(23+NEW_N).keys()].map(i=>({t:'n',n:i+1}))].map(x=>({...x,id:kgId(x.t,x.n)}));
 const kgRar=id=>KG_RAR[id]||'N';
@@ -2816,10 +2817,10 @@ let kgOpen=()=>{},kgRender=()=>{};
 if(GACHA)(()=>{
 const ov=$('kgOv');
 /* どの動画を流すか（ユーザーの希望なので変えるときは要確認）：
-   ノーマル＝通常だけ、レア＝通常60・キツネ40、スーパーレア＝キツネ20・鳳凰40・女神40、
-   ウルトラレア＝鳳凰5・女神15・新しい動画80（新しい動画が届くまでは、ない動画を抜いた割合で流す）。限定はウルトラレアと同じ */
-const KG_VIDP={N:[['normal',100]],R:[['normal',60],['fox',40]],S:[['fox',20],['phoenix',40],['goddess',40]],U:[['phoenix',5],['goddess',15],['ultra',80]]};KG_VIDP.L=KG_VIDP.U;
-const KG_VIDHAVE=['normal','fox','phoenix','goddess'];
+   ノーマル＝通常100、レア＝通常75・キツネ25、スーパーレア＝キツネ36・鳳凰38・女神26、
+   ウルトラレア＝鳳凰5・女神15・新しい動画（ultra）80。限定はウルトラレアと同じ */
+const KG_VIDP={N:[['normal',100]],R:[['normal',75],['fox',25]],S:[['fox',36],['phoenix',38],['goddess',26]],U:[['phoenix',5],['goddess',15],['ultra',80]]};KG_VIDP.L=KG_VIDP.U;
+const KG_VIDHAVE=['normal','fox','phoenix','goddess','ultra'];
 const kgVid=k=>{const t=(KG_VIDP[k]||KG_VIDP.N).filter(x=>KG_VIDHAVE.includes(x[0]));let r=Math.random()*t.reduce((a,x)=>a+x[1],0);for(const [v,p] of t){if((r-=p)<0)return v}return t[0][0]};
 const RLAB=KG_LAB;
 /* ガチャ専用の音楽：ふだんの音楽の6割の大きさ（ユーザーの希望）。
@@ -3015,7 +3016,7 @@ function showPrize(note){const p=prize;if(!p)return;const it=p.it;
   const use=root.querySelector('.kgUse'),on=it.t==='n'?S.skin.num===it.n:S.skin.grid===it.n;use.disabled=on;use.textContent=on?'使っています':'これを使う';
   $('kgLeft').textContent=kgLeftTxt();$('kgClose').disabled=false;
 }
-const veil=root.querySelector('.kgVeil'),VEIL={normal:'#2f435c',fox:'#bec3c9',phoenix:'#919aa5',goddess:'#cbc5c7'};
+const veil=root.querySelector('.kgVeil'),VEIL={normal:'#2f435c',fox:'#bec3c9',phoenix:'#919aa5',goddess:'#cbc5c7',ultra:'#555656'};
 function veilOn(){if(veil.classList.contains('on'))return;veil.style.background=VEIL[selected]||'#2f435c';veil.classList.add('on')}
 for(const v of Object.values(videos))v.addEventListener('timeupdate',()=>{if(v===currentVideo&&phase==='video'&&v.duration&&v.duration-v.currentTime<.75)veilOn()});
 function finish(v){if(v!==currentVideo||!['opening','video'].includes(phase))return;veilOn();setTimeout(()=>{if(phase==='finished')veil.classList.add('out')},900);if(kgPlaying&&kgAud&&kgAud.paused)kgAud.play().catch(()=>{});clearPlaybackTimers();phase='finished';stage.classList.add('finished');resume.hidden=true;end.setAttribute('aria-hidden','false');flash.style.opacity='0';showPrize();}
@@ -3289,7 +3290,9 @@ if(TEST){$('testSec').hidden=false;
  document.querySelectorAll('[data-v6test]').forEach(b=>b.onclick=()=>runTest(b.dataset.v6test));
 }
 /* お知らせ：新しいお知らせは、その日はじめて開いたときに1回だけ出す。あとはホームの下の「お知らせ」でいつでも見られる */
-const NOTES=[{id:'v2.2',ver:'Ver.2.2',date:'2026年12月31日 12:19 更新',items:['◎着せ替えのプレビュー実装','・数字ボタンの並べ方の選択追加','・選んだマスの色の選択追加','・入れた数字の色の選択追加','・遊ぶ画面のレイアウト変更','・入れた数字の色を見やすく変更','・タイムチャレンジの家族ランキング実装','・タイムチャレンジの「はじめから」追加'],
+const NOTES=[{id:'v2.3',ver:'Ver.2.3',date:'2027年1月1日 05:47 更新',items:['・ガチャの素材追加','・レア度追加'],
+  detail:[['・ガチャの素材追加','罫線と数字ボタンがたくさん増えました。'],['・レア度追加','新しく「スーパーレア」ができました。']]},
+  {id:'v2.2',ver:'Ver.2.2',date:'2026年12月31日 12:19 更新',items:['◎着せ替えのプレビュー実装','・数字ボタンの並べ方の選択追加','・選んだマスの色の選択追加','・入れた数字の色の選択追加','・遊ぶ画面のレイアウト変更','・入れた数字の色を見やすく変更','・タイムチャレンジの家族ランキング実装','・タイムチャレンジの「はじめから」追加'],
   detail:[['◎着せ替えのプレビュー実装','着せ替えで数字ボタンや罫線をタップすると、遊ぶ画面と同じ見え方で確かめられます。'],
    ['・数字ボタンの並べ方の選択追加','数字ボタンをタップした画面で、2列・1列、数字の間（ふつう・つめる）、1列のときの罫線の枠を選べます。'],
    ['・選んだマスの色の選択追加','罫線をタップした画面で、マスを選んだときの色を5色から選べます。盤のマスをさわって試せます。'],
