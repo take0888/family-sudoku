@@ -403,8 +403,8 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 #game.ly-one .pad img{max-width:100%}
 #game.ly-big{padding-inline:0;overflow-x:clip}
 #game.ly-down.ly-mid #board{margin-bottom:auto}
-#game.ly-gap:not(.ly-one) .pad{column-gap:10px;row-gap:8px}#game.ly-gap:not(.ly-one) .pad button{flex:0 0 calc(20% - 8px)}
-#game.ly-gap.ly-one:not(.ly-f1):not(.ly-f2) .pad{column-gap:5px}
+/* 数字の間つめる（2列のとき）：ボタンを寄せて、指の動きを小さくする */
+#game.ly-gap:not(.ly-one) .pad{column-gap:0;row-gap:0}#game.ly-gap:not(.ly-one) .pad button{flex:0 0 min(17%,64px);overflow:visible}#game.ly-gap:not(.ly-one) .pad img{width:118%;max-width:none;margin:0 -9%}
 #game.ly-one.ly-f1 .pad,#game.ly-one.ly-f2 .pad{margin:4px auto 0;border:2.5px solid var(--pl,var(--line));border-radius:6px;background:var(--paper);overflow:hidden;column-gap:0}
 #game.ly-one.ly-f1 .pad button,#game.ly-one.ly-f2 .pad button{aspect-ratio:1;min-height:0;border-radius:0;border-right:1px solid var(--pl,var(--line));overflow:hidden}
 #game.ly-one.ly-f1 .pad button:last-child,#game.ly-one.ly-f2 .pad button:last-child{border-right:0}
@@ -413,7 +413,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 #msg{min-height:0;text-align:center;font-size:17px;color:var(--shu);margin-top:8px}
 </style>
 <section id="game" class="view">
-  <div class="panel top" id="topP"><button id="gBack">‹ もどる</button><b id="lvName"></b><b id="timer">0:00</b><button id="lyTog" hidden aria-label="おためし：配置の切りかえ">配置▾</button><div id="lyBar" hidden><button data-ly="one">数字1列</button><button data-ly="gap">数字の間あける</button><button data-ly="frame">数字の枠：なし</button></div></div>
+  <div class="panel top" id="topP"><button id="gBack">‹ もどる</button><b id="lvName"></b><b id="timer">0:00</b><button id="lyTog" hidden aria-label="おためし：配置の切りかえ">配置▾</button><div id="lyBar" hidden><button data-ly="one">数字1列</button><button data-ly="gap">数字の間つめる</button><button data-ly="frame">数字の枠：なし</button></div></div>
   <div id="board" role="grid" aria-label="数独の盤面"></div>
   <div class="panel bot" id="botP"><div class="tools">
     <button id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>元に戻す</button>
