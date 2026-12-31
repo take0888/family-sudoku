@@ -704,7 +704,21 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 #skPrev .spPic{width:100%;aspect-ratio:1;background:var(--paper);border:2px solid var(--thin);border-radius:12px;display:grid;place-items:center;overflow:hidden}
 #skPrev .spPic img.g{width:100%;height:100%;object-fit:contain}
 #skPrev .spPic.n{aspect-ratio:auto;padding:18px 8px}
-#spLy{margin:4px 0 10px}#spLy .lyRow{display:grid;grid-template-columns:5.5em 1fr 1fr;gap:6px;align-items:center;margin-top:6px;font-size:15px}
+#spLy,#spGr{margin:4px 0 10px}
+#spGr .grPrev{height:190px;display:flex;align-items:center;justify-content:center;border:2px solid var(--thin);border-radius:12px;background:light-dark(rgb(251 247 238/.92),rgb(29 26 22/.9));margin-bottom:8px;overflow:hidden}
+#spGr .grWin{position:relative;overflow:hidden;flex:none;background:var(--paper)}
+#spGr .grWin .gridimg{position:absolute;left:0;top:0;pointer-events:none;z-index:1;width:auto;height:auto}
+#spGr .grCells{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+#spGr .grCells .c{border-right:1px solid var(--thin);border-bottom:1px solid var(--thin)}
+#spGr .grWin.plain .grCells{border:3px solid var(--line);border-right-width:2.5px;border-bottom-width:2.5px}
+#spGr .grWin.plain .grCells .c:nth-child(3n){border-right:0}#spGr .grWin.plain .grCells .c:nth-child(n+7){border-bottom:0}
+#spGr .grWin.img .grCells .c{border-color:transparent}
+#spGr .colRow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+#skPrev .spN{min-height:1.6em}
+#spGr .colRow button{font:inherit;font-size:12px;letter-spacing:-.02em;white-space:nowrap;font-weight:700;min-height:52px;border:2px solid var(--thin);border-radius:10px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px}
+#spGr .colRow button i{display:block;width:26px;height:18px;border-radius:5px;border:1px solid #0002}
+#spGr .colRow button.on{border-color:var(--ai);box-shadow:0 0 0 2px var(--ai)}
+#spGr .lab2{font-size:15px;font-weight:700;color:var(--sub)}#spLy .lyRow{display:grid;grid-template-columns:5.5em 1fr 1fr;gap:6px;align-items:center;margin-top:6px;font-size:15px}
 #spLy .lyRow b{font-size:15px;color:var(--sub);font-weight:700}
 #spLy .lyRow button{font:inherit;font-size:15px;font-weight:700;min-height:40px;border:1.5px solid var(--thin);border-radius:10px;background:transparent;color:var(--sub)}
 #spLy .lyRow button.on{background:var(--ai);border-color:var(--ai);color:#fff}
@@ -785,7 +799,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
     <div id="ptHistory" class="pt-history" tabindex="0" aria-label="これまでのぴったり率"></div>
   </div>
 </div></div>
-<div class="ov" id="skPrev"><div class="box"><div class="spT" id="spT"></div><div class="spPic" id="spPic"></div><div id="spLy" hidden></div><p class="spN" id="spN"></p><div class="row2"><button class="btn" id="spNo">もどる</button><button class="btn main" id="spYes">着せ替える</button></div></div></div>
+<div class="ov" id="skPrev"><div class="box"><div class="spT" id="spT"></div><div class="spPic" id="spPic"></div><div id="spLy" hidden></div><div id="spGr" hidden></div><p class="spN" id="spN"></p><div class="row2"><button class="btn" id="spNo">もどる</button><button class="btn main" id="spYes">着せ替える</button></div></div></div>
 <div class="ov" id="ntOv"><div class="box ntBox"><div class="ntBody" id="ntBody"></div><button class="btn main" id="ntOk" style="width:100%;margin-top:14px">とじる</button></div></div>
 <div class="ov" id="ydOv" role="dialog" aria-modal="true" aria-labelledby="ydT">
   <div class="box yd-sheet" tabindex="-1">
@@ -2005,7 +2019,7 @@ async function openGame(){lyApply();
   {const m=gridM(S.skin.grid),o=(-m/(1-2*m)*100).toFixed(3)+'%',z=(100/(1-2*m)).toFixed(3)+'%';
   $('board').innerHTML=Array.from({length:81},(_,i)=>`<div class="c" data-i="${i}" role="gridcell"></div>`).join('')+(GRID_IMG[S.skin.grid]?`<img class="gridimg" src="${GRID_IMG[S.skin.grid]}" alt=""${GRID_M[S.skin.grid]?` style="left:${o};top:${o};width:${z};height:${z}"`:''}>`:'')}
 
-  $('pad').innerHTML=padHtml(sk);
+  $('pad').innerHTML=padHtml(sk);selColApply($('board'));
   renderBoard();show('game');fitBoard();
 }
 function renderBoard(){
@@ -2518,7 +2532,7 @@ function skPreview(t,n){const ok=t==='n'?numOk(n):gridOk(n),id=n?kgId(t,n):'',rk
   $('spN').textContent=!ok?'🔒 ガチャで当たると使えます':on?'いま使っています':c>1?`${c}こ持っています`:'';
   $('spYes').hidden=!ok||on;
   $('spYes').onclick=()=>{if(t==='n')S.skin.num=n;else S.skin.grid=n;save();$('skPrev').classList.remove('on');renderSkin();preloadAll();toast('着せ替えました')};
-  spLyRender(t==='n'&&ok?n:null);
+  spLyRender(t==='n'&&ok?n:null);spGrRender(t==='g'?n:null);
   $('skPrev').classList.add('on')}
 $('spNo').onclick=()=>$('skPrev').classList.remove('on');
 /* 数字ボタンの並べ方（2列・1列、間をつめる、罫線の枠）。プレイヤーが着せ替えのプレビューで選ぶ（ユーザーの希望） */
@@ -2532,6 +2546,20 @@ function spLyRender(sk){const box=$('spLy');$('spPic').hidden=sk!==null;if(sk===
     `<div class="lyRow"><b>並べ方</b>${b('one',0,'2列')}${b('one',1,'1列')}</div>`+
     (L.one?`<div class="lyRow"><b>罫線の枠</b>${b('frame',0,'なし')}${b('frame',1,'あり')}</div>`:`<div class="lyRow"><b>数字の間</b>${b('gap',0,'ふつう')}${b('gap',1,'つめる')}</div>`);
   box.dataset.sk=sk;requestAnimationFrame(()=>{const pv=box.querySelector('.padPrev');if(!pv)return;const r=pv.getBoundingClientRect();pv.querySelectorAll('.pad button').forEach(b=>{const q=b.getBoundingClientRect();b.style.visibility=(q.left>=r.left-1&&q.right<=r.right+1)?'':'hidden'})})}
+/* マスを選んだときの色（ユーザーの希望。5色から選ぶ）。h＝選んだマスの行・列・箱、h2＝同じ数字、sel＝選んだマス */
+const SEL_COL=[{nm:'今の色',h:'#efe3c6',h2:'#e3cf9e',sel:'#f2c98a'},{nm:'薄い青',h:'#e0ebf6',h2:'#c6daef',sel:'#a8c8ea'},{nm:'薄い緑',h:'#e3f0df',h2:'#c9e3c2',sel:'#a8d39f'},{nm:'薄い桃色',h:'#f7e2e7',h2:'#efc8d2',sel:'#e8a8b8'},{nm:'薄い紫',h:'#eae3f3',h2:'#d6c9ea',sel:'#bfaee0'}];
+function selColApply(el){const c=SEL_COL[S.selCol||0];if(!S.selCol){['--hl','--hl2','--sel'].forEach(k=>el.style.removeProperty(k));return}el.style.setProperty('--hl',c.h);el.style.setProperty('--hl2',c.h2);el.style.setProperty('--sel',c.sel)}
+function spGrRender(n){const box=$('spGr');if(n===null){box.hidden=true;return}$('spPic').hidden=true;box.hidden=false;box.dataset.n=n;
+  const size=(padGeo&&padGeo.board)||Math.min(innerWidth,560)-10,cell=size/9,img=GRID_IMG[n],m=img?gridM(n):0,iw=size/(1-2*m),mp=m*iw,win=Math.round(mp+3*cell+3);
+  /* 3×3のプレビューでは、選んだマスの縦と横だけ色を変える（箱ぜんぶが色づくと、選んだ・選んでいないの違いが見えないため） */
+  const cells=[['5','g'],['',''],['3','g'],['','h'],['7','s u'],['','h'],['1','g'],['','h'],['9','g']].map(([v,c],i)=>`<div class="c ${c.includes('s')?'s':''} ${[1,3,5,7].includes(i)?'h':''} ${c.includes('g')?'g':''}"${c.includes('u')?' style="color:var(--ai)"':''}>${v}</div>`).join('');
+  const gc=GRID_COLOR[n],lv=gc?`--line:${gc};--thin:${gc}88;`:'';
+  box.innerHTML=`<div class="grPrev"><div class="grWin ${img?'img':'plain'}" style="${lv}--cell:${cell}px;width:${win}px;height:${win}px">`+
+    `<div class="grCells" style="left:${img?mp:0}px;top:${img?mp:0}px;width:${img?3*cell:win}px;height:${img?3*cell:win}px">${cells}</div>`+
+    (img?`<img class="gridimg" src="${img}" alt="" style="width:${iw}px;height:${iw}px">`:'')+`</div></div>`+
+    `<div class="lab2">選んだときの色</div><div class="colRow">${SEL_COL.map((c,i)=>`<button data-c="${i}" class="${(S.selCol||0)===i?'on':''}"><i style="background:${c.sel}"></i>${c.nm}</button>`).join('')}</div>`;
+  selColApply(box.querySelector('.grWin'))}
+$('spGr').onclick=e=>{const b=e.target.closest('button[data-c]');if(!b)return;S.selCol=+b.dataset.c;save();se('btn');spGrRender(+$('spGr').dataset.n)};
 $('spLy').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;S.padLy=padLy();S.padLy[b.dataset.k]=+b.dataset.v;save();se('btn');spLyRender(+$('spLy').dataset.sk)};
 $('skPrev').onclick=e=>{if(e.target.id==='skPrev')$('skPrev').classList.remove('on')};
 $('optKid').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.kid=b.dataset.v==='1';save();renderSnd();se('btn');toast('変更しました')};
