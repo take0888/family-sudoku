@@ -1588,6 +1588,16 @@ body.newmenu #home .menu .btn {font-size:17px;min-height:48px;padding:8px 4px}
  #clear.vi-preview .vi-glint{animation:vi-glint-up var(--d) var(--delay) both cubic-bezier(.13,.55,.26,1)!important}
 }
 
+
+#torii-release-demo .kgRar.S{color:#ecd4ff;text-shadow:0 0 18px #b36bff,0 0 32px #7c3fd6}
+#torii-release-demo .kgRar.L{color:#ffd0d0;text-shadow:0 0 18px #ff5a5a,0 0 36px #c81e1e}
+#torii-release-demo .torii-end .kgRar.S {color:#e6ccff} #torii-release-demo .torii-end .kgRar.L {color:#ffc9c9}
+#torii-release-demo .kgPic.S{box-shadow:0 0 0 3px #a368e8,0 0 36px #b36bffaa} #torii-release-demo .kgPic.L{box-shadow:0 0 0 3px #e0473f,0 0 40px #ff5a5acc}
+#torii-release-demo .kgT.S{border-color:#a368e8;box-shadow:0 0 12px #b36bffaa;background:linear-gradient(160deg,#f8f0ff,#e4d2fb)}
+#torii-release-demo .kgT.L{border-color:#e0473f;box-shadow:0 0 14px #ff5a5add;background:linear-gradient(160deg,#fff0f0,#fbd2d2)}
+#torii-release-demo .kgTL.S{color:#fff;background:#7c3fd6} #torii-release-demo .kgTL.L{color:#fff;background:#c81e1e}
+.opts .rarH.S{color:#7c3fd6}.opts .rarH.L{color:#c81e1e}
+#skn .rarH.S {color:light-dark(#6a2fc0,#d7b6ff)} #skn .rarH.L {color:light-dark(#b01c1c,#ffb0b0)}
 </style>
 <script>
 {
@@ -1705,7 +1715,9 @@ const gridThumb=n=>!n?'thumb_grid_plain.webp':GRID_COLOR[n]?'thumb_grid_plain_'+
 const gridM=n=>GRID_M[n]||.0254;
 /* コインのもらえ方（ユーザーの希望なので変えるときは要確認）：ふつうに遊ぶは難易度ごとに1日3回まで。称号はタップで1枚 */
 const COIN_LV={e:1,n:2,h:3,x:4},COIN_CAP=3,COIN_TA3=3,COIN_RK1=5,COIN_AW=1;
-const KG_RATE={N:66,R:30,U:4},KG_RAR={"g1": "N", "n1": "N", "g12": "R", "g9": "R", "g8": "R", "g7": "R", "g6": "N", "g11": "N", "g14": "R", "g15": "R", "g17": "R", "g16": "U", "g18": "U", "g19": "U", "g20": "R", "g21": "R", "g23": "U", "g22": "U", "g25": "U", "g24": "U", "n3": "R", "n10": "R", "n11": "R", "n12": "U", "n13": "R", "n16": "U", "n17": "R", "n19": "R", "n18": "U", "n23": "R", "n5": "R"};
+/* ガチャの確率（ユーザーの希望。変えるときは要確認）。限定(L)はガチャでは出ない（配布やイベント用） */
+const KG_LAB={N:'ノーマル',R:'レア',S:'スーパーレア',U:'ウルトラレア',L:'限定'};
+const KG_RATE={N:60,R:29,S:8,U:3},KG_RAR={"g1": "N", "n1": "N", "g12": "R", "g9": "R", "g8": "R", "g7": "R", "g6": "N", "g11": "N", "g14": "R", "g15": "R", "g17": "R", "g16": "U", "g18": "U", "g19": "U", "g20": "R", "g21": "R", "g23": "U", "g22": "U", "g25": "U", "g24": "U", "n3": "R", "n10": "R", "n11": "R", "n12": "U", "n13": "R", "n16": "U", "n17": "R", "n19": "R", "n18": "U", "n23": "R", "n5": "R"};
 const kgId=(t,n)=>t==='n'?'n'+n:(n<=25||n>34?'g'+n:'c'+(n-25));
 const KG_ITEMS=[...[...Array(34+NEW_G).keys()].map(i=>({t:'g',n:i+1})),...[...Array(23+NEW_N).keys()].map(i=>({t:'n',n:i+1}))].map(x=>({...x,id:kgId(x.t,x.n)}));
 const kgRar=id=>KG_RAR[id]||'N';
@@ -1901,8 +1913,8 @@ const pastDesc=d=>{d=d.replace(/（.*?）$/,'');
 function renderSkin(){renderSnd();
   const nkg=nwSet('kg'),nw=(t,n)=>n&&nkg.has(kgId(t,n))?' nw':'';
   const cnt=(t,n)=>GACHA&&n&&(S.kg.own[kgId(t,n)]||0)>1?`<em class="kgx">×${S.kg.own[kgId(t,n)]}</em>`:'';
-  const grp=(t,arr,f)=>{if(!GACHA)return arr.map(f).join('');const R={N:'ノーマル',R:'レア',U:'ウルトラレア'};
-    return ['N','R','U'].map(k=>{const a=arr.filter(n=>(n?kgRar(kgId(t,n)):'N')===k);return a.length?`<div class="rarH ${k}">${R[k]}</div>`+a.map(f).join(''):''}).join('')};
+  const grp=(t,arr,f)=>{if(!GACHA)return arr.map(f).join('');const R=KG_LAB;
+    return ['N','R','S','U','L'].map(k=>{const a=arr.filter(n=>(n?kgRar(kgId(t,n)):'N')===k);return a.length?`<div class="rarH ${k}">${R[k]}</div>`+a.map(f).join(''):''}).join('')};
   $('optNum').innerHTML=grp('n',[...Array(NUM_N+1).keys()],n=>`<button data-num="${n}" class="${S.skin.num===n?'on':''}${numOk(n)?'':' lock'}${nw('n',n)}" aria-label="数字ボタン ${n||'ふつう'}">${n?(GACHA&&!numOk(n)?'<b class="skQ">？</b>':`<img src="num/${n}_5.webp" alt="" loading="lazy">`):'5'}${cnt('n',n)}</button>`);
   $('optGrid').innerHTML=grp('g',[...Array(GRID_N).keys()],n=>`<button data-grid="${n}" class="${NEW?'gth ':''}${S.skin.grid===n?'on':''}${gridOk(n)?'':' lock'}${nw('g',n)}" aria-label="${esc(GRID_NAMES[n]||'罫線 '+n)}">${GACHA&&!gridOk(n)?'<b class="skQ">？</b>':`${NEW?`<img src="${gridThumb(n)}" alt="" loading="lazy">`:''}${GACHA&&!GRID_NAMES[n]?'':`<span>${GRID_NAMES[n]}</span>`}`}${cnt('g',n)}</button>`);
   if(GACHA)kgRender();
@@ -2515,7 +2527,7 @@ $('optNum').onclick=e=>{const b=e.target.closest('[data-num]');if(!b)return;cons
 const plainSvg=c=>{const th=c||'#3a312a',tn=c?c+'88':'#c9bca5';let l='';for(let i=1;i<9;i++){const x=(4+i*92/9).toFixed(2),w=i%3?.35:1;
   l+=`<line x1="${x}" y1="4" x2="${x}" y2="96" stroke="${i%3?tn:th}" stroke-width="${w}"/><line x1="4" y1="${x}" x2="96" y2="${x}" stroke="${i%3?tn:th}" stroke-width="${w}"/>`}
   return `<svg viewBox="0 0 100 100" style="width:100%;height:100%"><rect x="4" y="4" width="92" height="92" fill="none" stroke="${th}" stroke-width="1.2" rx="1"/>${l}</svg>`};
-function skPreview(t,n){const ok=t==='n'?numOk(n):gridOk(n),id=n?kgId(t,n):'',rk=n?kgRar(id):'N',R={N:'ノーマル',R:'レア',U:'ウルトラレア'};
+function skPreview(t,n){const ok=t==='n'?numOk(n):gridOk(n),id=n?kgId(t,n):'',rk=n?kgRar(id):'N',R=KG_LAB;
   if(NEWMARK&&S.seen&&n&&!S.seen.kg.includes(id)){S.seen.kg.push(id);save();renderSkin()}
   $('spT').innerHTML=`${t==='n'?'数字ボタン':'罫線'}　<span class="${rk}">${n?R[rk]:'はじめから'}</span>`;
   $('spPic').classList.toggle('n',t==='n');
@@ -2804,10 +2816,12 @@ let kgOpen=()=>{},kgRender=()=>{};
 if(GACHA)(()=>{
 const ov=$('kgOv');
 /* どの動画を流すか（ユーザーの希望なので変えるときは要確認）：
-   ノーマル＝通常だけ、レア＝通常65%・キツネ35%、ウルトラレア＝キツネ10%・鳳凰45%・女神45% */
-const KG_VIDP={N:[['normal',100]],R:[['normal',65],['fox',35]],U:[['fox',10],['phoenix',45],['goddess',45]]};
-const kgVid=k=>{const t=KG_VIDP[k];let r=Math.random()*t.reduce((a,x)=>a+x[1],0);for(const [v,p] of t){if((r-=p)<0)return v}return t[0][0]};
-const RLAB={N:'ノーマル',R:'レア',U:'ウルトラレア'};
+   ノーマル＝通常だけ、レア＝通常60・キツネ40、スーパーレア＝キツネ10・鳳凰40・女神40、
+   ウルトラレア＝鳳凰5・女神15・新しい動画80（新しい動画が届くまでは、ない動画を抜いた割合で流す）。限定はウルトラレアと同じ */
+const KG_VIDP={N:[['normal',100]],R:[['normal',60],['fox',40]],S:[['fox',10],['phoenix',40],['goddess',40]],U:[['phoenix',5],['goddess',15],['ultra',80]]};KG_VIDP.L=KG_VIDP.U;
+const KG_VIDHAVE=['normal','fox','phoenix','goddess'];
+const kgVid=k=>{const t=(KG_VIDP[k]||KG_VIDP.N).filter(x=>KG_VIDHAVE.includes(x[0]));let r=Math.random()*t.reduce((a,x)=>a+x[1],0);for(const [v,p] of t){if((r-=p)<0)return v}return t[0][0]};
+const RLAB=KG_LAB;
 /* ガチャ専用の音楽：ふだんの音楽の6割の大きさ（ユーザーの希望）。
    ふだんの音楽と同じ鳴らし方（audio要素・volume .22）にして、曲のファイル自体をふだんの音楽より6割（-4.4dB）に合わせてある。
    iPhoneは volume が効かないが、どちらも同じ扱いなので比率は変わらない。動画の音も volume .22 でふだんの音楽と同じくらいにする */
@@ -2824,11 +2838,11 @@ function kgMusic(on){kgPlaying=on;
   if(!ac){if(!kgAud){kgAud=new Audio('gacha/bgm_gacha.mp3');kgAud.loop=true;kgAud.volume=.22}kgAud.play().catch(()=>{});return}
   const go=()=>{if(!kgPlaying||kgSrc||!kgBuf)return;const src=ac.createBufferSource(),g=ac.createGain();src.buffer=kgBuf;src.loop=true;g.gain.value=volWorks?.22:1;src.connect(g).connect(ac.destination);src.start();kgSrc=src};
   if(kgBuf)go();else if(!kgLoad)kgLoad=fetch('gacha/bgm_gacha.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>ac.decodeAudioData(b,ok,ng))).then(buf=>{kgBuf=buf;go()}).catch(()=>{kgLoad=null})}
-const RORD={N:0,R:1,U:2};
+const RORD={N:0,R:1,S:2,U:3,L:4},KG_ORD=['U','S','R','N'];
 function kgPull(n){n=KG_FREE?n:Math.min(n,S.kg.t||0);if(n<1)n=1;const items=[];let best='N';
   for(let i=0;i<n;i++){
-    const r=Math.random()*(KG_RATE.N+KG_RATE.R+KG_RATE.U);let k=r<KG_RATE.U?'U':r<KG_RATE.U+KG_RATE.R?'R':'N';
-    let pool=KG_ITEMS.filter(x=>kgRar(x.id)===k);if(!pool.length){k='N';pool=KG_ITEMS.filter(x=>kgRar(x.id)==='N')}
+    let r=Math.random()*KG_ORD.reduce((a,x)=>a+(KG_RATE[x]||0),0);let k='N';for(const x of KG_ORD){if((r-=KG_RATE[x]||0)<0){k=x;break}}
+    let pool=KG_ITEMS.filter(x=>kgRar(x.id)===k);/* その段階の物がないときは、ひとつ下の段階から */while(!pool.length&&k!=='N'){k=KG_ORD[KG_ORD.indexOf(k)+1];pool=KG_ITEMS.filter(x=>kgRar(x.id)===k)}
     const it=pool[Math.floor(Math.random()*pool.length)],first=!S.kg.own[it.id];
     /* 動画を流す前に結果を保存しておく（途中で閉じても当たりは消えない・二重にもらえない） */
     if(!KG_FREE)S.kg.t=Math.max(0,(S.kg.t||0)-1);S.kg.own[it.id]=(S.kg.own[it.id]||0)+1;
@@ -2982,11 +2996,11 @@ function setRetry(){const t=S.kg.t||0,m=kgMax();retry.hidden=!kgCan();retry.text
   retry10.hidden=m<2;retry10.textContent=`${m}回まとめて`;retry.classList.toggle('solo',retry10.hidden)}
 function showPrize(note){const p=prize;if(!p)return;const it=p.it;
   end.classList.toggle('multi',p.multi);
-  if(p.multi){const cnt={N:0,R:0,U:0};p.items.forEach(x=>cnt[x.k]++);
+  if(p.multi){const cnt={N:0,R:0,S:0,U:0,L:0};p.items.forEach(x=>cnt[x.k]++);
     root.querySelector('.kgRar').textContent=p.items.length+'回の結果';root.querySelector('.kgRar').className='kgRar '+p.k;
-    const RS={N:'ノーマル',R:'レア',U:'ウルトラ'};
+    const RS={N:'ノーマル',R:'レア',S:'スーパー',U:'ウルトラ',L:'限定'};
     root.querySelector('.kgMulti').innerHTML=[...p.items].sort((a,b)=>RORD[b.k]-RORD[a.k]).map((x,i)=>`<div class="kgTW" style="--i:${i}"><button type="button" class="kgT ${x.k}" data-t="${x.it.t}" data-n="${x.it.n}"><img src="${x.it.t==='n'?`num/${x.it.n}_5.webp`:gridThumb(x.it.n)}" alt="">${x.first?'<i class="kgTN"></i>':''}</button><span class="kgTL ${x.k}">${RS[x.k]}</span></div>`).join('');
-    root.querySelector('.kgKind').textContent=(cnt.U?`ウルトラレア ${cnt.U}　`:'')+(cnt.R?`レア ${cnt.R}　`:'')+`ノーマル ${cnt.N}`;
+    root.querySelector('.kgKind').textContent=['L','U','S','R'].filter(x=>cnt[x]).map(x=>RLAB[x]+' '+cnt[x]+'　').join('')+`ノーマル ${cnt.N}`;
     const nf=p.items.filter(x=>x.first).length;root.querySelector('.kgNew').textContent=note||(nf?`はじめての着せ替え ${nf}こ（絵を押すと大きく見られます）`:'絵を押すと大きく見られます');
     setRetry();
     $('kgLeft').textContent=kgLeftTxt();$('kgClose').disabled=false;return}
