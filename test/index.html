@@ -374,7 +374,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 .c.s{background:var(--sel);box-shadow:inset 0 0 0 3px var(--shu)}
 .c.hnt,.c.hnt.s{background:#ffe066;box-shadow:inset 0 0 0 4px #e0a800;animation:hintGlow 1.1s ease-in-out infinite}
 @keyframes hintGlow{0%,100%{background:#fff3b0;box-shadow:inset 0 0 0 3px #e0a800}50%{background:#ffe066;box-shadow:inset 0 0 0 5px #e0a800}}
-.c.bad{color:var(--shu);text-decoration:underline wavy}
+/* 間違いの色は使わない（ユーザーの判断：途中で間違いを知らせると当てずっぽうで解けてしまう） */
 .memo{position:absolute;inset:1px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font-size:calc(var(--cell,40px)*.29);line-height:1;color:light-dark(#4a4038,#d8ccb6);font-weight:700}
 .memo span{display:grid;place-items:center}
 .memo.m1{grid-template-columns:1fr;grid-template-rows:1fr;font-size:calc(var(--cell,40px)*.5)}
@@ -707,18 +707,19 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 #skPrev .spPic img.g{width:100%;height:100%;object-fit:contain}
 #skPrev .spPic.n{aspect-ratio:auto;padding:18px 8px}
 #spLy,#spGr{margin:4px 0 10px}
-#spGr .grPrev{height:340px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+#spGr .youRow{display:grid;grid-template-columns:5.5em 1fr 1fr;gap:6px;align-items:center;margin-top:8px}#spGr .youRow b{font-size:15px;color:var(--sub)}#spGr .youRow button{font:inherit;font-size:15px;font-weight:700;min-height:40px;border:1.5px solid var(--thin);border-radius:10px;background:transparent;color:var(--sub)}#spGr .youRow button.on{border-color:var(--ai);box-shadow:0 0 0 2px var(--ai)}
+#spGr .grPrev{height:306px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
 #spGr .pvBoard{position:relative;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);background:#fbf7ee;color-scheme:light;user-select:none}
 #spGr .pvBoard.plain{border:3px solid var(--line);border-radius:6px;overflow:hidden}
 #spGr .pvBoard.img .c{border:0}
 #spGr .pvBoard .c{cursor:pointer}
 #spGr .colRow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
-#spGr .colRow button{font:inherit;font-size:12px;letter-spacing:-.02em;white-space:nowrap;font-weight:700;min-height:52px;border:2px solid var(--thin);border-radius:10px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px}
+#spGr .colRow button{font:inherit;font-size:12px;letter-spacing:-.02em;white-space:nowrap;font-weight:700;min-height:46px;border:2px solid var(--thin);border-radius:10px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px}
 #spGr .colRow button i{display:block;width:26px;height:18px;border-radius:5px;border:1px solid #0002}
 #spGr .colRow button.on{border-color:var(--ai);box-shadow:0 0 0 2px var(--ai)}
 #spGr .lab2{font-size:15px;font-weight:700;color:var(--sub)}#spGr .lab2 small{font-size:12px;font-weight:400;margin-left:4px}
 #skPrev .spN{min-height:1.6em}
-#spGr .colRow button{font:inherit;font-size:12px;letter-spacing:-.02em;white-space:nowrap;font-weight:700;min-height:52px;border:2px solid var(--thin);border-radius:10px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px}
+#spGr .colRow button{font:inherit;font-size:12px;letter-spacing:-.02em;white-space:nowrap;font-weight:700;min-height:46px;border:2px solid var(--thin);border-radius:10px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px}
 #spGr .colRow button i{display:block;width:26px;height:18px;border-radius:5px;border:1px solid #0002}
 #spGr .colRow button.on{border-color:var(--ai);box-shadow:0 0 0 2px var(--ai)}
 #spGr .lab2{font-size:15px;font-weight:700;color:var(--sub)}#spLy .lyRow{display:grid;grid-template-columns:5.5em 1fr 1fr;gap:6px;align-items:center;margin-top:6px;font-size:15px}
@@ -2551,7 +2552,8 @@ function spLyRender(sk){const box=$('spLy');$('spPic').hidden=sk!==null;if(sk===
   box.dataset.sk=sk;requestAnimationFrame(()=>{const pv=box.querySelector('.padPrev');if(!pv)return;const r=pv.getBoundingClientRect();pv.querySelectorAll('.pad button').forEach(b=>{const q=b.getBoundingClientRect();b.style.visibility=(q.left>=r.left-1&&q.right<=r.right+1)?'':'hidden'})})}
 /* マスを選んだときの色（ユーザーの希望。5色から選ぶ）。h＝選んだマスの行・列・箱、h2＝同じ数字、sel＝選んだマス */
 const SEL_COL=[{nm:'今の色',h:'#efe3c6',h2:'#e3cf9e',sel:'#f2c98a'},{nm:'薄い青',h:'#e0ebf6',h2:'#c6daef',sel:'#a8c8ea'},{nm:'薄い緑',h:'#e3f0df',h2:'#c9e3c2',sel:'#a8d39f'},{nm:'薄い桃色',h:'#f7e2e7',h2:'#efc8d2',sel:'#e8a8b8'},{nm:'薄い紫',h:'#eae3f3',h2:'#d6c9ea',sel:'#bfaee0'}];
-function selColApply(el){const c=SEL_COL[S.selCol||0];if(!S.selCol){['--hl','--hl2','--sel'].forEach(k=>el.style.removeProperty(k));return}el.style.setProperty('--hl',c.h);el.style.setProperty('--hl2',c.h2);el.style.setProperty('--sel',c.sel)}
+const YOU_COL=[{nm:'青',c:'#1d6fe0'},{nm:'赤',c:'#c8322a'}];/* 自分で入れた数字の色（ユーザーの希望） */
+function selColApply(el){if(S.youCol)el.style.setProperty('--you',YOU_COL[S.youCol].c);else el.style.removeProperty('--you');const c=SEL_COL[S.selCol||0];if(!S.selCol){['--hl','--hl2','--sel'].forEach(k=>el.style.removeProperty(k));return}el.style.setProperty('--hl',c.h);el.style.setProperty('--hl2',c.h2);el.style.setProperty('--sel',c.sel)}
 /* 罫線のプレビュー：盤ぜんたいを出し、さわったマスで選んだときの色を見られる（ユーザーの希望） */
 const PV_SOL='534678912672195348198342567859761423426853791713924856961537284287419635345286179';
 const PV_G=i=>((i*37)%7)<4,PV_U=i=>!PV_G(i)&&((i*11)%5)===0;
@@ -2561,13 +2563,14 @@ function spGrRender(n){const box=$('spGr');if(n===null){box.hidden=true;return}$
   box.innerHTML=`<div class="grPrev"><div class="pvBoard ${img?'img':'plain'}" style="${gc?`--line:${gc};--thin:${gc}88;`:''}--cell:${B/9}px;width:${B}px;height:${B}px">`+
     Array.from({length:81},(_,i)=>`<div class="c" data-i="${i}"></div>`).join('')+
     (img?`<img class="gridimg" src="${img}" alt=""${GRID_M[n]?` style="left:${o};top:${o};width:${z};height:${z}"`:''}>`:'')+`</div></div>`+
-    `<div class="lab2">選んだときの色<small>（盤のマスをさわると、見え方が変わります）</small></div><div class="colRow">${SEL_COL.map((c,i)=>`<button data-c="${i}" class="${(S.selCol||0)===i?'on':''}"><i style="background:${c.sel}"></i>${c.nm}</button>`).join('')}</div>`;
+    `<div class="lab2">選んだときの色<small>（盤のマスをさわって試せます）</small></div><div class="colRow">${SEL_COL.map((c,i)=>`<button data-c="${i}" class="${(S.selCol||0)===i?'on':''}"><i style="background:${c.sel}"></i>${c.nm}</button>`).join('')}</div>`+
+    `<div class="lyRow youRow"><b>入れた数字</b>${YOU_COL.map((c,i)=>`<button data-y="${i}" class="${(S.youCol||0)===i?'on':''}"><span style="color:${c.c};font-size:20px;font-weight:700">7</span> ${c.nm}</button>`).join('')}</div>`;
   const pb=box.querySelector('.pvBoard');selColApply(pb);pvPaint(pb)}
 function pvPaint(pb){const cells=pb.querySelectorAll('.c'),sv=+PV_SOL[pvSel]&&(PV_G(pvSel)||PV_U(pvSel))?+PV_SOL[pvSel]:0;
   cells.forEach((e,i)=>{const show=PV_G(i)||PV_U(i),v=show?+PV_SOL[i]:0;let c='c'+(PV_G(i)?' g':'');
     if(i===pvSel)c+=' s';else if(sv&&v===sv)c+=' same';else if(R(i)===R(pvSel)||C(i)===C(pvSel)||B(i)===B(pvSel))c+=' h';
     e.className=c;e.textContent=v||'';e.style.color=''})}
-$('spGr').onclick=e=>{const cc=e.target.closest('.pvBoard .c');if(cc){pvSel=+cc.dataset.i;pvPaint(cc.parentElement);return}const b=e.target.closest('button[data-c]');if(!b)return;S.selCol=+b.dataset.c;save();se('btn');spGrRender(+$('spGr').dataset.n)};
+$('spGr').onclick=e=>{const cc=e.target.closest('.pvBoard .c');if(cc){pvSel=+cc.dataset.i;pvPaint(cc.parentElement);return}const y=e.target.closest('button[data-y]');if(y){S.youCol=+y.dataset.y;save();se('btn');spGrRender(+$('spGr').dataset.n);return}const b=e.target.closest('button[data-c]');if(!b)return;S.selCol=+b.dataset.c;save();se('btn');spGrRender(+$('spGr').dataset.n)};
 $('spLy').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;S.padLy=padLy();S.padLy[b.dataset.k]=+b.dataset.v;save();se('btn');spLyRender(+$('spLy').dataset.sk)};
 $('skPrev').onclick=e=>{if(e.target.id==='skPrev')$('skPrev').classList.remove('on')};
 $('optKid').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.kid=b.dataset.v==='1';save();renderSnd();se('btn');toast('変更しました')};
