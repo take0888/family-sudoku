@@ -843,6 +843,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
     <video class="torii-movie" data-kind="fox" data-src="gacha/fox.mp4" preload="auto" playsinline webkit-playsinline disablepictureinpicture></video>
     <video class="torii-movie" data-kind="phoenix" data-src="gacha/phoenix.mp4" preload="auto" playsinline webkit-playsinline disablepictureinpicture></video>
     <video class="torii-movie" data-kind="goddess" data-src="gacha/goddess.mp4" preload="auto" playsinline webkit-playsinline disablepictureinpicture></video>
+    <video class="torii-movie" data-kind="ultra" data-src="gacha/ultra.mp4" preload="auto" playsinline webkit-playsinline disablepictureinpicture></video>
     <div class="torii-resume" hidden><span class="torii-resume-message"></span><button type="button" class="torii-play-again">動画を再生する</button><button type="button" class="torii-skip">結果を見る</button></div>
     <div class="torii-flash"></div>
     <div class="kgVeil"></div>
@@ -1588,6 +1589,16 @@ body.newmenu #home .menu .btn {font-size:17px;min-height:48px;padding:8px 4px}
  #clear.vi-preview .vi-glint{animation:vi-glint-up var(--d) var(--delay) both cubic-bezier(.13,.55,.26,1)!important}
 }
 
+
+#torii-release-demo .kgRar.S{color:#ecd4ff;text-shadow:0 0 18px #b36bff,0 0 32px #7c3fd6}
+#torii-release-demo .kgRar.L{color:#ffd0d0;text-shadow:0 0 18px #ff5a5a,0 0 36px #c81e1e}
+#torii-release-demo .torii-end .kgRar.S {color:#e6ccff} #torii-release-demo .torii-end .kgRar.L {color:#ffc9c9}
+#torii-release-demo .kgPic.S{box-shadow:0 0 0 3px #a368e8,0 0 36px #b36bffaa} #torii-release-demo .kgPic.L{box-shadow:0 0 0 3px #e0473f,0 0 40px #ff5a5acc}
+#torii-release-demo .kgT.S{border-color:#a368e8;box-shadow:0 0 12px #b36bffaa;background:linear-gradient(160deg,#f8f0ff,#e4d2fb)}
+#torii-release-demo .kgT.L{border-color:#e0473f;box-shadow:0 0 14px #ff5a5add;background:linear-gradient(160deg,#fff0f0,#fbd2d2)}
+#torii-release-demo .kgTL.S{color:#fff;background:#7c3fd6} #torii-release-demo .kgTL.L{color:#fff;background:#c81e1e}
+.opts .rarH.S{color:#7c3fd6}.opts .rarH.L{color:#c81e1e}
+#skn .rarH.S {color:light-dark(#6a2fc0,#d7b6ff)} #skn .rarH.L {color:light-dark(#b01c1c,#ffb0b0)}
 </style>
 <script>
 {
@@ -1696,16 +1707,20 @@ const GRID_IMG={1:'grid_brush.webp',2:'grid_sakura.webp',3:'grid_double.webp',4:
 /* 着せ替えガチャ：コイン1枚で1回。確率と当たりの種類はユーザーの希望なので、変えるときは要確認 */
 const GACHA=NEW;
 const GRID_M={"15": 0.027, "16": 0.027, "18": 0.0333, "19": 0.0379, "20": 0.029, "21": 0.0511},GRID_COLOR={26:'#d6457c',27:'#1d3a8a',28:'#c28f00'};
+const NEW_G=52,NEW_N=22;/* 12/31追加分：罫線 grid_h01〜、数字 num/24〜 */
+if(GACHA){for(let i=1;i<=NEW_G;i++)GRID_IMG[34+i]='grid_h'+String(i).padStart(2,'0')+'.webp';Object.assign(GRID_M,{35:0.0344,36:0.0317,37:0.0321,38:0.0448,39:0.0511,40:0.0511,41:0.05,42:0.0511,43:0.0507,44:0.0511,45:0.0511,46:0.0509,47:0.0511,48:0.0511,49:0.0511,50:0.0511,51:0.0511,52:0.0511,53:0.0433,54:0.0511,55:0.0511,56:0.0511,57:0.0511,58:0.0511,59:0.0511,60:0.0511,61:0.0511,62:0.0511,63:0.0508,64:0.0371,65:0.0363,66:0.0511,67:0.0511,68:0.0426,69:0.0507,70:0.0507,71:0.0511,72:0.0511,73:0.0507,74:0.0511,75:0.0511,76:0.0511,77:0.0432,78:0.0511,79:0.0511,80:0.0511,81:0.0202,82:0.0241,83:0.015,84:0.0091,85:0.0091,86:0.0088});}
 if(GACHA){for(let i=1;i<=12;i++)GRID_IMG[13+i]='grid_g'+String(i).padStart(2,'0')+'.webp';
   ['pink','blue','yellow'].forEach((c,i)=>{GRID_IMG[29+i]='grid_brush_'+c+'.webp';GRID_IMG[32+i]='grid_double_'+c+'.webp'})}
-const GRID_N=GACHA?35:GRID_NAMES.length,NUM_N=GACHA?23:5;
+const GRID_N=GACHA?35+NEW_G:GRID_NAMES.length,NUM_N=GACHA?23+NEW_N:5;
 const gridThumb=n=>!n?'thumb_grid_plain.webp':GRID_COLOR[n]?'thumb_grid_plain_'+['pink','blue','yellow'][n-26]+'.webp':'thumb_'+GRID_IMG[n];
 const gridM=n=>GRID_M[n]||.0254;
 /* コインのもらえ方（ユーザーの希望なので変えるときは要確認）：ふつうに遊ぶは難易度ごとに1日3回まで。称号はタップで1枚 */
 const COIN_LV={e:1,n:2,h:3,x:4},COIN_CAP=3,COIN_TA3=3,COIN_RK1=5,COIN_AW=1;
-const KG_RATE={N:66,R:30,U:4},KG_RAR={"g1": "N", "n1": "N", "g12": "R", "g9": "R", "g8": "R", "g7": "R", "g6": "N", "g11": "N", "g14": "R", "g15": "R", "g17": "R", "g16": "U", "g18": "U", "g19": "U", "g20": "R", "g21": "R", "g23": "U", "g22": "U", "g25": "U", "g24": "U", "n3": "R", "n10": "R", "n11": "R", "n12": "U", "n13": "R", "n16": "U", "n17": "R", "n19": "R", "n18": "U", "n23": "R", "n5": "R"};
-const kgId=(t,n)=>t==='n'?'n'+n:(n<=25?'g'+n:'c'+(n-25));
-const KG_ITEMS=[...[...Array(34).keys()].map(i=>({t:'g',n:i+1})),...[...Array(23).keys()].map(i=>({t:'n',n:i+1}))].map(x=>({...x,id:kgId(x.t,x.n)}));
+/* ガチャの確率（ユーザーの希望。変えるときは要確認）。限定(L)はガチャでは出ない（配布やイベント用） */
+const KG_LAB={N:'ノーマル',R:'レア',S:'スーパーレア',U:'ウルトラレア',L:'限定'};
+const KG_RATE={N:60,R:32,S:6.5,U:1.5},KG_RAR={"g1": "N", "g2": "N", "g3": "N", "g4": "N", "g5": "N", "g6": "N", "g7": "N", "g8": "N", "g9": "N", "g10": "N", "g11": "N", "g12": "N", "g13": "N", "g14": "N", "g15": "R", "g16": "R", "g17": "N", "g18": "R", "g19": "R", "g20": "R", "g21": "N", "g22": "R", "g23": "S", "g24": "N", "g25": "N", "c1": "N", "c2": "N", "c3": "N", "c4": "N", "c5": "N", "c6": "N", "c7": "N", "c8": "N", "c9": "N", "g35": "N", "g36": "N", "g37": "N", "g38": "N", "g39": "R", "g40": "R", "g41": "N", "g42": "R", "g43": "R", "g44": "S", "g45": "S", "g46": "S", "g47": "R", "g48": "R", "g49": "R", "g50": "R", "g51": "R", "g52": "R", "g53": "S", "g54": "R", "g55": "S", "g56": "S", "g57": "S", "g58": "S", "g59": "U", "g60": "R", "g61": "N", "g62": "R", "g63": "N", "g64": "R", "g65": "R", "g66": "R", "g67": "N", "g68": "N", "g69": "R", "g70": "R", "g71": "S", "g72": "R", "g73": "N", "g74": "R", "g75": "S", "g76": "S", "g77": "R", "g78": "S", "g79": "R", "g80": "R", "g81": "S", "g82": "S", "g83": "U", "g84": "U", "g85": "U", "g86": "U", "n1": "N", "n2": "N", "n3": "R", "n4": "N", "n5": "R", "n6": "N", "n7": "N", "n8": "N", "n9": "N", "n10": "S", "n11": "R", "n12": "S", "n13": "R", "n14": "N", "n15": "N", "n16": "S", "n17": "N", "n18": "S", "n19": "R", "n20": "N", "n21": "N", "n22": "N", "n23": "R", "n24": "R", "n25": "R", "n26": "S", "n27": "R", "n28": "N", "n29": "R", "n30": "R", "n31": "N", "n32": "N", "n33": "N", "n34": "R", "n35": "R", "n36": "S", "n37": "S", "n38": "U", "n39": "U", "n40": "U", "n41": "S", "n42": "S", "n43": "U", "n44": "S", "n45": "U"};
+const kgId=(t,n)=>t==='n'?'n'+n:(n<=25||n>34?'g'+n:'c'+(n-25));
+const KG_ITEMS=[...[...Array(34+NEW_G).keys()].map(i=>({t:'g',n:i+1})),...[...Array(23+NEW_N).keys()].map(i=>({t:'n',n:i+1}))].map(x=>({...x,id:kgId(x.t,x.n)}));
 const kgRar=id=>KG_RAR[id]||'N';
 /* おためし版では回数を気にせず何回でも引ける（本番に入れるときは KG_FREE を偽に） */
 const KG_FREE=TEST;
@@ -1899,8 +1914,8 @@ const pastDesc=d=>{d=d.replace(/（.*?）$/,'');
 function renderSkin(){renderSnd();
   const nkg=nwSet('kg'),nw=(t,n)=>n&&nkg.has(kgId(t,n))?' nw':'';
   const cnt=(t,n)=>GACHA&&n&&(S.kg.own[kgId(t,n)]||0)>1?`<em class="kgx">×${S.kg.own[kgId(t,n)]}</em>`:'';
-  const grp=(t,arr,f)=>{if(!GACHA)return arr.map(f).join('');const R={N:'ノーマル',R:'レア',U:'ウルトラレア'};
-    return ['N','R','U'].map(k=>{const a=arr.filter(n=>(n?kgRar(kgId(t,n)):'N')===k);return a.length?`<div class="rarH ${k}">${R[k]}</div>`+a.map(f).join(''):''}).join('')};
+  const grp=(t,arr,f)=>{if(!GACHA)return arr.map(f).join('');const R=KG_LAB;
+    return ['N','R','S','U','L'].map(k=>{const a=arr.filter(n=>(n?kgRar(kgId(t,n)):'N')===k);return a.length?`<div class="rarH ${k}">${R[k]}</div>`+a.map(f).join(''):''}).join('')};
   $('optNum').innerHTML=grp('n',[...Array(NUM_N+1).keys()],n=>`<button data-num="${n}" class="${S.skin.num===n?'on':''}${numOk(n)?'':' lock'}${nw('n',n)}" aria-label="数字ボタン ${n||'ふつう'}">${n?(GACHA&&!numOk(n)?'<b class="skQ">？</b>':`<img src="num/${n}_5.webp" alt="" loading="lazy">`):'5'}${cnt('n',n)}</button>`);
   $('optGrid').innerHTML=grp('g',[...Array(GRID_N).keys()],n=>`<button data-grid="${n}" class="${NEW?'gth ':''}${S.skin.grid===n?'on':''}${gridOk(n)?'':' lock'}${nw('g',n)}" aria-label="${esc(GRID_NAMES[n]||'罫線 '+n)}">${GACHA&&!gridOk(n)?'<b class="skQ">？</b>':`${NEW?`<img src="${gridThumb(n)}" alt="" loading="lazy">`:''}${GACHA&&!GRID_NAMES[n]?'':`<span>${GRID_NAMES[n]}</span>`}`}${cnt('g',n)}</button>`);
   if(GACHA)kgRender();
@@ -1992,7 +2007,7 @@ addEventListener('resize',fitBoard);
 const NUM_FIT={1:[1.308,1.04,-0.69,'#433323'],2:[1.355,1.04,-1.04,'#f4e1dd'],3:[1.875,0.0,-2.78,'#ece2db'],4:[1.355,1.39,-0.35,'#f3e9e3'],5:[1.442,0.69,-0.69,'#f4e9dd'],6:[1.607,0.0,-0.69,'#deb9a4'],7:[2.5,0.0,13.54,'#b83829'],8:[1.278,0.69,-4.17,'#a06c3f'],9:[1.48,0.35,-0.69,'#506982'],10:[1.607,1.74,0.0,'#3a2f26'],11:[1.52,0.69,0.0,'#c3a47b'],12:[1.786,1.74,0.35,'#515332'],13:[1.705,0.69,-0.69,'#e1e2ca'],14:[1.355,0.69,-1.74,'#8f8a80'],15:[1.339,0.69,-0.69,'#eedad0'],16:[1.48,1.74,0.0,'#4c453a'],17:[1.324,-0.35,-2.43,'#8a8880'],18:[1.48,1.74,0.0,'#4f3b2f'],19:[1.355,0.69,-1.74,'#8e877b'],20:[1.278,-0.35,-1.39,'#eed3b7'],21:[1.48,1.04,-1.39,'#f5cec7'],22:[1.607,0.35,-1.39,'#e7d1c4'],23:[1.461,1.04,-1.74,'#aa6b5c']};
 const NUM_FIT_PAPER={7:1,8:1};
 /* 数字ボタンの絵の、横はばの中で実際に絵がある割合（数字の間つめるとき、絵どうしが重ならないように使う） */
-const NUM_W={1:1.0,2:1.0,3:1.0,4:1.0,5:1.0,6:0.958,7:0.965,8:0.688,9:0.972,10:0.972,11:0.965,12:0.889,13:0.868,14:0.972,15:0.958,16:0.972,17:0.972,18:0.972,19:0.972,20:0.972,21:0.972,22:0.965,23:0.965};/* 形を見せる絵（扇子・木札）は、紙の色の上にのせる */
+const NUM_W={1:1.0,2:1.0,3:1.0,4:1.0,5:1.0,6:0.958,7:0.965,8:0.688,9:0.972,10:0.972,11:0.965,12:0.889,13:0.868,14:0.972,15:0.958,16:0.972,17:0.972,18:0.972,19:0.972,20:0.972,21:0.972,22:0.965,23:0.965};Object.assign(NUM_FIT,{24:[1.469,0.0,-1.02,'#25221f'],25:[1.469,1.02,1.02,'#dee4e2'],26:[1.44,-1.0,1.0,'#f2e2be'],27:[1.44,0.0,1.0,'#867a93'],28:[1.582,1.1,1.1,'#756b6b'],29:[1.6,1.11,0.0,'#e1eaea'],30:[1.108,-1.54,3.85,'#b45146'],31:[1.161,4.03,-4.03,'#252122'],32:[1.636,1.14,0.0,'#263458'],33:[1.029,0.71,0.71,'#3c2914'],34:[1.582,1.1,1.1,'#c5bdc1'],35:[1.029,0.71,0.71,'#362a34']});Object.assign(NUM_W,{24:0.986,25:0.986,26:0.986,27:0.986,28:0.889,29:0.868,30:0.972,31:0.972,32:0.847,33:0.986,34:0.875,35:0.986});Object.assign(NUM_FIT,{36:[1.455,1.01,1.01,'#e9e7e7'],37:[1.636,1.14,-1.14,'#dfefe1'],38:[1.455,-1.01,1.01,'#020200'],39:[1.6,0.0,1.11,'#040a4b'],40:[1.44,0.0,0.0,'#f3f1f3'],41:[1.565,0.0,0.0,'#7e0200'],42:[1.44,0.0,1.0,'#f1f1ed'],43:[1.565,0.0,0.0,'#ccd8ec'],44:[1.582,-1.1,1.1,'#f8bf58'],45:[1.455,1.01,1.01,'#230429']});Object.assign(NUM_W,{36:0.986,37:0.889,38:0.986,39:0.847,40:0.972,41:0.847,42:0.986,43:0.854,44:0.854,45:0.986});/* 形を見せる絵（扇子・木札）は、紙の色の上にのせる */
 /* 盤は上の空きのまん中・数字は下・マスは大きく、で固定（ユーザーの希望。2026-12-31） */
 function lyApply(){const g=$('game'),L=padLy();g.classList.add('ly-down','ly-mid','ly-big');g.classList.toggle('ly-one',!!L.one);g.classList.toggle('ly-gap',!L.one&&!!L.gap);
   g.classList.toggle('ly-f1',false);g.classList.toggle('ly-f2',!!L.one&&!!L.frame);}
@@ -2513,7 +2528,7 @@ $('optNum').onclick=e=>{const b=e.target.closest('[data-num]');if(!b)return;cons
 const plainSvg=c=>{const th=c||'#3a312a',tn=c?c+'88':'#c9bca5';let l='';for(let i=1;i<9;i++){const x=(4+i*92/9).toFixed(2),w=i%3?.35:1;
   l+=`<line x1="${x}" y1="4" x2="${x}" y2="96" stroke="${i%3?tn:th}" stroke-width="${w}"/><line x1="4" y1="${x}" x2="96" y2="${x}" stroke="${i%3?tn:th}" stroke-width="${w}"/>`}
   return `<svg viewBox="0 0 100 100" style="width:100%;height:100%"><rect x="4" y="4" width="92" height="92" fill="none" stroke="${th}" stroke-width="1.2" rx="1"/>${l}</svg>`};
-function skPreview(t,n){const ok=t==='n'?numOk(n):gridOk(n),id=n?kgId(t,n):'',rk=n?kgRar(id):'N',R={N:'ノーマル',R:'レア',U:'ウルトラレア'};
+function skPreview(t,n){const ok=t==='n'?numOk(n):gridOk(n),id=n?kgId(t,n):'',rk=n?kgRar(id):'N',R=KG_LAB;
   if(NEWMARK&&S.seen&&n&&!S.seen.kg.includes(id)){S.seen.kg.push(id);save();renderSkin()}
   $('spT').innerHTML=`${t==='n'?'数字ボタン':'罫線'}　<span class="${rk}">${n?R[rk]:'はじめから'}</span>`;
   $('spPic').classList.toggle('n',t==='n');
@@ -2790,7 +2805,7 @@ $('iconCopy').onclick=async()=>{const t=NEW_URL;try{await navigator.clipboard.wr
 $('iconAdd').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;renderIcon()};
 
 /* 自動で最新にする：開いたときと、アプリに戻ってきたときに、新しい版があれば読み直す */
-const VER='20261231133549';
+const VER='20270101054756';
 async function checkVer(){if(!onNew||TEST)return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==VER&&new URLSearchParams(location.search).get('v')!==v){save();location.replace(location.pathname+'?v='+encodeURIComponent(v))}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('game').classList.contains('on')){checkVer();checkYday()}});
@@ -2802,10 +2817,12 @@ let kgOpen=()=>{},kgRender=()=>{};
 if(GACHA)(()=>{
 const ov=$('kgOv');
 /* どの動画を流すか（ユーザーの希望なので変えるときは要確認）：
-   ノーマル＝通常だけ、レア＝通常65%・キツネ35%、ウルトラレア＝キツネ10%・鳳凰45%・女神45% */
-const KG_VIDP={N:[['normal',100]],R:[['normal',65],['fox',35]],U:[['fox',10],['phoenix',45],['goddess',45]]};
-const kgVid=k=>{const t=KG_VIDP[k];let r=Math.random()*t.reduce((a,x)=>a+x[1],0);for(const [v,p] of t){if((r-=p)<0)return v}return t[0][0]};
-const RLAB={N:'ノーマル',R:'レア',U:'ウルトラレア'};
+   ノーマル＝通常100、レア＝通常75・キツネ25、スーパーレア＝キツネ36・鳳凰38・女神26、
+   ウルトラレア＝鳳凰5・女神15・新しい動画（ultra）80。限定はウルトラレアと同じ */
+const KG_VIDP={N:[['normal',100]],R:[['normal',75],['fox',25]],S:[['fox',36],['phoenix',38],['goddess',26]],U:[['phoenix',5],['goddess',15],['ultra',80]]};KG_VIDP.L=KG_VIDP.U;
+const KG_VIDHAVE=['normal','fox','phoenix','goddess','ultra'];
+const kgVid=k=>{const t=(KG_VIDP[k]||KG_VIDP.N).filter(x=>KG_VIDHAVE.includes(x[0]));let r=Math.random()*t.reduce((a,x)=>a+x[1],0);for(const [v,p] of t){if((r-=p)<0)return v}return t[0][0]};
+const RLAB=KG_LAB;
 /* ガチャ専用の音楽：ふだんの音楽の6割の大きさ（ユーザーの希望）。
    ふだんの音楽と同じ鳴らし方（audio要素・volume .22）にして、曲のファイル自体をふだんの音楽より6割（-4.4dB）に合わせてある。
    iPhoneは volume が効かないが、どちらも同じ扱いなので比率は変わらない。動画の音も volume .22 でふだんの音楽と同じくらいにする */
@@ -2822,11 +2839,11 @@ function kgMusic(on){kgPlaying=on;
   if(!ac){if(!kgAud){kgAud=new Audio('gacha/bgm_gacha.mp3');kgAud.loop=true;kgAud.volume=.22}kgAud.play().catch(()=>{});return}
   const go=()=>{if(!kgPlaying||kgSrc||!kgBuf)return;const src=ac.createBufferSource(),g=ac.createGain();src.buffer=kgBuf;src.loop=true;g.gain.value=volWorks?.22:1;src.connect(g).connect(ac.destination);src.start();kgSrc=src};
   if(kgBuf)go();else if(!kgLoad)kgLoad=fetch('gacha/bgm_gacha.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>ac.decodeAudioData(b,ok,ng))).then(buf=>{kgBuf=buf;go()}).catch(()=>{kgLoad=null})}
-const RORD={N:0,R:1,U:2};
+const RORD={N:0,R:1,S:2,U:3,L:4},KG_ORD=['U','S','R','N'];
 function kgPull(n){n=KG_FREE?n:Math.min(n,S.kg.t||0);if(n<1)n=1;const items=[];let best='N';
   for(let i=0;i<n;i++){
-    const r=Math.random()*(KG_RATE.N+KG_RATE.R+KG_RATE.U);let k=r<KG_RATE.U?'U':r<KG_RATE.U+KG_RATE.R?'R':'N';
-    let pool=KG_ITEMS.filter(x=>kgRar(x.id)===k);if(!pool.length){k='N';pool=KG_ITEMS.filter(x=>kgRar(x.id)==='N')}
+    let r=Math.random()*KG_ORD.reduce((a,x)=>a+(KG_RATE[x]||0),0);let k='N';for(const x of KG_ORD){if((r-=KG_RATE[x]||0)<0){k=x;break}}
+    let pool=KG_ITEMS.filter(x=>kgRar(x.id)===k);/* その段階の物がないときは、ひとつ下の段階から */while(!pool.length&&k!=='N'){k=KG_ORD[KG_ORD.indexOf(k)+1];pool=KG_ITEMS.filter(x=>kgRar(x.id)===k)}
     const it=pool[Math.floor(Math.random()*pool.length)],first=!S.kg.own[it.id];
     /* 動画を流す前に結果を保存しておく（途中で閉じても当たりは消えない・二重にもらえない） */
     if(!KG_FREE)S.kg.t=Math.max(0,(S.kg.t||0)-1);S.kg.own[it.id]=(S.kg.own[it.id]||0)+1;
@@ -2980,11 +2997,11 @@ function setRetry(){const t=S.kg.t||0,m=kgMax();retry.hidden=!kgCan();retry.text
   retry10.hidden=m<2;retry10.textContent=`${m}回まとめて`;retry.classList.toggle('solo',retry10.hidden)}
 function showPrize(note){const p=prize;if(!p)return;const it=p.it;
   end.classList.toggle('multi',p.multi);
-  if(p.multi){const cnt={N:0,R:0,U:0};p.items.forEach(x=>cnt[x.k]++);
+  if(p.multi){const cnt={N:0,R:0,S:0,U:0,L:0};p.items.forEach(x=>cnt[x.k]++);
     root.querySelector('.kgRar').textContent=p.items.length+'回の結果';root.querySelector('.kgRar').className='kgRar '+p.k;
-    const RS={N:'ノーマル',R:'レア',U:'ウルトラ'};
+    const RS={N:'ノーマル',R:'レア',S:'スーパー',U:'ウルトラ',L:'限定'};
     root.querySelector('.kgMulti').innerHTML=[...p.items].sort((a,b)=>RORD[b.k]-RORD[a.k]).map((x,i)=>`<div class="kgTW" style="--i:${i}"><button type="button" class="kgT ${x.k}" data-t="${x.it.t}" data-n="${x.it.n}"><img src="${x.it.t==='n'?`num/${x.it.n}_5.webp`:gridThumb(x.it.n)}" alt="">${x.first?'<i class="kgTN"></i>':''}</button><span class="kgTL ${x.k}">${RS[x.k]}</span></div>`).join('');
-    root.querySelector('.kgKind').textContent=(cnt.U?`ウルトラレア ${cnt.U}　`:'')+(cnt.R?`レア ${cnt.R}　`:'')+`ノーマル ${cnt.N}`;
+    root.querySelector('.kgKind').textContent=['L','U','S','R'].filter(x=>cnt[x]).map(x=>RLAB[x]+' '+cnt[x]+'　').join('')+`ノーマル ${cnt.N}`;
     const nf=p.items.filter(x=>x.first).length;root.querySelector('.kgNew').textContent=note||(nf?`はじめての着せ替え ${nf}こ（絵を押すと大きく見られます）`:'絵を押すと大きく見られます');
     setRetry();
     $('kgLeft').textContent=kgLeftTxt();$('kgClose').disabled=false;return}
@@ -2999,7 +3016,7 @@ function showPrize(note){const p=prize;if(!p)return;const it=p.it;
   const use=root.querySelector('.kgUse'),on=it.t==='n'?S.skin.num===it.n:S.skin.grid===it.n;use.disabled=on;use.textContent=on?'使っています':'これを使う';
   $('kgLeft').textContent=kgLeftTxt();$('kgClose').disabled=false;
 }
-const veil=root.querySelector('.kgVeil'),VEIL={normal:'#2f435c',fox:'#bec3c9',phoenix:'#919aa5',goddess:'#cbc5c7'};
+const veil=root.querySelector('.kgVeil'),VEIL={normal:'#2f435c',fox:'#bec3c9',phoenix:'#919aa5',goddess:'#cbc5c7',ultra:'#555656'};
 function veilOn(){if(veil.classList.contains('on'))return;veil.style.background=VEIL[selected]||'#2f435c';veil.classList.add('on')}
 for(const v of Object.values(videos))v.addEventListener('timeupdate',()=>{if(v===currentVideo&&phase==='video'&&v.duration&&v.duration-v.currentTime<.75)veilOn()});
 function finish(v){if(v!==currentVideo||!['opening','video'].includes(phase))return;veilOn();setTimeout(()=>{if(phase==='finished')veil.classList.add('out')},900);if(kgPlaying&&kgAud&&kgAud.paused)kgAud.play().catch(()=>{});clearPlaybackTimers();phase='finished';stage.classList.add('finished');resume.hidden=true;end.setAttribute('aria-hidden','false');flash.style.opacity='0';showPrize();}
@@ -3273,7 +3290,9 @@ if(TEST){$('testSec').hidden=false;
  document.querySelectorAll('[data-v6test]').forEach(b=>b.onclick=()=>runTest(b.dataset.v6test));
 }
 /* お知らせ：新しいお知らせは、その日はじめて開いたときに1回だけ出す。あとはホームの下の「お知らせ」でいつでも見られる */
-const NOTES=[{id:'v2.2',ver:'Ver.2.2',date:'2026年12月31日 12:19 更新',items:['◎着せ替えのプレビュー実装','・数字ボタンの並べ方の選択追加','・選んだマスの色の選択追加','・入れた数字の色の選択追加','・遊ぶ画面のレイアウト変更','・入れた数字の色を見やすく変更','・タイムチャレンジの家族ランキング実装','・タイムチャレンジの「はじめから」追加'],
+const NOTES=[{id:'v2.3',ver:'Ver.2.3',date:'2027年1月1日 05:47 更新',items:['・ガチャの素材追加','・レア度追加'],
+  detail:[['・ガチャの素材追加','罫線と数字ボタンがたくさん増えました。'],['・レア度追加','新しく「スーパーレア」ができました。']]},
+  {id:'v2.2',ver:'Ver.2.2',date:'2026年12月31日 12:19 更新',items:['◎着せ替えのプレビュー実装','・数字ボタンの並べ方の選択追加','・選んだマスの色の選択追加','・入れた数字の色の選択追加','・遊ぶ画面のレイアウト変更','・入れた数字の色を見やすく変更','・タイムチャレンジの家族ランキング実装','・タイムチャレンジの「はじめから」追加'],
   detail:[['◎着せ替えのプレビュー実装','着せ替えで数字ボタンや罫線をタップすると、遊ぶ画面と同じ見え方で確かめられます。'],
    ['・数字ボタンの並べ方の選択追加','数字ボタンをタップした画面で、2列・1列、数字の間（ふつう・つめる）、1列のときの罫線の枠を選べます。'],
    ['・選んだマスの色の選択追加','罫線をタップした画面で、マスを選んだときの色を5色から選べます。盤のマスをさわって試せます。'],
