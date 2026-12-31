@@ -394,7 +394,9 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 #lyBar[hidden]{display:none}
 #lyBar button{flex:1;font:inherit;font-size:13px;font-weight:700;padding:6px 2px;border:1.5px solid var(--thin);border-radius:9px;color:var(--sub);background:transparent;min-height:34px}
 #lyBar button:disabled{opacity:.35}#lyBar button.on{background:var(--ai);border-color:var(--ai);color:#fff}
-#game.ly-down.on{display:flex;flex-direction:column;min-height:100dvh;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+#game.ly-down.on{display:flex;flex-direction:column;min-height:100dvh;padding-bottom:calc(max(8px,env(safe-area-inset-bottom)) + 3dvh)}
+/* 元に戻す・消す・メモ・ヒントは、横並びで小さめ（数字ボタンより目立たせない） */
+#game.ly-down .tools button{min-height:44px;flex-direction:row;gap:4px;font-size:15px;white-space:nowrap}#game.ly-down .tools svg{width:22px;height:22px}#game.ly-down .tools i{font-size:12px}
 #game.ly-down #board{margin-top:auto}
 #game.ly-one .pad{flex-wrap:nowrap;column-gap:0}
 #game.ly-one .pad button{flex:1 1 0;min-width:0;min-height:58px;font-size:min(8vw,34px);padding:0}
