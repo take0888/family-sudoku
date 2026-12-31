@@ -361,10 +361,10 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 #board.fude .c{border:0}
 .gridimg{position:absolute;left:-2.68%;top:-2.68%;width:105.41%;height:105.41%;pointer-events:none;z-index:1}
 .pad button:has(img){padding:0}
-#game.tight .pad button{min-height:58px}#game.tight .pad img{max-width:58px}
+:is(#game,.padReal).tight .pad button{min-height:58px}:is(#game,.padReal).tight .pad img{max-width:58px}
 #game.tight .tools button{min-height:50px;flex-direction:row;gap:4px;font-size:15px;white-space:nowrap}
 .tools span,.tools i{white-space:nowrap}#game.tight .tools svg{width:24px;height:24px}
-#game.tight2 .pad button{min-height:50px;font-size:min(9vw,38px)}#game.tight2 .pad img{max-width:50px}
+:is(#game,.padReal).tight2 .pad button{min-height:50px;font-size:min(9vw,38px)}:is(#game,.padReal).tight2 .pad img{max-width:50px}
 .pad img{width:100%;max-width:74px;height:auto;display:block;margin:auto}
 .c.g{color:light-dark(#000,#fff);font-weight:700}
 .c.h{background:var(--hl)}
@@ -398,19 +398,19 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 /* 元に戻す・消す・メモ・ヒントは、横並びで小さめ（数字ボタンより目立たせない） */
 #game.ly-down .tools button{min-height:44px;flex-direction:row;gap:4px;font-size:15px;white-space:nowrap}#game.ly-down .tools svg{width:22px;height:22px}#game.ly-down .tools i{font-size:12px}
 #game.ly-down #board{margin-top:auto}
-:is(#game,.padPrev).ly-one .pad{flex-wrap:nowrap;column-gap:0}
-:is(#game,.padPrev).ly-one .pad button{flex:1 1 0;min-width:0;min-height:58px;font-size:min(8vw,34px);padding:0}
-:is(#game,.padPrev).ly-one .pad img{max-width:100%}
+:is(#game,.padReal).ly-one .pad{flex-wrap:nowrap;column-gap:0}
+:is(#game,.padReal).ly-one .pad button{flex:1 1 0;min-width:0;min-height:58px;font-size:min(8vw,34px);padding:0}
+:is(#game,.padReal).ly-one .pad img{max-width:100%}
 #game.ly-big{padding-inline:0;overflow-x:clip}
 #game.ly-down.ly-mid #board{margin-bottom:auto}
 /* 数字の間つめる（2列のとき）：ボタンを寄せて、指の動きを小さくする */
-:is(#game,.padPrev).ly-gap:not(.ly-one) .pad{column-gap:0;row-gap:0}:is(#game,.padPrev).ly-gap:not(.ly-one) .pad button{flex:0 0 min(17%,64px);overflow:visible}/* 絵のふちどうしがちょうど触れる大きさ（ただし1.18倍まで） */
-:is(#game,.padPrev).ly-gap:not(.ly-one) .pad img{width:min(118%,calc(100% / var(--fw,1)));max-width:none;margin-left:calc((100% - min(118%,calc(100% / var(--fw,1))))/2)}
-:is(#game,.padPrev).ly-one.ly-f1 .pad,:is(#game,.padPrev).ly-one.ly-f2 .pad{margin:4px auto 0;border:2.5px solid var(--pl,var(--line));border-radius:6px;background:var(--paper);overflow:hidden;column-gap:0}
-:is(#game,.padPrev).ly-one.ly-f1 .pad button,:is(#game,.padPrev).ly-one.ly-f2 .pad button{aspect-ratio:1;min-height:0;border-radius:0;border-right:1px solid var(--pl,var(--line));overflow:hidden}
-:is(#game,.padPrev).ly-one.ly-f1 .pad button:last-child,:is(#game,.padPrev).ly-one.ly-f2 .pad button:last-child{border-right:0}
-:is(#game,.padPrev).ly-one.ly-f1 .pad img{max-width:92%}
-:is(#game,.padPrev).ly-one.ly-f2 .pad button{background:var(--fc,var(--paper))}:is(#game,.padPrev).ly-one.ly-f2 .pad img{max-width:none;width:100%;transform:scale(var(--fk,1.45)) translate(var(--fx,0),var(--fy,0))}
+:is(#game,.padReal).ly-gap:not(.ly-one) .pad{column-gap:0;row-gap:0}:is(#game,.padReal).ly-gap:not(.ly-one) .pad button{flex:0 0 min(17%,64px);overflow:visible}/* 絵のふちどうしがちょうど触れる大きさ（ただし1.18倍まで） */
+:is(#game,.padReal).ly-gap:not(.ly-one) .pad img{width:min(118%,calc(100% / var(--fw,1)));max-width:none;margin-left:calc((100% - min(118%,calc(100% / var(--fw,1))))/2)}
+:is(#game,.padReal).ly-one.ly-f1 .pad,:is(#game,.padReal).ly-one.ly-f2 .pad{margin:4px auto 0;border:2.5px solid var(--pl,var(--line));border-radius:6px;background:var(--paper);overflow:hidden;column-gap:0}
+:is(#game,.padReal).ly-one.ly-f1 .pad button,:is(#game,.padReal).ly-one.ly-f2 .pad button{aspect-ratio:1;min-height:0;border-radius:0;border-right:1px solid var(--pl,var(--line));overflow:hidden}
+:is(#game,.padReal).ly-one.ly-f1 .pad button:last-child,:is(#game,.padReal).ly-one.ly-f2 .pad button:last-child{border-right:0}
+:is(#game,.padReal).ly-one.ly-f1 .pad img{max-width:92%}
+:is(#game,.padReal).ly-one.ly-f2 .pad button{background:var(--fc,var(--paper))}:is(#game,.padReal).ly-one.ly-f2 .pad img{max-width:none;width:100%;transform:scale(var(--fk,1.45)) translate(var(--fx,0),var(--fy,0))}
 #msg{min-height:0;text-align:center;font-size:17px;color:var(--shu);margin-top:8px}
 </style>
 <section id="game" class="view">
@@ -708,8 +708,8 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 #spLy .lyRow b{font-size:15px;color:var(--sub);font-weight:700}
 #spLy .lyRow button{font:inherit;font-size:15px;font-weight:700;min-height:40px;border:1.5px solid var(--thin);border-radius:10px;background:transparent;color:var(--sub)}
 #spLy .lyRow button.on{background:var(--ai);border-color:var(--ai);color:#fff}
-#spLy .padPrev{margin:0 0 8px;height:184px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:8px 4px;border:2px solid var(--thin);border-radius:12px;background:light-dark(rgb(251 247 238/.92),rgb(29 26 22/.9))}
-#spLy .padPrev .pad button{pointer-events:none}
+#spLy .padPrev{margin:0 0 8px;height:178px;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;padding:8px 0;border:2px solid var(--thin);border-radius:12px;background:light-dark(rgb(251 247 238/.92),rgb(29 26 22/.9))}
+#spLy .padPrev .pad button{pointer-events:none}#spLy .padReal{flex:none}
 #skPrev .spPic .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;width:96%}
 #skPrev .spPic .nums img{width:100%}
 #skPrev .spPic .big5{font-size:120px;font-weight:700;color:var(--ai)}
@@ -1971,6 +1971,7 @@ function fitBoard(){
   b.style.width=size+'px';b.style.setProperty('--cell',(size/9)+'px');
   const pd=$('pad'),fr=g.classList.contains('ly-one')&&(g.classList.contains('ly-f1')||g.classList.contains('ly-f2'));
   pd.style.width=fr?size+'px':'';
+  padGeo={w:$('botP').clientWidth-8,board:size,tight:g.classList.contains('tight2')?2:g.classList.contains('tight')?1:0};try{localStorage.setItem('fs_padGeo',JSON.stringify(padGeo))}catch(e){}
 }
 addEventListener('resize',fitBoard);
 const LY_FR=['なし','そのまま','アップ'];
@@ -2521,14 +2522,16 @@ function skPreview(t,n){const ok=t==='n'?numOk(n):gridOk(n),id=n?kgId(t,n):'',rk
   $('skPrev').classList.add('on')}
 $('spNo').onclick=()=>$('skPrev').classList.remove('on');
 /* 数字ボタンの並べ方（2列・1列、間をつめる、罫線の枠）。プレイヤーが着せ替えのプレビューで選ぶ（ユーザーの希望） */
+let padGeo=null;try{padGeo=JSON.parse(localStorage.getItem('fs_padGeo')||'null')}catch(e){}
 function padLy(){return Object.assign({one:0,gap:0,frame:0},S.padLy||{})}
 function padHtml(sk){const f=sk&&NUM_FIT[sk],fs=f?` style="--fk:${f[0]};--fx:${f[1]}%;--fy:${f[2]}%;--fc:${NUM_FIT_PAPER[sk]?'var(--paper)':f[3]};--fw:${NUM_W[sk]||1}"`:'';
   return [1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}" aria-label="${n}"${fs}>${sk?`<img src="num/${sk}_${n}.webp" alt="${n}">`:n}</button>`).join('')}
 function spLyRender(sk){const box=$('spLy');$('spPic').hidden=sk!==null;if(sk===null){box.hidden=true;return}box.hidden=false;const L=padLy(),b=(k,v,txt)=>`<button data-k="${k}" data-v="${v}" class="${(+L[k]||0)===v?'on':''}">${txt}</button>`;
-  box.innerHTML=`<div class="padPrev ${L.one?'ly-one':''} ${!L.one&&L.gap?'ly-gap':''} ${L.one&&L.frame?'ly-f2':''}"><div class="pad">${padHtml(sk)}</div></div>`+
+  const G=padGeo||{w:Math.min(innerWidth,560)-16,board:Math.min(innerWidth,560)-10,tight:innerHeight<760?1:0},T=G.tight===2?'tight2':G.tight===1?'tight':'';
+  box.innerHTML=`<div class="padPrev"><div class="padReal ${T} ${L.one?'ly-one':''} ${!L.one&&L.gap?'ly-gap':''} ${L.one&&L.frame?'ly-f2':''}" style="width:${G.w}px"><div class="pad"${L.one&&L.frame?` style="width:${G.board}px"`:''}>${padHtml(sk)}</div></div></div>`+
     `<div class="lyRow"><b>並べ方</b>${b('one',0,'2列')}${b('one',1,'1列')}</div>`+
     (L.one?`<div class="lyRow"><b>罫線の枠</b>${b('frame',0,'なし')}${b('frame',1,'あり')}</div>`:`<div class="lyRow"><b>数字の間</b>${b('gap',0,'ふつう')}${b('gap',1,'つめる')}</div>`);
-  box.dataset.sk=sk}
+  box.dataset.sk=sk;requestAnimationFrame(()=>{const pv=box.querySelector('.padPrev');if(!pv)return;const r=pv.getBoundingClientRect();pv.querySelectorAll('.pad button').forEach(b=>{const q=b.getBoundingClientRect();b.style.visibility=(q.left>=r.left-1&&q.right<=r.right+1)?'':'hidden'})})}
 $('spLy').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;S.padLy=padLy();S.padLy[b.dataset.k]=+b.dataset.v;save();se('btn');spLyRender(+$('spLy').dataset.sk)};
 $('skPrev').onclick=e=>{if(e.target.id==='skPrev')$('skPrev').classList.remove('on')};
 $('optKid').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.kid=b.dataset.v==='1';save();renderSnd();se('btn');toast('変更しました')};
