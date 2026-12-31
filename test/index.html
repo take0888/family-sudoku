@@ -407,11 +407,11 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 #game.ly-one.ly-f1 .pad button,#game.ly-one.ly-f2 .pad button{aspect-ratio:1;min-height:0;border-radius:0;border-right:1px solid var(--pl,var(--line));overflow:hidden}
 #game.ly-one.ly-f1 .pad button:last-child,#game.ly-one.ly-f2 .pad button:last-child{border-right:0}
 #game.ly-one.ly-f1 .pad img{max-width:92%}
-#game.ly-one.ly-f2 .pad img{max-width:none;width:100%;transform:scale(1.45)}
+#game.ly-one.ly-f2 .pad button{background:var(--fc,var(--paper))}#game.ly-one.ly-f2 .pad img{max-width:none;width:100%;transform:scale(var(--fk,1.45)) translate(var(--fx,0),var(--fy,0))}
 #msg{min-height:0;text-align:center;font-size:17px;color:var(--shu);margin-top:8px}
 </style>
 <section id="game" class="view">
-  <div class="panel top" id="topP"><button id="gBack">‹ もどる</button><b id="lvName"></b><b id="timer">0:00</b><button id="lyTog" hidden aria-label="おためし：配置の切りかえ">配置▾</button><div id="lyBar" hidden><button data-ly="down">全体を下げる</button><button data-ly="mid">盤をまん中に</button><button data-ly="big">マス大きく</button><button data-ly="one">数字1列</button><button data-ly="gap">数字の間あける</button><button data-ly="frame">数字の枠：なし</button></div></div>
+  <div class="panel top" id="topP"><button id="gBack">‹ もどる</button><b id="lvName"></b><b id="timer">0:00</b><button id="lyTog" hidden aria-label="おためし：配置の切りかえ">配置▾</button><div id="lyBar" hidden><button data-ly="one">数字1列</button><button data-ly="gap">数字の間あける</button><button data-ly="frame">数字の枠：なし</button></div></div>
   <div id="board" role="grid" aria-label="数独の盤面"></div>
   <div class="panel bot" id="botP"><div class="tools">
     <button id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>元に戻す</button>
@@ -1965,10 +1965,15 @@ function fitBoard(){
 }
 addEventListener('resize',fitBoard);
 const LY_FR=['なし','そのまま','アップ'];
-function lyApply(){const g=$('game'),L=(TEST&&S.ly)||{};['down','mid','one','big','gap'].forEach(k=>g.classList.toggle('ly-'+k,!!L[k]));
+/* 数字ボタンを罫線の枠に入れてアップするときの、絵ごとの倍率・ずらし（%）・すき間をうめる色。
+   2026-12-31に数字の絵を調べて決めた。新しい数字ボタンを足したら、ここにも足す */
+const NUM_FIT={1:[1.308,1.04,-0.69,'#433323'],2:[1.355,1.04,-1.04,'#f4e1dd'],3:[1.875,0.0,-2.78,'#ece2db'],4:[1.355,1.39,-0.35,'#f3e9e3'],5:[1.442,0.69,-0.69,'#f4e9dd'],6:[1.607,0.0,-0.69,'#deb9a4'],7:[2.5,0.0,13.54,'#b83829'],8:[1.278,0.69,-4.17,'#a06c3f'],9:[1.48,0.35,-0.69,'#506982'],10:[1.607,1.74,0.0,'#3a2f26'],11:[1.52,0.69,0.0,'#c3a47b'],12:[1.786,1.74,0.35,'#515332'],13:[1.705,0.69,-0.69,'#e1e2ca'],14:[1.355,0.69,-1.74,'#8f8a80'],15:[1.339,0.69,-0.69,'#eedad0'],16:[1.48,1.74,0.0,'#4c453a'],17:[1.324,-0.35,-2.43,'#8a8880'],18:[1.48,1.74,0.0,'#4f3b2f'],19:[1.355,0.69,-1.74,'#8e877b'],20:[1.278,-0.35,-1.39,'#eed3b7'],21:[1.48,1.04,-1.39,'#f5cec7'],22:[1.607,0.35,-1.39,'#e7d1c4'],23:[1.461,1.04,-1.74,'#aa6b5c']};
+const NUM_FIT_PAPER={7:1,8:1};/* 形を見せる絵（扇子・木札）は、紙の色の上にのせる */
+/* 盤は上の空きのまん中・数字は下・マスは大きく、で固定（ユーザーの希望。2026-12-31） */
+function lyApply(){const g=$('game'),L=(TEST&&S.ly)||{};g.classList.add('ly-down','ly-mid','ly-big');['one','gap'].forEach(k=>g.classList.toggle('ly-'+k,!!L[k]));
   g.classList.toggle('ly-f1',L.frame===1);g.classList.toggle('ly-f2',L.frame===2);
   $('lyTog').hidden=!TEST;$('lyBar').querySelectorAll('button').forEach(b=>{const k=b.dataset.ly;b.classList.toggle('on',k==='frame'?!!L.frame:!!L[k]);
-    if(k==='frame'){b.textContent='数字の枠：'+LY_FR[L.frame||0]+(L.one?'':'（1列のとき）')}if(k==='mid')b.textContent='盤をまん中に'+(L.down?'':'（下げたとき）')})}
+    if(k==='frame'){b.textContent='数字の枠：'+LY_FR[L.frame||0]+(L.one?'':'（1列のとき）')}})}
 $('lyTog').onclick=()=>{$('lyBar').hidden=!$('lyBar').hidden};
 $('lyBar').onclick=e=>{const b=e.target.closest('button[data-ly]');if(!b||b.disabled)return;S.ly=S.ly||{};const k=b.dataset.ly;if(k==='frame')S.ly.frame=((S.ly.frame||0)+1)%3;else S.ly[k]=!S.ly[k];save();lyApply();fitBoard()};
 async function openGame(){lyApply();
@@ -1988,7 +1993,8 @@ async function openGame(){lyApply();
   {const m=gridM(S.skin.grid),o=(-m/(1-2*m)*100).toFixed(3)+'%',z=(100/(1-2*m)).toFixed(3)+'%';
   $('board').innerHTML=Array.from({length:81},(_,i)=>`<div class="c" data-i="${i}" role="gridcell"></div>`).join('')+(GRID_IMG[S.skin.grid]?`<img class="gridimg" src="${GRID_IMG[S.skin.grid]}" alt=""${GRID_M[S.skin.grid]?` style="left:${o};top:${o};width:${z};height:${z}"`:''}>`:'')}
 
-  $('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}" aria-label="${n}">${sk?`<img src="num/${sk}_${n}.webp" alt="${n}">`:n}</button>`).join('');
+  {const f=sk&&NUM_FIT[sk],fs=f?` style="--fk:${f[0]};--fx:${f[1]}%;--fy:${f[2]}%;--fc:${NUM_FIT_PAPER[sk]?'var(--paper)':f[3]}"`:'';
+  $('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}" aria-label="${n}"${fs}>${sk?`<img src="num/${sk}_${n}.webp" alt="${n}">`:n}</button>`).join('')}
   renderBoard();show('game');fitBoard();
 }
 function renderBoard(){
