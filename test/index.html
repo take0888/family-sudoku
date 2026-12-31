@@ -352,7 +352,9 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 #lvName{font-size:20px;font-weight:700}
 #timer{font-size:22px;font-variant-numeric:tabular-nums;font-weight:700}
 #board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));width:100%;margin:0 auto;aspect-ratio:1;background:var(--paper);border:3px solid var(--line);border-radius:6px;overflow:hidden;user-select:none}
-.c{position:relative;display:grid;place-items:center;line-height:1;overflow:hidden;border-right:1px solid var(--thin);border-bottom:1px solid var(--thin);font-size:calc(var(--cell,40px)*.74);font-weight:700;color:var(--ai)}
+.c{position:relative;display:grid;place-items:center;line-height:1;overflow:hidden;border-right:1px solid var(--thin);border-bottom:1px solid var(--thin);font-size:calc(var(--cell,40px)*.74);font-weight:700;color:var(--you)}
+/* 自分で入れた数字は、最初からある黒い数字とはっきり分かる青（ユーザーの指摘：前の紺色は黒と見分けにくかった） */
+:root{--you:light-dark(#1d6fe0,#7fb2f5)}
 .c:nth-child(9n){border-right:0}
 .c:nth-child(9n+3),.c:nth-child(9n+6){border-right:2.5px solid var(--line)}
 .c:nth-child(n+19):nth-child(-n+27),.c:nth-child(n+46):nth-child(-n+54){border-bottom:2.5px solid var(--line)}
@@ -2555,7 +2557,7 @@ const PV_SOL='534678912672195348198342567859761423426853791713924856961537284287
 const PV_G=i=>((i*37)%7)<4,PV_U=i=>!PV_G(i)&&((i*11)%5)===0;
 let pvSel=40;
 function spGrRender(n){const box=$('spGr');if(n===null){box.hidden=true;return}$('spPic').hidden=true;box.hidden=false;box.dataset.n=n;
-  const img=GRID_IMG[n],m=img?gridM(n):0,W=Math.min(box.clientWidth||300,330),B=img?W*(1-2*m):W-6,o=(-m/(1-2*m)*100).toFixed(3)+'%',z=(100/(1-2*m)).toFixed(3)+'%',gc=GRID_COLOR[n];
+  const img=GRID_IMG[n],m=img?gridM(n):0,W=Math.min(300,innerWidth-90),B=img?W*(1-2*m):W-6,o=(-m/(1-2*m)*100).toFixed(3)+'%',z=(100/(1-2*m)).toFixed(3)+'%',gc=GRID_COLOR[n];
   box.innerHTML=`<div class="grPrev"><div class="pvBoard ${img?'img':'plain'}" style="${gc?`--line:${gc};--thin:${gc}88;`:''}--cell:${B/9}px;width:${B}px;height:${B}px">`+
     Array.from({length:81},(_,i)=>`<div class="c" data-i="${i}"></div>`).join('')+
     (img?`<img class="gridimg" src="${img}" alt=""${GRID_M[n]?` style="left:${o};top:${o};width:${z};height:${z}"`:''}>`:'')+`</div></div>`+
@@ -2564,7 +2566,7 @@ function spGrRender(n){const box=$('spGr');if(n===null){box.hidden=true;return}$
 function pvPaint(pb){const cells=pb.querySelectorAll('.c'),sv=+PV_SOL[pvSel]&&(PV_G(pvSel)||PV_U(pvSel))?+PV_SOL[pvSel]:0;
   cells.forEach((e,i)=>{const show=PV_G(i)||PV_U(i),v=show?+PV_SOL[i]:0;let c='c'+(PV_G(i)?' g':'');
     if(i===pvSel)c+=' s';else if(sv&&v===sv)c+=' same';else if(R(i)===R(pvSel)||C(i)===C(pvSel)||B(i)===B(pvSel))c+=' h';
-    e.className=c;e.textContent=v||'';e.style.color=PV_U(i)?'var(--ai)':''})}
+    e.className=c;e.textContent=v||'';e.style.color=''})}
 $('spGr').onclick=e=>{const cc=e.target.closest('.pvBoard .c');if(cc){pvSel=+cc.dataset.i;pvPaint(cc.parentElement);return}const b=e.target.closest('button[data-c]');if(!b)return;S.selCol=+b.dataset.c;save();se('btn');spGrRender(+$('spGr').dataset.n)};
 $('spLy').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;S.padLy=padLy();S.padLy[b.dataset.k]=+b.dataset.v;save();se('btn');spLyRender(+$('spLy').dataset.sk)};
 $('skPrev').onclick=e=>{if(e.target.id==='skPrev')$('skPrev').classList.remove('on')};
