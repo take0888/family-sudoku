@@ -388,7 +388,10 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 .pad button:active{background:var(--hl)}
 .pad button.done{opacity:.3}
 /* おためし版だけ：遊びながら配置を切りかえる（どれにするか決まったら、決まったものだけ残す） */
-#lyBar{grid-column:1/-1;display:flex;gap:6px;align-items:center;padding:4px 0 6px;font-size:13px;color:var(--sub)}
+#topP{position:relative}
+#lyTog{position:absolute;left:50%;transform:translateX(-50%);bottom:-2px;font:inherit;font-size:11px;font-weight:700;color:var(--sub);background:transparent;border:0;padding:0 8px;min-height:18px;line-height:18px;z-index:2}
+#lyBar{position:absolute;left:4px;right:4px;top:calc(100% + 4px);z-index:60;display:flex;gap:6px;align-items:center;padding:8px;font-size:13px;color:var(--sub);background:light-dark(rgb(251 247 238/.97),rgb(29 26 22/.97));border-radius:12px;box-shadow:0 4px 16px #0004}
+#lyBar[hidden]{display:none}
 #lyBar button{flex:1;font:inherit;font-size:13px;font-weight:700;padding:6px 2px;border:1.5px solid var(--thin);border-radius:9px;color:var(--sub);background:transparent;min-height:34px}
 #lyBar button.on{background:var(--ai);border-color:var(--ai);color:#fff}
 #game.ly-down.on{display:flex;flex-direction:column;min-height:100dvh;padding-bottom:max(6px,env(safe-area-inset-bottom))}
@@ -400,7 +403,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 #msg{min-height:0;text-align:center;font-size:17px;color:var(--shu);margin-top:8px}
 </style>
 <section id="game" class="view">
-  <div class="panel top" id="topP"><button id="gBack">‹ もどる</button><b id="lvName"></b><b id="timer">0:00</b><div id="lyBar" hidden><span>おためし：</span><button data-ly="down">全体を下げる</button><button data-ly="one">数字1列</button><button data-ly="big">マス大きく</button></div></div>
+  <div class="panel top" id="topP"><button id="gBack">‹ もどる</button><b id="lvName"></b><b id="timer">0:00</b><button id="lyTog" hidden aria-label="おためし：配置の切りかえ">配置▾</button><div id="lyBar" hidden><span>おためし：</span><button data-ly="down">全体を下げる</button><button data-ly="one">数字1列</button><button data-ly="big">マス大きく</button></div></div>
   <div id="board" role="grid" aria-label="数独の盤面"></div>
   <div class="panel bot" id="botP"><div class="tools">
     <button id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>元に戻す</button>
@@ -1952,7 +1955,8 @@ function fitBoard(){
 }
 addEventListener('resize',fitBoard);
 function lyApply(){const g=$('game'),L=(TEST&&S.ly)||{};['down','one','big'].forEach(k=>g.classList.toggle('ly-'+k,!!L[k]));
-  $('lyBar').hidden=!TEST;$('lyBar').querySelectorAll('button').forEach(b=>b.classList.toggle('on',!!L[b.dataset.ly]))}
+  $('lyTog').hidden=!TEST;$('lyBar').querySelectorAll('button').forEach(b=>b.classList.toggle('on',!!L[b.dataset.ly]))}
+$('lyTog').onclick=()=>{$('lyBar').hidden=!$('lyBar').hidden};
 $('lyBar').onclick=e=>{const b=e.target.closest('button[data-ly]');if(!b)return;S.ly=S.ly||{};S.ly[b.dataset.ly]=!S.ly[b.dataset.ly];save();lyApply();fitBoard()};
 async function openGame(){lyApply();
   if(!S.cur.bg)S.cur.bg=pickBg(0);
