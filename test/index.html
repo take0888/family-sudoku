@@ -398,19 +398,19 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 /* 元に戻す・消す・メモ・ヒントは、横並びで小さめ（数字ボタンより目立たせない） */
 #game.ly-down .tools button{min-height:44px;flex-direction:row;gap:4px;font-size:15px;white-space:nowrap}#game.ly-down .tools svg{width:22px;height:22px}#game.ly-down .tools i{font-size:12px}
 #game.ly-down #board{margin-top:auto}
-#game.ly-one .pad{flex-wrap:nowrap;column-gap:0}
-#game.ly-one .pad button{flex:1 1 0;min-width:0;min-height:58px;font-size:min(8vw,34px);padding:0}
-#game.ly-one .pad img{max-width:100%}
+:is(#game,.padPrev).ly-one .pad{flex-wrap:nowrap;column-gap:0}
+:is(#game,.padPrev).ly-one .pad button{flex:1 1 0;min-width:0;min-height:58px;font-size:min(8vw,34px);padding:0}
+:is(#game,.padPrev).ly-one .pad img{max-width:100%}
 #game.ly-big{padding-inline:0;overflow-x:clip}
 #game.ly-down.ly-mid #board{margin-bottom:auto}
 /* 数字の間つめる（2列のとき）：ボタンを寄せて、指の動きを小さくする */
-#game.ly-gap:not(.ly-one) .pad{column-gap:0;row-gap:0}#game.ly-gap:not(.ly-one) .pad button{flex:0 0 min(17%,64px);overflow:visible}/* 絵のふちどうしがちょうど触れる大きさ（ただし1.18倍まで） */
-#game.ly-gap:not(.ly-one) .pad img{width:min(118%,calc(100% / var(--fw,1)));max-width:none;margin-left:calc((100% - min(118%,calc(100% / var(--fw,1))))/2)}
-#game.ly-one.ly-f1 .pad,#game.ly-one.ly-f2 .pad{margin:4px auto 0;border:2.5px solid var(--pl,var(--line));border-radius:6px;background:var(--paper);overflow:hidden;column-gap:0}
-#game.ly-one.ly-f1 .pad button,#game.ly-one.ly-f2 .pad button{aspect-ratio:1;min-height:0;border-radius:0;border-right:1px solid var(--pl,var(--line));overflow:hidden}
-#game.ly-one.ly-f1 .pad button:last-child,#game.ly-one.ly-f2 .pad button:last-child{border-right:0}
-#game.ly-one.ly-f1 .pad img{max-width:92%}
-#game.ly-one.ly-f2 .pad button{background:var(--fc,var(--paper))}#game.ly-one.ly-f2 .pad img{max-width:none;width:100%;transform:scale(var(--fk,1.45)) translate(var(--fx,0),var(--fy,0))}
+:is(#game,.padPrev).ly-gap:not(.ly-one) .pad{column-gap:0;row-gap:0}:is(#game,.padPrev).ly-gap:not(.ly-one) .pad button{flex:0 0 min(17%,64px);overflow:visible}/* 絵のふちどうしがちょうど触れる大きさ（ただし1.18倍まで） */
+:is(#game,.padPrev).ly-gap:not(.ly-one) .pad img{width:min(118%,calc(100% / var(--fw,1)));max-width:none;margin-left:calc((100% - min(118%,calc(100% / var(--fw,1))))/2)}
+:is(#game,.padPrev).ly-one.ly-f1 .pad,:is(#game,.padPrev).ly-one.ly-f2 .pad{margin:4px auto 0;border:2.5px solid var(--pl,var(--line));border-radius:6px;background:var(--paper);overflow:hidden;column-gap:0}
+:is(#game,.padPrev).ly-one.ly-f1 .pad button,:is(#game,.padPrev).ly-one.ly-f2 .pad button{aspect-ratio:1;min-height:0;border-radius:0;border-right:1px solid var(--pl,var(--line));overflow:hidden}
+:is(#game,.padPrev).ly-one.ly-f1 .pad button:last-child,:is(#game,.padPrev).ly-one.ly-f2 .pad button:last-child{border-right:0}
+:is(#game,.padPrev).ly-one.ly-f1 .pad img{max-width:92%}
+:is(#game,.padPrev).ly-one.ly-f2 .pad button{background:var(--fc,var(--paper))}:is(#game,.padPrev).ly-one.ly-f2 .pad img{max-width:none;width:100%;transform:scale(var(--fk,1.45)) translate(var(--fx,0),var(--fy,0))}
 #msg{min-height:0;text-align:center;font-size:17px;color:var(--shu);margin-top:8px}
 </style>
 <section id="game" class="view">
@@ -704,6 +704,12 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 #skPrev .spPic{width:100%;aspect-ratio:1;background:var(--paper);border:2px solid var(--thin);border-radius:12px;display:grid;place-items:center;overflow:hidden}
 #skPrev .spPic img.g{width:100%;height:100%;object-fit:contain}
 #skPrev .spPic.n{aspect-ratio:auto;padding:18px 8px}
+#spLy{margin:4px 0 10px}#spLy .lyRow{display:grid;grid-template-columns:5.5em 1fr 1fr;gap:6px;align-items:center;margin-top:6px;font-size:15px}
+#spLy .lyRow b{font-size:15px;color:var(--sub);font-weight:700}
+#spLy .lyRow button{font:inherit;font-size:15px;font-weight:700;min-height:40px;border:1.5px solid var(--thin);border-radius:10px;background:transparent;color:var(--sub)}
+#spLy .lyRow button.on{background:var(--ai);border-color:var(--ai);color:#fff}
+#spLy .padPrev{margin-top:10px;padding:8px 4px;border:2px solid var(--thin);border-radius:12px;background:light-dark(rgb(251 247 238/.92),rgb(29 26 22/.9))}
+#spLy .padPrev .pad button{pointer-events:none}
 #skPrev .spPic .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;width:96%}
 #skPrev .spPic .nums img{width:100%}
 #skPrev .spPic .big5{font-size:120px;font-weight:700;color:var(--ai)}
@@ -779,7 +785,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
     <div id="ptHistory" class="pt-history" tabindex="0" aria-label="これまでのぴったり率"></div>
   </div>
 </div></div>
-<div class="ov" id="skPrev"><div class="box"><div class="spT" id="spT"></div><div class="spPic" id="spPic"></div><p class="spN" id="spN"></p><div class="row2"><button class="btn" id="spNo">もどる</button><button class="btn main" id="spYes">着せ替える</button></div></div></div>
+<div class="ov" id="skPrev"><div class="box"><div class="spT" id="spT"></div><div class="spPic" id="spPic"></div><p class="spN" id="spN"></p><div id="spLy" hidden></div><div class="row2"><button class="btn" id="spNo">もどる</button><button class="btn main" id="spYes">着せ替える</button></div></div></div>
 <div class="ov" id="ntOv"><div class="box ntBox"><div class="ntBody" id="ntBody"></div><button class="btn main" id="ntOk" style="width:100%;margin-top:14px">とじる</button></div></div>
 <div class="ov" id="ydOv" role="dialog" aria-modal="true" aria-labelledby="ydT">
   <div class="box yd-sheet" tabindex="-1">
@@ -1975,9 +1981,9 @@ const NUM_FIT_PAPER={7:1,8:1};
 /* 数字ボタンの絵の、横はばの中で実際に絵がある割合（数字の間つめるとき、絵どうしが重ならないように使う） */
 const NUM_W={1:1.0,2:1.0,3:1.0,4:1.0,5:1.0,6:0.958,7:0.965,8:0.688,9:0.972,10:0.972,11:0.965,12:0.889,13:0.868,14:0.972,15:0.958,16:0.972,17:0.972,18:0.972,19:0.972,20:0.972,21:0.972,22:0.965,23:0.965};/* 形を見せる絵（扇子・木札）は、紙の色の上にのせる */
 /* 盤は上の空きのまん中・数字は下・マスは大きく、で固定（ユーザーの希望。2026-12-31） */
-function lyApply(){const g=$('game'),L=(TEST&&S.ly)||{};g.classList.add('ly-down','ly-mid','ly-big');['one','gap'].forEach(k=>g.classList.toggle('ly-'+k,!!L[k]));
-  g.classList.toggle('ly-f1',L.frame===1);g.classList.toggle('ly-f2',L.frame===2);
-  $('lyTog').hidden=!TEST;$('lyBar').querySelectorAll('button').forEach(b=>{const k=b.dataset.ly;b.classList.toggle('on',k==='frame'?!!L.frame:!!L[k]);
+function lyApply(){const g=$('game'),L=padLy();g.classList.add('ly-down','ly-mid','ly-big');g.classList.toggle('ly-one',!!L.one);g.classList.toggle('ly-gap',!L.one&&!!L.gap);
+  g.classList.toggle('ly-f1',false);g.classList.toggle('ly-f2',!!L.one&&!!L.frame);
+  $('lyTog').hidden=true;$('lyBar').querySelectorAll('button').forEach(b=>{const k=b.dataset.ly;b.classList.toggle('on',k==='frame'?!!L.frame:!!L[k]);
     if(k==='frame'){b.textContent='数字の枠：'+LY_FR[L.frame||0]+(L.one?'':'（1列のとき）')}})}
 $('lyTog').onclick=()=>{$('lyBar').hidden=!$('lyBar').hidden};
 $('lyBar').onclick=e=>{const b=e.target.closest('button[data-ly]');if(!b||b.disabled)return;S.ly=S.ly||{};const k=b.dataset.ly;if(k==='frame')S.ly.frame=((S.ly.frame||0)+1)%3;else S.ly[k]=!S.ly[k];save();lyApply();fitBoard()};
@@ -1998,8 +2004,7 @@ async function openGame(){lyApply();
   {const m=gridM(S.skin.grid),o=(-m/(1-2*m)*100).toFixed(3)+'%',z=(100/(1-2*m)).toFixed(3)+'%';
   $('board').innerHTML=Array.from({length:81},(_,i)=>`<div class="c" data-i="${i}" role="gridcell"></div>`).join('')+(GRID_IMG[S.skin.grid]?`<img class="gridimg" src="${GRID_IMG[S.skin.grid]}" alt=""${GRID_M[S.skin.grid]?` style="left:${o};top:${o};width:${z};height:${z}"`:''}>`:'')}
 
-  {const f=sk&&NUM_FIT[sk],fs=f?` style="--fk:${f[0]};--fx:${f[1]}%;--fy:${f[2]}%;--fc:${NUM_FIT_PAPER[sk]?'var(--paper)':f[3]};--fw:${NUM_W[sk]||1}"`:'';
-  $('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}" aria-label="${n}"${fs}>${sk?`<img src="num/${sk}_${n}.webp" alt="${n}">`:n}</button>`).join('')}
+  $('pad').innerHTML=padHtml(sk);
   renderBoard();show('game');fitBoard();
 }
 function renderBoard(){
@@ -2512,8 +2517,19 @@ function skPreview(t,n){const ok=t==='n'?numOk(n):gridOk(n),id=n?kgId(t,n):'',rk
   $('spN').textContent=!ok?'🔒 ガチャで当たると使えます':on?'いま使っています':c>1?`${c}こ持っています`:'';
   $('spYes').hidden=!ok||on;
   $('spYes').onclick=()=>{if(t==='n')S.skin.num=n;else S.skin.grid=n;save();$('skPrev').classList.remove('on');renderSkin();preloadAll();toast('着せ替えました')};
+  spLyRender(t==='n'&&ok?n:null);
   $('skPrev').classList.add('on')}
 $('spNo').onclick=()=>$('skPrev').classList.remove('on');
+/* 数字ボタンの並べ方（2列・1列、間をつめる、罫線の枠）。プレイヤーが着せ替えのプレビューで選ぶ（ユーザーの希望） */
+function padLy(){return Object.assign({one:0,gap:0,frame:0},S.padLy||{})}
+function padHtml(sk){const f=sk&&NUM_FIT[sk],fs=f?` style="--fk:${f[0]};--fx:${f[1]}%;--fy:${f[2]}%;--fc:${NUM_FIT_PAPER[sk]?'var(--paper)':f[3]};--fw:${NUM_W[sk]||1}"`:'';
+  return [1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}" aria-label="${n}"${fs}>${sk?`<img src="num/${sk}_${n}.webp" alt="${n}">`:n}</button>`).join('')}
+function spLyRender(sk){const box=$('spLy');if(sk===null){box.hidden=true;return}box.hidden=false;const L=padLy(),b=(k,v,txt)=>`<button data-k="${k}" data-v="${v}" class="${(+L[k]||0)===v?'on':''}">${txt}</button>`;
+  box.innerHTML=`<div class="lyRow"><b>並べ方</b>${b('one',0,'2列')}${b('one',1,'1列')}</div>`+
+    (L.one?`<div class="lyRow"><b>罫線の枠</b>${b('frame',0,'なし')}${b('frame',1,'あり')}</div>`:`<div class="lyRow"><b>数字の間</b>${b('gap',0,'ふつう')}${b('gap',1,'つめる')}</div>`)+
+    `<div class="padPrev ${L.one?'ly-one':''} ${L.gap?'ly-gap':''} ${L.one&&L.frame?'ly-f2':''}"><div class="pad">${padHtml(sk)}</div></div>`;
+  box.dataset.sk=sk}
+$('spLy').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;S.padLy=padLy();S.padLy[b.dataset.k]=+b.dataset.v;save();se('btn');spLyRender(+$('spLy').dataset.sk)};
 $('skPrev').onclick=e=>{if(e.target.id==='skPrev')$('skPrev').classList.remove('on')};
 $('optKid').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.kid=b.dataset.v==='1';save();renderSnd();se('btn');toast('変更しました')};
 $('optBgm').onclick=$('optSe').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.snd[b.dataset.k]=b.dataset.v==='1';save();renderSnd();bgmUpdate();se('btn');toast('変更しました')};
