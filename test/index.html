@@ -387,10 +387,20 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 .pad button{flex:0 0 20%;min-height:74px;font-size:min(11vw,46px);font-weight:700;color:var(--ai);border-radius:10px}
 .pad button:active{background:var(--hl)}
 .pad button.done{opacity:.3}
+/* おためし版だけ：遊びながら配置を切りかえる（どれにするか決まったら、決まったものだけ残す） */
+#lyBar{grid-column:1/-1;display:flex;gap:6px;align-items:center;padding:4px 0 6px;font-size:13px;color:var(--sub)}
+#lyBar button{flex:1;font:inherit;font-size:13px;font-weight:700;padding:6px 2px;border:1.5px solid var(--thin);border-radius:9px;color:var(--sub);background:transparent;min-height:34px}
+#lyBar button.on{background:var(--ai);border-color:var(--ai);color:#fff}
+#game.ly-down.on{display:flex;flex-direction:column;min-height:100dvh;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+#game.ly-down #board{margin-top:auto}
+#game.ly-one .pad{flex-wrap:nowrap;column-gap:0}
+#game.ly-one .pad button{flex:1 1 0;min-width:0;min-height:58px;font-size:min(8vw,34px);padding:0}
+#game.ly-one .pad img{max-width:100%}
+#game.ly-big{padding-inline:0;overflow-x:clip}
 #msg{min-height:0;text-align:center;font-size:17px;color:var(--shu);margin-top:8px}
 </style>
 <section id="game" class="view">
-  <div class="panel top" id="topP"><button id="gBack">‹ もどる</button><b id="lvName"></b><b id="timer">0:00</b></div>
+  <div class="panel top" id="topP"><button id="gBack">‹ もどる</button><b id="lvName"></b><b id="timer">0:00</b><div id="lyBar" hidden><span>おためし：</span><button data-ly="down">全体を下げる</button><button data-ly="one">数字1列</button><button data-ly="big">マス大きく</button></div></div>
   <div id="board" role="grid" aria-label="数独の盤面"></div>
   <div class="panel bot" id="botP"><div class="tools">
     <button id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>元に戻す</button>
@@ -1932,7 +1942,7 @@ function loadImgs(urls){
 function fitBoard(){
   const g=$('game');if(!g.classList.contains('on'))return;
   const b=$('board'),fude=b.classList.contains('fude');
-  const w=g.clientWidth-8,want=w*(fude?(1-2*gridM(S.skin.grid))-.004:1);
+  const big=g.classList.contains('ly-big'),w=g.clientWidth-(big?0:8),want=w*(fude?(1-2*gridM(S.skin.grid)*(big?.35:1))-.004:1);
   const av=()=>innerHeight-$('topP').offsetHeight-$('botP').offsetHeight-8-8-8-6;
   g.classList.remove('tight','tight2');
   if(av()<want*.94)g.classList.add('tight');
@@ -1941,7 +1951,10 @@ function fitBoard(){
   b.style.width=size+'px';b.style.setProperty('--cell',(size/9)+'px');
 }
 addEventListener('resize',fitBoard);
-async function openGame(){
+function lyApply(){const g=$('game'),L=(TEST&&S.ly)||{};['down','one','big'].forEach(k=>g.classList.toggle('ly-'+k,!!L[k]));
+  $('lyBar').hidden=!TEST;$('lyBar').querySelectorAll('button').forEach(b=>b.classList.toggle('on',!!L[b.dataset.ly]))}
+$('lyBar').onclick=e=>{const b=e.target.closest('button[data-ly]');if(!b)return;S.ly=S.ly||{};S.ly[b.dataset.ly]=!S.ly[b.dataset.ly];save();lyApply();fitBoard()};
+async function openGame(){lyApply();
   if(!S.cur.bg)S.cur.bg=pickBg(0);
   if(!numOk(S.skin.num))S.skin.num=0;if(!gridOk(S.skin.grid))S.skin.grid=0;
   const sk=S.skin.num,urls=[bgUrl(S.cur.bg)];
@@ -2372,7 +2385,7 @@ let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.ad
 /* ---- 音 ---- */
 let ac=null,bgm=null,master=null,kgOn=false;
 /* おためし版だけ：音の状態を画面の下に出す（iPhoneで音が鳴らない原因さがし用。原因がわかったら消す） */
-function dbg(m){if(!TEST)return;let b=document.getElementById('dbgAu');if(!b){b=document.createElement('div');b.id='dbgAu';b.style.cssText='position:fixed;left:4px;right:4px;bottom:4px;z-index:99999;background:#000c;color:#fff;font:12px/1.35 monospace;padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre-wrap;max-height:40vh;overflow:hidden';document.body.appendChild(b);dbg.l=[]}
+function dbg(m){return;/* 原因がわかった（iPhoneの音が止まったまま）ので表示しない */if(!TEST)return;let b=document.getElementById('dbgAu');if(!b){b=document.createElement('div');b.id='dbgAu';b.style.cssText='position:fixed;left:4px;right:4px;bottom:4px;z-index:99999;background:#000c;color:#fff;font:12px/1.35 monospace;padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre-wrap;max-height:40vh;overflow:hidden';document.body.appendChild(b);dbg.l=[]}
   const t=new Date();dbg.l.push(t.getMinutes()+':'+String(t.getSeconds()).padStart(2,'0')+' '+m);if(dbg.l.length>14)dbg.l.shift();b.textContent=dbg.l.join('\n')}
 function audioStart(){
   /* iPhoneは「音を消す」スイッチが入っていると Web Audio の効果音が鳴らないので、音楽と同じ扱いにする */
