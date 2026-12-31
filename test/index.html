@@ -1855,19 +1855,19 @@ const nwSet=k=>new Set(NEWMARK&&S.seen?NW[k]().map(String):[]);
    fix：毎日かならず出るもの。rnd：毎日この中からRND_N個を一人ずつ別に選んで出す */
 const MS={
   fix:[
-    {id:'e3',name:'やさしいを3問解く',n:3,coin:3,f:t=>t.by.e},
-    {id:'n3',name:'ふつうを3問解く',n:3,coin:6,f:t=>t.by.n},
-    {id:'h3',name:'むずかしいを3問解く',n:3,coin:9,f:t=>t.by.h},
-    {id:'x3',name:'たつじんを3問解く',n:3,coin:12,f:t=>t.by.x},
-    {id:'ta3',name:'今日のタイムアタックを3問クリア',n:3,coin:3,f:t=>t.ta}],
+    {id:'e3',name:n=>'やさしいを'+n+'問解く',n:3,coin:3,f:t=>t.by.e},
+    {id:'n3',name:n=>'ふつうを'+n+'問解く',n:3,coin:6,f:t=>t.by.n},
+    {id:'h3',name:n=>'むずかしいを'+n+'問解く',n:3,coin:9,f:t=>t.by.h},
+    {id:'x3',name:n=>'たつじんを'+n+'問解く',n:3,coin:12,f:t=>t.by.x},
+    {id:'ta3',name:n=>'今日のタイムアタックを'+n+'問クリア',n:3,coin:3,f:t=>t.ta}],
   rnd:[
-    {id:'nh1',name:'ヒントなしで1問解く',n:1,coin:1,f:t=>t.noHint},
-    {id:'pt90',name:'ぴったり率90%以上でハンコを押す',n:1,coin:1,f:t=>t.pt90},
-    {id:'ch1',name:'タイムチャレンジに1回挑戦する',n:1,coin:1,f:t=>t.ch},
-    {id:'lv2',name:'2つの難易度を解く',n:2,coin:1,f:t=>t.lvN},
-    {id:'x1',name:'たつじんを1問解く',n:1,coin:1,f:t=>t.by.x},
-    {id:'g1',name:'ガチャを1回引く',n:1,coin:1,f:t=>t.gacha}],
-  RND_N:2};
+    {id:'nh1',name:n=>'ヒントなしで'+n+'問解く',n:1,coin:1,f:t=>t.noHint},
+    {id:'pt90',name:n=>'ぴったり率'+MS.PT+'%以上でハンコを押す'+(n>1?'（'+n+'回）':''),n:1,coin:1,f:t=>t.pt90},
+    {id:'ch1',name:n=>'タイムチャレンジに'+n+'回挑戦する',n:1,coin:1,f:t=>t.ch},
+    {id:'lv2',name:n=>n+'つの難易度を解く',n:2,coin:1,f:t=>t.lvN},
+    {id:'x1',name:n=>'たつじんを'+n+'問解く',n:1,coin:1,f:t=>t.by.x},
+    {id:'g1',name:n=>'ガチャを'+n+'回引く',n:1,coin:1,f:t=>t.gacha}],
+  RND_N:2,PT:90};
 const ptRate=a=>Math.floor(Math.max(0,(1-Math.abs(a)/120)*100)*10)/10;
 function msStat(){const d=today(),hs=S.hist.filter(h=>h.d===d),by={e:0,n:0,h:0,x:0};
   for(const h of hs)if(by[h.lv]!==undefined)by[h.lv]++;
@@ -1875,14 +1875,14 @@ function msStat(){const d=today(),hs=S.hist.filter(h=>h.d===d),by={e:0,n:0,h:0,x
   return{by,lvN:Object.values(by).filter(v=>v>0).length,
     ta:[1,2,3].filter(n=>S.daily[d+':ta'+n]!==undefined).length,
     noHint:hs.filter(h=>h.hn===0).length+chDayN('nh'),
-    pt90:hs.filter(h=>(h.angs||[]).some(a=>ptRate(a)>=90)).length,
+    pt90:hs.filter(h=>(h.angs||[]).some(a=>ptRate(a)>=MS.PT)).length,
     ch:chDayN('n'),
     gacha:((S.kg&&S.kg.log)||[]).filter(x=>dOf(x.at)===d).length}}
 function msToday(){const d=today();
   if(!S.ms||S.ms.d!==d){const R0=seeded('ms:'+(S.pid||S.msSeed||(S.msSeed=String(Math.random()).slice(2)))+':'+d),pool=MS.rnd.map(m=>m.id);
     for(let i=pool.length-1;i>0;i--){const j=Math.floor(R0()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
     S.ms={d,rnd:pool.slice(0,MS.RND_N),got:{}};save()}
-  const t=msStat(),mk=m=>({...m,cur:Math.min(m.n,m.f(t)||0),got:!!S.ms.got[m.id]});
+  const t=msStat(),mk=m=>({...m,name:typeof m.name==='function'?m.name(m.n):m.name,cur:Math.min(m.n,m.f(t)||0),got:!!S.ms.got[m.id]});
   return{fix:MS.fix.map(mk),rnd:S.ms.rnd.map(id=>MS.rnd.find(m=>m.id===id)).filter(Boolean).map(mk)}}
 const msAll=()=>{const m=msToday();return m.fix.concat(m.rnd)};
 const msReady=()=>msAll().filter(m=>m.cur>=m.n&&!m.got);
@@ -3286,7 +3286,16 @@ if(TEST){$('testSec').hidden=false;
  document.querySelectorAll('[data-v6test]').forEach(b=>b.onclick=()=>runTest(b.dataset.v6test));
 }
 /* お知らせ：新しいお知らせは、その日はじめて開いたときに1回だけ出す。あとはホームの下の「お知らせ」でいつでも見られる */
-const NOTES=[{id:'v2.1',ver:'Ver.2.1',date:'2026年12月31日 4:06 更新',items:['◎コインGETミッション実装','◎タイムチャレンジ実装','◎名刺実装','・ランキングの印実装','・称号調整','・早解き称号の基準変更','・「ふつうに遊ぶ」を「トレーニング」に変更','・背景の拡大表示追加','・ガチャのスキップ追加','・称号の赤い点が消えない不具合を修正'],
+const NOTES=[{id:'v2.2',ver:'Ver.2.2',date:'2026年12月31日 12:19 更新',items:['◎着せ替えのプレビュー実装','・数字ボタンの並べ方の選択追加','・選んだマスの色の選択追加','・入れた数字の色の選択追加','・遊ぶ画面のレイアウト変更','・入れた数字の色を見やすく変更','・タイムチャレンジの家族ランキング実装','・タイムチャレンジの「はじめから」追加'],
+  detail:[['◎着せ替えのプレビュー実装','着せ替えで数字ボタンや罫線をタップすると、遊ぶ画面と同じ見え方で確かめられます。'],
+   ['・数字ボタンの並べ方の選択追加','数字ボタンをタップした画面で、2列・1列、数字の間（ふつう・つめる）、1列のときの罫線の枠を選べます。'],
+   ['・選んだマスの色の選択追加','罫線をタップした画面で、マスを選んだときの色を5色から選べます。盤のマスをさわって試せます。'],
+   ['・入れた数字の色の選択追加','罫線をタップした画面で、自分で入れた数字の色を青か赤から選べます。'],
+   ['・遊ぶ画面のレイアウト変更','数字ボタンを下に、盤を上の空いたところのまん中にしました。マスも大きくなりました。'],
+   ['・入れた数字の色を見やすく変更','自分で入れた数字を、最初からある黒い数字と見分けやすい青にしました。'],
+   ['・タイムチャレンジの家族ランキング実装','タイムチャレンジの記録が家族のランキングに届くようになりました。'],
+   ['・タイムチャレンジの「はじめから」追加','途中の問題をやめて、はじめから挑戦できます。']]},
+ {id:'v2.1',ver:'Ver.2.1',date:'2026年12月31日 4:06 更新',items:['◎コインGETミッション実装','◎タイムチャレンジ実装','◎名刺実装','・ランキングの印実装','・称号調整','・早解き称号の基準変更','・「ふつうに遊ぶ」を「トレーニング」に変更','・背景の拡大表示追加','・ガチャのスキップ追加','・称号の赤い点が消えない不具合を修正'],
   detail:[['◎コインGETミッション実装','ホームの段位の下から開けます。毎日のミッションと、日がわりのミッション2つがあります。達成したらタップしてコインを受け取ってください。問題を解くたびにもらえていたコインは、ミッションに変わりました。'],
    ['◎タイムチャレンジ実装','46マスの問題を解いて、家族の歴代ベスト10を競います。'],
    ['◎名刺実装','今日の家族ランキングで名前をタップすると、その人の名刺が見られます。'],
