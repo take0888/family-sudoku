@@ -404,7 +404,8 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 #game.ly-big{padding-inline:0;overflow-x:clip}
 #game.ly-down.ly-mid #board{margin-bottom:auto}
 /* 数字の間つめる（2列のとき）：ボタンを寄せて、指の動きを小さくする */
-#game.ly-gap:not(.ly-one) .pad{column-gap:0;row-gap:0}#game.ly-gap:not(.ly-one) .pad button{flex:0 0 min(17%,64px);overflow:visible}#game.ly-gap:not(.ly-one) .pad img{width:118%;max-width:none;margin:0 -9%}
+#game.ly-gap:not(.ly-one) .pad{column-gap:0;row-gap:0}#game.ly-gap:not(.ly-one) .pad button{flex:0 0 min(17%,64px);overflow:visible}/* 絵のふちどうしがちょうど触れる大きさ（ただし1.18倍まで） */
+#game.ly-gap:not(.ly-one) .pad img{width:min(118%,calc(100% / var(--fw,1)));max-width:none;margin-left:calc((100% - min(118%,calc(100% / var(--fw,1))))/2)}
 #game.ly-one.ly-f1 .pad,#game.ly-one.ly-f2 .pad{margin:4px auto 0;border:2.5px solid var(--pl,var(--line));border-radius:6px;background:var(--paper);overflow:hidden;column-gap:0}
 #game.ly-one.ly-f1 .pad button,#game.ly-one.ly-f2 .pad button{aspect-ratio:1;min-height:0;border-radius:0;border-right:1px solid var(--pl,var(--line));overflow:hidden}
 #game.ly-one.ly-f1 .pad button:last-child,#game.ly-one.ly-f2 .pad button:last-child{border-right:0}
@@ -1970,7 +1971,9 @@ const LY_FR=['なし','そのまま','アップ'];
 /* 数字ボタンを罫線の枠に入れてアップするときの、絵ごとの倍率・ずらし（%）・すき間をうめる色。
    2026-12-31に数字の絵を調べて決めた。新しい数字ボタンを足したら、ここにも足す */
 const NUM_FIT={1:[1.308,1.04,-0.69,'#433323'],2:[1.355,1.04,-1.04,'#f4e1dd'],3:[1.875,0.0,-2.78,'#ece2db'],4:[1.355,1.39,-0.35,'#f3e9e3'],5:[1.442,0.69,-0.69,'#f4e9dd'],6:[1.607,0.0,-0.69,'#deb9a4'],7:[2.5,0.0,13.54,'#b83829'],8:[1.278,0.69,-4.17,'#a06c3f'],9:[1.48,0.35,-0.69,'#506982'],10:[1.607,1.74,0.0,'#3a2f26'],11:[1.52,0.69,0.0,'#c3a47b'],12:[1.786,1.74,0.35,'#515332'],13:[1.705,0.69,-0.69,'#e1e2ca'],14:[1.355,0.69,-1.74,'#8f8a80'],15:[1.339,0.69,-0.69,'#eedad0'],16:[1.48,1.74,0.0,'#4c453a'],17:[1.324,-0.35,-2.43,'#8a8880'],18:[1.48,1.74,0.0,'#4f3b2f'],19:[1.355,0.69,-1.74,'#8e877b'],20:[1.278,-0.35,-1.39,'#eed3b7'],21:[1.48,1.04,-1.39,'#f5cec7'],22:[1.607,0.35,-1.39,'#e7d1c4'],23:[1.461,1.04,-1.74,'#aa6b5c']};
-const NUM_FIT_PAPER={7:1,8:1};/* 形を見せる絵（扇子・木札）は、紙の色の上にのせる */
+const NUM_FIT_PAPER={7:1,8:1};
+/* 数字ボタンの絵の、横はばの中で実際に絵がある割合（数字の間つめるとき、絵どうしが重ならないように使う） */
+const NUM_W={1:1.0,2:1.0,3:1.0,4:1.0,5:1.0,6:0.958,7:0.965,8:0.688,9:0.972,10:0.972,11:0.965,12:0.889,13:0.868,14:0.972,15:0.958,16:0.972,17:0.972,18:0.972,19:0.972,20:0.972,21:0.972,22:0.965,23:0.965};/* 形を見せる絵（扇子・木札）は、紙の色の上にのせる */
 /* 盤は上の空きのまん中・数字は下・マスは大きく、で固定（ユーザーの希望。2026-12-31） */
 function lyApply(){const g=$('game'),L=(TEST&&S.ly)||{};g.classList.add('ly-down','ly-mid','ly-big');['one','gap'].forEach(k=>g.classList.toggle('ly-'+k,!!L[k]));
   g.classList.toggle('ly-f1',L.frame===1);g.classList.toggle('ly-f2',L.frame===2);
@@ -1995,7 +1998,7 @@ async function openGame(){lyApply();
   {const m=gridM(S.skin.grid),o=(-m/(1-2*m)*100).toFixed(3)+'%',z=(100/(1-2*m)).toFixed(3)+'%';
   $('board').innerHTML=Array.from({length:81},(_,i)=>`<div class="c" data-i="${i}" role="gridcell"></div>`).join('')+(GRID_IMG[S.skin.grid]?`<img class="gridimg" src="${GRID_IMG[S.skin.grid]}" alt=""${GRID_M[S.skin.grid]?` style="left:${o};top:${o};width:${z};height:${z}"`:''}>`:'')}
 
-  {const f=sk&&NUM_FIT[sk],fs=f?` style="--fk:${f[0]};--fx:${f[1]}%;--fy:${f[2]}%;--fc:${NUM_FIT_PAPER[sk]?'var(--paper)':f[3]}"`:'';
+  {const f=sk&&NUM_FIT[sk],fs=f?` style="--fk:${f[0]};--fx:${f[1]}%;--fy:${f[2]}%;--fc:${NUM_FIT_PAPER[sk]?'var(--paper)':f[3]};--fw:${NUM_W[sk]||1}"`:'';
   $('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}" aria-label="${n}"${fs}>${sk?`<img src="num/${sk}_${n}.webp" alt="${n}">`:n}</button>`).join('')}
   renderBoard();show('game');fitBoard();
 }
