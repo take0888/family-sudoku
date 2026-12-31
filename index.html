@@ -352,7 +352,9 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 #lvName{font-size:20px;font-weight:700}
 #timer{font-size:22px;font-variant-numeric:tabular-nums;font-weight:700}
 #board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));width:100%;margin:0 auto;aspect-ratio:1;background:var(--paper);border:3px solid var(--line);border-radius:6px;overflow:hidden;user-select:none}
-.c{position:relative;display:grid;place-items:center;line-height:1;overflow:hidden;border-right:1px solid var(--thin);border-bottom:1px solid var(--thin);font-size:calc(var(--cell,40px)*.74);font-weight:700;color:var(--ai)}
+.c{position:relative;display:grid;place-items:center;line-height:1;overflow:hidden;border-right:1px solid var(--thin);border-bottom:1px solid var(--thin);font-size:calc(var(--cell,40px)*.74);font-weight:700;color:var(--you)}
+/* 自分で入れた数字は、最初からある黒い数字とはっきり分かる青（ユーザーの指摘：前の紺色は黒と見分けにくかった） */
+:root{--you:light-dark(#1d6fe0,#7fb2f5)}
 .c:nth-child(9n){border-right:0}
 .c:nth-child(9n+3),.c:nth-child(9n+6){border-right:2.5px solid var(--line)}
 .c:nth-child(n+19):nth-child(-n+27),.c:nth-child(n+46):nth-child(-n+54){border-bottom:2.5px solid var(--line)}
@@ -361,10 +363,10 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 #board.fude .c{border:0}
 .gridimg{position:absolute;left:-2.68%;top:-2.68%;width:105.41%;height:105.41%;pointer-events:none;z-index:1}
 .pad button:has(img){padding:0}
-#game.tight .pad button{min-height:58px}#game.tight .pad img{max-width:58px}
+:is(#game,.padReal).tight .pad button{min-height:58px}:is(#game,.padReal).tight .pad img{max-width:58px}
 #game.tight .tools button{min-height:50px;flex-direction:row;gap:4px;font-size:15px;white-space:nowrap}
 .tools span,.tools i{white-space:nowrap}#game.tight .tools svg{width:24px;height:24px}
-#game.tight2 .pad button{min-height:50px;font-size:min(9vw,38px)}#game.tight2 .pad img{max-width:50px}
+:is(#game,.padReal).tight2 .pad button{min-height:50px;font-size:min(9vw,38px)}:is(#game,.padReal).tight2 .pad img{max-width:50px}
 .pad img{width:100%;max-width:74px;height:auto;display:block;margin:auto}
 .c.g{color:light-dark(#000,#fff);font-weight:700}
 .c.h{background:var(--hl)}
@@ -372,7 +374,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 .c.s{background:var(--sel);box-shadow:inset 0 0 0 3px var(--shu)}
 .c.hnt,.c.hnt.s{background:#ffe066;box-shadow:inset 0 0 0 4px #e0a800;animation:hintGlow 1.1s ease-in-out infinite}
 @keyframes hintGlow{0%,100%{background:#fff3b0;box-shadow:inset 0 0 0 3px #e0a800}50%{background:#ffe066;box-shadow:inset 0 0 0 5px #e0a800}}
-.c.bad{color:var(--shu);text-decoration:underline wavy}
+/* 間違いの色は使わない（ユーザーの判断：途中で間違いを知らせると当てずっぽうで解けてしまう） */
 .memo{position:absolute;inset:1px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font-size:calc(var(--cell,40px)*.29);line-height:1;color:light-dark(#4a4038,#d8ccb6);font-weight:700}
 .memo span{display:grid;place-items:center}
 .memo.m1{grid-template-columns:1fr;grid-template-rows:1fr;font-size:calc(var(--cell,40px)*.5)}
@@ -387,10 +389,34 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 .pad button{flex:0 0 20%;min-height:74px;font-size:min(11vw,46px);font-weight:700;color:var(--ai);border-radius:10px}
 .pad button:active{background:var(--hl)}
 .pad button.done{opacity:.3}
+/* おためし版だけ：遊びながら配置を切りかえる（どれにするか決まったら、決まったものだけ残す） */
+#topP{position:relative}
+#lyTog{position:absolute;left:50%;transform:translateX(-50%);bottom:-2px;font:inherit;font-size:11px;font-weight:700;color:var(--sub);background:transparent;border:0;padding:0 8px;min-height:18px;line-height:18px;z-index:2}
+#lyBar{position:absolute;left:4px;right:4px;top:calc(100% + 4px);z-index:60;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:center;padding:8px;font-size:13px;color:var(--sub);background:light-dark(rgb(251 247 238/.97),rgb(29 26 22/.97));border-radius:12px;box-shadow:0 4px 16px #0004}
+#lyBar[hidden]{display:none}
+#lyBar button{flex:1;font:inherit;font-size:13px;font-weight:700;padding:6px 2px;border:1.5px solid var(--thin);border-radius:9px;color:var(--sub);background:transparent;min-height:34px}
+#lyBar button:disabled{opacity:.35}#lyBar button.on{background:var(--ai);border-color:var(--ai);color:#fff}
+#game.ly-down.on{display:flex;flex-direction:column;min-height:100dvh;padding-bottom:calc(max(8px,env(safe-area-inset-bottom)) + 3dvh)}
+/* 元に戻す・消す・メモ・ヒントは、横並びで小さめ（数字ボタンより目立たせない） */
+#game.ly-down .tools button{min-height:44px;flex-direction:row;gap:4px;font-size:15px;white-space:nowrap}#game.ly-down .tools svg{width:22px;height:22px}#game.ly-down .tools i{font-size:12px}
+#game.ly-down #board{margin-top:auto}
+:is(#game,.padReal).ly-one .pad{flex-wrap:nowrap;column-gap:0}
+:is(#game,.padReal).ly-one .pad button{flex:1 1 0;min-width:0;min-height:58px;font-size:min(8vw,34px);padding:0}
+:is(#game,.padReal).ly-one .pad img{max-width:100%}
+#game.ly-big{padding-inline:0;overflow-x:clip}
+#game.ly-down.ly-mid #board{margin-bottom:auto}
+/* 数字の間つめる（2列のとき）：ボタンを寄せて、指の動きを小さくする */
+:is(#game,.padReal).ly-gap:not(.ly-one) .pad{column-gap:0;row-gap:0}:is(#game,.padReal).ly-gap:not(.ly-one) .pad button{flex:0 0 min(17%,64px);overflow:visible}/* 絵のふちどうしがちょうど触れる大きさ（ただし1.18倍まで） */
+:is(#game,.padReal).ly-gap:not(.ly-one) .pad img{width:min(118%,calc(100% / var(--fw,1)));max-width:none;margin-left:calc((100% - min(118%,calc(100% / var(--fw,1))))/2)}
+:is(#game,.padReal).ly-one.ly-f1 .pad,:is(#game,.padReal).ly-one.ly-f2 .pad{margin:4px auto 0;border:2.5px solid var(--pl,var(--line));border-radius:6px;background:var(--paper);overflow:hidden;column-gap:0}
+:is(#game,.padReal).ly-one.ly-f1 .pad button,:is(#game,.padReal).ly-one.ly-f2 .pad button{aspect-ratio:1;min-height:0;border-radius:0;border-right:1px solid var(--pl,var(--line));overflow:hidden}
+:is(#game,.padReal).ly-one.ly-f1 .pad button:last-child,:is(#game,.padReal).ly-one.ly-f2 .pad button:last-child{border-right:0}
+:is(#game,.padReal).ly-one.ly-f1 .pad img{max-width:92%}
+:is(#game,.padReal).ly-one.ly-f2 .pad button{background:var(--fc,var(--paper))}:is(#game,.padReal).ly-one.ly-f2 .pad img{max-width:none;width:100%;transform:scale(var(--fk,1.45)) translate(var(--fx,0),var(--fy,0))}
 #msg{min-height:0;text-align:center;font-size:17px;color:var(--shu);margin-top:8px}
 </style>
 <section id="game" class="view">
-  <div class="panel top" id="topP"><button id="gBack">‹ もどる</button><b id="lvName"></b><b id="timer">0:00</b></div>
+  <div class="panel top" id="topP"><button id="gBack">‹ もどる</button><b id="lvName"></b><b id="timer">0:00</b><button id="lyTog" hidden aria-label="おためし：配置の切りかえ">配置▾</button><div id="lyBar" hidden><button data-ly="one">数字1列</button><button data-ly="gap">数字の間つめる</button><button data-ly="frame">数字の枠：なし</button></div></div>
   <div id="board" role="grid" aria-label="数独の盤面"></div>
   <div class="panel bot" id="botP"><div class="tools">
     <button id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>元に戻す</button>
@@ -680,6 +706,28 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 #skPrev .spPic{width:100%;aspect-ratio:1;background:var(--paper);border:2px solid var(--thin);border-radius:12px;display:grid;place-items:center;overflow:hidden}
 #skPrev .spPic img.g{width:100%;height:100%;object-fit:contain}
 #skPrev .spPic.n{aspect-ratio:auto;padding:18px 8px}
+#spLy,#spGr{margin:4px 0 10px}
+#spGr .youRow{display:grid;grid-template-columns:5.5em 1fr 1fr;gap:6px;align-items:center;margin-top:8px}#spGr .youRow b{font-size:15px;color:var(--sub)}#spGr .youRow button{font:inherit;font-size:15px;font-weight:700;min-height:40px;border:1.5px solid var(--thin);border-radius:10px;background:transparent;color:var(--sub)}#spGr .youRow button.on{border-color:var(--ai);box-shadow:0 0 0 2px var(--ai)}
+#spGr .grPrev{height:306px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+#spGr .pvBoard{position:relative;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);background:#fbf7ee;color-scheme:light;user-select:none}
+#spGr .pvBoard.plain{border:3px solid var(--line);border-radius:6px;overflow:hidden}
+#spGr .pvBoard.img .c{border:0}
+#spGr .pvBoard .c{cursor:pointer}
+#spGr .colRow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+#spGr .colRow button{font:inherit;font-size:12px;letter-spacing:-.02em;white-space:nowrap;font-weight:700;min-height:46px;border:2px solid var(--thin);border-radius:10px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px}
+#spGr .colRow button i{display:block;width:26px;height:18px;border-radius:5px;border:1px solid #0002}
+#spGr .colRow button.on{border-color:var(--ai);box-shadow:0 0 0 2px var(--ai)}
+#spGr .lab2{font-size:15px;font-weight:700;color:var(--sub)}#spGr .lab2 small{font-size:12px;font-weight:400;margin-left:4px}
+#skPrev .spN{min-height:1.6em}
+#spGr .colRow button{font:inherit;font-size:12px;letter-spacing:-.02em;white-space:nowrap;font-weight:700;min-height:46px;border:2px solid var(--thin);border-radius:10px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px}
+#spGr .colRow button i{display:block;width:26px;height:18px;border-radius:5px;border:1px solid #0002}
+#spGr .colRow button.on{border-color:var(--ai);box-shadow:0 0 0 2px var(--ai)}
+#spGr .lab2{font-size:15px;font-weight:700;color:var(--sub)}#spLy .lyRow{display:grid;grid-template-columns:5.5em 1fr 1fr;gap:6px;align-items:center;margin-top:6px;font-size:15px}
+#spLy .lyRow b{font-size:15px;color:var(--sub);font-weight:700}
+#spLy .lyRow button{font:inherit;font-size:15px;font-weight:700;min-height:40px;border:1.5px solid var(--thin);border-radius:10px;background:transparent;color:var(--sub)}
+#spLy .lyRow button.on{background:var(--ai);border-color:var(--ai);color:#fff}
+#spLy .padPrev{margin:0 0 8px;height:178px;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;padding:8px 0;border:2px solid var(--thin);border-radius:12px;background:light-dark(rgb(251 247 238/.92),rgb(29 26 22/.9))}
+#spLy .padPrev .pad button{pointer-events:none}#spLy .padReal{flex:none}
 #skPrev .spPic .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;width:96%}
 #skPrev .spPic .nums img{width:100%}
 #skPrev .spPic .big5{font-size:120px;font-weight:700;color:var(--ai)}
@@ -755,7 +803,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
     <div id="ptHistory" class="pt-history" tabindex="0" aria-label="これまでのぴったり率"></div>
   </div>
 </div></div>
-<div class="ov" id="skPrev"><div class="box"><div class="spT" id="spT"></div><div class="spPic" id="spPic"></div><p class="spN" id="spN"></p><div class="row2"><button class="btn" id="spNo">もどる</button><button class="btn main" id="spYes">着せ替える</button></div></div></div>
+<div class="ov" id="skPrev"><div class="box"><div class="spT" id="spT"></div><div class="spPic" id="spPic"></div><div id="spLy" hidden></div><div id="spGr" hidden></div><p class="spN" id="spN"></p><div class="row2"><button class="btn" id="spNo">もどる</button><button class="btn main" id="spYes">着せ替える</button></div></div></div>
 <div class="ov" id="ntOv"><div class="box ntBox"><div class="ntBody" id="ntBody"></div><button class="btn main" id="ntOk" style="width:100%;margin-top:14px">とじる</button></div></div>
 <div class="ov" id="ydOv" role="dialog" aria-modal="true" aria-labelledby="ydT">
   <div class="box yd-sheet" tabindex="-1">
@@ -1807,19 +1855,19 @@ const nwSet=k=>new Set(NEWMARK&&S.seen?NW[k]().map(String):[]);
    fix：毎日かならず出るもの。rnd：毎日この中からRND_N個を一人ずつ別に選んで出す */
 const MS={
   fix:[
-    {id:'e3',name:'やさしいを3問解く',n:3,coin:3,f:t=>t.by.e},
-    {id:'n3',name:'ふつうを3問解く',n:3,coin:6,f:t=>t.by.n},
-    {id:'h3',name:'むずかしいを3問解く',n:3,coin:9,f:t=>t.by.h},
-    {id:'x3',name:'たつじんを3問解く',n:3,coin:12,f:t=>t.by.x},
-    {id:'ta3',name:'今日のタイムアタックを3問クリア',n:3,coin:3,f:t=>t.ta}],
+    {id:'e3',name:n=>'やさしいを'+n+'問解く',n:3,coin:3,f:t=>t.by.e},
+    {id:'n3',name:n=>'ふつうを'+n+'問解く',n:3,coin:6,f:t=>t.by.n},
+    {id:'h3',name:n=>'むずかしいを'+n+'問解く',n:3,coin:9,f:t=>t.by.h},
+    {id:'x3',name:n=>'たつじんを'+n+'問解く',n:3,coin:12,f:t=>t.by.x},
+    {id:'ta3',name:n=>'今日のタイムアタックを'+n+'問クリア',n:3,coin:3,f:t=>t.ta}],
   rnd:[
-    {id:'nh1',name:'ヒントなしで1問解く',n:1,coin:1,f:t=>t.noHint},
-    {id:'pt90',name:'ぴったり率90%以上でハンコを押す',n:1,coin:1,f:t=>t.pt90},
-    {id:'ch1',name:'タイムチャレンジに1回挑戦する',n:1,coin:1,f:t=>t.ch},
-    {id:'lv2',name:'2つの難易度を解く',n:2,coin:1,f:t=>t.lvN},
-    {id:'x1',name:'たつじんを1問解く',n:1,coin:1,f:t=>t.by.x},
-    {id:'g1',name:'ガチャを1回引く',n:1,coin:1,f:t=>t.gacha}],
-  RND_N:2};
+    {id:'nh1',name:n=>'ヒントなしで'+n+'問解く',n:1,coin:1,f:t=>t.noHint},
+    {id:'pt90',name:n=>'ぴったり率'+MS.PT+'%以上でハンコを押す'+(n>1?'（'+n+'回）':''),n:1,coin:1,f:t=>t.pt90},
+    {id:'ch1',name:n=>'タイムチャレンジに'+n+'回挑戦する',n:1,coin:1,f:t=>t.ch},
+    {id:'lv2',name:n=>n+'つの難易度を解く',n:2,coin:1,f:t=>t.lvN},
+    {id:'x1',name:n=>'たつじんを'+n+'問解く',n:1,coin:1,f:t=>t.by.x},
+    {id:'g1',name:n=>'ガチャを'+n+'回引く',n:1,coin:1,f:t=>t.gacha}],
+  RND_N:2,PT:90};
 const ptRate=a=>Math.floor(Math.max(0,(1-Math.abs(a)/120)*100)*10)/10;
 function msStat(){const d=today(),hs=S.hist.filter(h=>h.d===d),by={e:0,n:0,h:0,x:0};
   for(const h of hs)if(by[h.lv]!==undefined)by[h.lv]++;
@@ -1827,14 +1875,14 @@ function msStat(){const d=today(),hs=S.hist.filter(h=>h.d===d),by={e:0,n:0,h:0,x
   return{by,lvN:Object.values(by).filter(v=>v>0).length,
     ta:[1,2,3].filter(n=>S.daily[d+':ta'+n]!==undefined).length,
     noHint:hs.filter(h=>h.hn===0).length+chDayN('nh'),
-    pt90:hs.filter(h=>(h.angs||[]).some(a=>ptRate(a)>=90)).length,
+    pt90:hs.filter(h=>(h.angs||[]).some(a=>ptRate(a)>=MS.PT)).length,
     ch:chDayN('n'),
     gacha:((S.kg&&S.kg.log)||[]).filter(x=>dOf(x.at)===d).length}}
 function msToday(){const d=today();
   if(!S.ms||S.ms.d!==d){const R0=seeded('ms:'+(S.pid||S.msSeed||(S.msSeed=String(Math.random()).slice(2)))+':'+d),pool=MS.rnd.map(m=>m.id);
     for(let i=pool.length-1;i>0;i--){const j=Math.floor(R0()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
     S.ms={d,rnd:pool.slice(0,MS.RND_N),got:{}};save()}
-  const t=msStat(),mk=m=>({...m,cur:Math.min(m.n,m.f(t)||0),got:!!S.ms.got[m.id]});
+  const t=msStat(),mk=m=>({...m,name:typeof m.name==='function'?m.name(m.n):m.name,cur:Math.min(m.n,m.f(t)||0),got:!!S.ms.got[m.id]});
   return{fix:MS.fix.map(mk),rnd:S.ms.rnd.map(id=>MS.rnd.find(m=>m.id===id)).filter(Boolean).map(mk)}}
 const msAll=()=>{const m=msToday();return m.fix.concat(m.rnd)};
 const msReady=()=>msAll().filter(m=>m.cur>=m.n&&!m.got);
@@ -1932,16 +1980,33 @@ function loadImgs(urls){
 function fitBoard(){
   const g=$('game');if(!g.classList.contains('on'))return;
   const b=$('board'),fude=b.classList.contains('fude');
-  const w=g.clientWidth-8,want=w*(fude?(1-2*gridM(S.skin.grid))-.004:1);
+  const big=g.classList.contains('ly-big'),w=g.clientWidth-(big?0:8),want=w*(fude?(1-2*gridM(S.skin.grid)*(big?.35:1))-.004:1);
   const av=()=>innerHeight-$('topP').offsetHeight-$('botP').offsetHeight-8-8-8-6;
   g.classList.remove('tight','tight2');
   if(av()<want*.94)g.classList.add('tight');
   if(av()<want*.8)g.classList.add('tight2');
   const size=Math.floor(Math.max(220,Math.min(want,av())));
   b.style.width=size+'px';b.style.setProperty('--cell',(size/9)+'px');
+  const pd=$('pad'),fr=g.classList.contains('ly-one')&&(g.classList.contains('ly-f1')||g.classList.contains('ly-f2'));
+  pd.style.width=fr?size+'px':'';
+  padGeo={w:$('botP').clientWidth-8,board:size,tight:g.classList.contains('tight2')?2:g.classList.contains('tight')?1:0};try{localStorage.setItem('fs_padGeo',JSON.stringify(padGeo))}catch(e){}
 }
 addEventListener('resize',fitBoard);
-async function openGame(){
+const LY_FR=['なし','そのまま','アップ'];
+/* 数字ボタンを罫線の枠に入れてアップするときの、絵ごとの倍率・ずらし（%）・すき間をうめる色。
+   2026-12-31に数字の絵を調べて決めた。新しい数字ボタンを足したら、ここにも足す */
+const NUM_FIT={1:[1.308,1.04,-0.69,'#433323'],2:[1.355,1.04,-1.04,'#f4e1dd'],3:[1.875,0.0,-2.78,'#ece2db'],4:[1.355,1.39,-0.35,'#f3e9e3'],5:[1.442,0.69,-0.69,'#f4e9dd'],6:[1.607,0.0,-0.69,'#deb9a4'],7:[2.5,0.0,13.54,'#b83829'],8:[1.278,0.69,-4.17,'#a06c3f'],9:[1.48,0.35,-0.69,'#506982'],10:[1.607,1.74,0.0,'#3a2f26'],11:[1.52,0.69,0.0,'#c3a47b'],12:[1.786,1.74,0.35,'#515332'],13:[1.705,0.69,-0.69,'#e1e2ca'],14:[1.355,0.69,-1.74,'#8f8a80'],15:[1.339,0.69,-0.69,'#eedad0'],16:[1.48,1.74,0.0,'#4c453a'],17:[1.324,-0.35,-2.43,'#8a8880'],18:[1.48,1.74,0.0,'#4f3b2f'],19:[1.355,0.69,-1.74,'#8e877b'],20:[1.278,-0.35,-1.39,'#eed3b7'],21:[1.48,1.04,-1.39,'#f5cec7'],22:[1.607,0.35,-1.39,'#e7d1c4'],23:[1.461,1.04,-1.74,'#aa6b5c']};
+const NUM_FIT_PAPER={7:1,8:1};
+/* 数字ボタンの絵の、横はばの中で実際に絵がある割合（数字の間つめるとき、絵どうしが重ならないように使う） */
+const NUM_W={1:1.0,2:1.0,3:1.0,4:1.0,5:1.0,6:0.958,7:0.965,8:0.688,9:0.972,10:0.972,11:0.965,12:0.889,13:0.868,14:0.972,15:0.958,16:0.972,17:0.972,18:0.972,19:0.972,20:0.972,21:0.972,22:0.965,23:0.965};/* 形を見せる絵（扇子・木札）は、紙の色の上にのせる */
+/* 盤は上の空きのまん中・数字は下・マスは大きく、で固定（ユーザーの希望。2026-12-31） */
+function lyApply(){const g=$('game'),L=padLy();g.classList.add('ly-down','ly-mid','ly-big');g.classList.toggle('ly-one',!!L.one);g.classList.toggle('ly-gap',!L.one&&!!L.gap);
+  g.classList.toggle('ly-f1',false);g.classList.toggle('ly-f2',!!L.one&&!!L.frame);
+  $('lyTog').hidden=true;$('lyBar').querySelectorAll('button').forEach(b=>{const k=b.dataset.ly;b.classList.toggle('on',k==='frame'?!!L.frame:!!L[k]);
+    if(k==='frame'){b.textContent='数字の枠：'+LY_FR[L.frame||0]+(L.one?'':'（1列のとき）')}})}
+$('lyTog').onclick=()=>{$('lyBar').hidden=!$('lyBar').hidden};
+$('lyBar').onclick=e=>{const b=e.target.closest('button[data-ly]');if(!b||b.disabled)return;S.ly=S.ly||{};const k=b.dataset.ly;if(k==='frame')S.ly.frame=((S.ly.frame||0)+1)%3;else S.ly[k]=!S.ly[k];save();lyApply();fitBoard()};
+async function openGame(){lyApply();
   if(!S.cur.bg)S.cur.bg=pickBg(0);
   if(!numOk(S.skin.num))S.skin.num=0;if(!gridOk(S.skin.grid))S.skin.grid=0;
   const sk=S.skin.num,urls=[bgUrl(S.cur.bg)];
@@ -1958,7 +2023,7 @@ async function openGame(){
   {const m=gridM(S.skin.grid),o=(-m/(1-2*m)*100).toFixed(3)+'%',z=(100/(1-2*m)).toFixed(3)+'%';
   $('board').innerHTML=Array.from({length:81},(_,i)=>`<div class="c" data-i="${i}" role="gridcell"></div>`).join('')+(GRID_IMG[S.skin.grid]?`<img class="gridimg" src="${GRID_IMG[S.skin.grid]}" alt=""${GRID_M[S.skin.grid]?` style="left:${o};top:${o};width:${z};height:${z}"`:''}>`:'')}
 
-  $('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}" aria-label="${n}">${sk?`<img src="num/${sk}_${n}.webp" alt="${n}">`:n}</button>`).join('');
+  $('pad').innerHTML=padHtml(sk);selColApply($('board'));
   renderBoard();show('game');fitBoard();
 }
 function renderBoard(){
@@ -2372,7 +2437,7 @@ let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.ad
 /* ---- 音 ---- */
 let ac=null,bgm=null,master=null,kgOn=false;
 /* おためし版だけ：音の状態を画面の下に出す（iPhoneで音が鳴らない原因さがし用。原因がわかったら消す） */
-function dbg(m){if(!TEST)return;let b=document.getElementById('dbgAu');if(!b){b=document.createElement('div');b.id='dbgAu';b.style.cssText='position:fixed;left:4px;right:4px;bottom:4px;z-index:99999;background:#000c;color:#fff;font:12px/1.35 monospace;padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre-wrap;max-height:40vh;overflow:hidden';document.body.appendChild(b);dbg.l=[]}
+function dbg(m){return;/* 原因がわかった（iPhoneの音が止まったまま）ので表示しない */if(!TEST)return;let b=document.getElementById('dbgAu');if(!b){b=document.createElement('div');b.id='dbgAu';b.style.cssText='position:fixed;left:4px;right:4px;bottom:4px;z-index:99999;background:#000c;color:#fff;font:12px/1.35 monospace;padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre-wrap;max-height:40vh;overflow:hidden';document.body.appendChild(b);dbg.l=[]}
   const t=new Date();dbg.l.push(t.getMinutes()+':'+String(t.getSeconds()).padStart(2,'0')+' '+m);if(dbg.l.length>14)dbg.l.shift();b.textContent=dbg.l.join('\n')}
 function audioStart(){
   /* iPhoneは「音を消す」スイッチが入っていると Web Audio の効果音が鳴らないので、音楽と同じ扱いにする */
@@ -2471,8 +2536,42 @@ function skPreview(t,n){const ok=t==='n'?numOk(n):gridOk(n),id=n?kgId(t,n):'',rk
   $('spN').textContent=!ok?'🔒 ガチャで当たると使えます':on?'いま使っています':c>1?`${c}こ持っています`:'';
   $('spYes').hidden=!ok||on;
   $('spYes').onclick=()=>{if(t==='n')S.skin.num=n;else S.skin.grid=n;save();$('skPrev').classList.remove('on');renderSkin();preloadAll();toast('着せ替えました')};
+  spLyRender(t==='n'&&ok?n:null);spGrRender(t==='g'?n:null);
   $('skPrev').classList.add('on')}
 $('spNo').onclick=()=>$('skPrev').classList.remove('on');
+/* 数字ボタンの並べ方（2列・1列、間をつめる、罫線の枠）。プレイヤーが着せ替えのプレビューで選ぶ（ユーザーの希望） */
+let padGeo=null;try{padGeo=JSON.parse(localStorage.getItem('fs_padGeo')||'null')}catch(e){}
+function padLy(){return Object.assign({one:0,gap:0,frame:0},S.padLy||{})}
+function padHtml(sk){const f=sk&&NUM_FIT[sk],fs=f?` style="--fk:${f[0]};--fx:${f[1]}%;--fy:${f[2]}%;--fc:${NUM_FIT_PAPER[sk]?'var(--paper)':f[3]};--fw:${NUM_W[sk]||1}"`:'';
+  return [1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}" aria-label="${n}"${fs}>${sk?`<img src="num/${sk}_${n}.webp" alt="${n}">`:n}</button>`).join('')}
+function spLyRender(sk){const box=$('spLy');$('spPic').hidden=sk!==null;if(sk===null){box.hidden=true;return}box.hidden=false;const L=padLy(),b=(k,v,txt)=>`<button data-k="${k}" data-v="${v}" class="${(+L[k]||0)===v?'on':''}">${txt}</button>`;
+  const G=padGeo||{w:Math.min(innerWidth,560)-16,board:Math.min(innerWidth,560)-10,tight:innerHeight<760?1:0},T=G.tight===2?'tight2':G.tight===1?'tight':'';
+  box.innerHTML=`<div class="padPrev"><div class="padReal ${T} ${L.one?'ly-one':''} ${!L.one&&L.gap?'ly-gap':''} ${L.one&&L.frame?'ly-f2':''}" style="width:${G.w}px"><div class="pad"${L.one&&L.frame?` style="width:${G.board}px"`:''}>${padHtml(sk)}</div></div></div>`+
+    `<div class="lyRow"><b>並べ方</b>${b('one',0,'2列')}${b('one',1,'1列')}</div>`+
+    (L.one?`<div class="lyRow"><b>罫線の枠</b>${b('frame',0,'なし')}${b('frame',1,'あり')}</div>`:`<div class="lyRow"><b>数字の間</b>${b('gap',0,'ふつう')}${b('gap',1,'つめる')}</div>`);
+  box.dataset.sk=sk;requestAnimationFrame(()=>{const pv=box.querySelector('.padPrev');if(!pv)return;const r=pv.getBoundingClientRect();pv.querySelectorAll('.pad button').forEach(b=>{const q=b.getBoundingClientRect();b.style.visibility=(q.left>=r.left-1&&q.right<=r.right+1)?'':'hidden'})})}
+/* マスを選んだときの色（ユーザーの希望。5色から選ぶ）。h＝選んだマスの行・列・箱、h2＝同じ数字、sel＝選んだマス */
+const SEL_COL=[{nm:'今の色',h:'#efe3c6',h2:'#e3cf9e',sel:'#f2c98a'},{nm:'薄い青',h:'#e0ebf6',h2:'#c6daef',sel:'#a8c8ea'},{nm:'薄い緑',h:'#e3f0df',h2:'#c9e3c2',sel:'#a8d39f'},{nm:'薄い桃色',h:'#f7e2e7',h2:'#efc8d2',sel:'#e8a8b8'},{nm:'薄い紫',h:'#eae3f3',h2:'#d6c9ea',sel:'#bfaee0'}];
+const YOU_COL=[{nm:'青',c:'#1d6fe0'},{nm:'赤',c:'#e8382b'}];/* 自分で入れた数字の色（ユーザーの希望） */
+function selColApply(el){if(S.youCol)el.style.setProperty('--you',YOU_COL[S.youCol].c);else el.style.removeProperty('--you');const c=SEL_COL[S.selCol||0];if(!S.selCol){['--hl','--hl2','--sel'].forEach(k=>el.style.removeProperty(k));return}el.style.setProperty('--hl',c.h);el.style.setProperty('--hl2',c.h2);el.style.setProperty('--sel',c.sel)}
+/* 罫線のプレビュー：盤ぜんたいを出し、さわったマスで選んだときの色を見られる（ユーザーの希望） */
+const PV_SOL='534678912672195348198342567859761423426853791713924856961537284287419635345286179';
+const PV_G=i=>((i*37)%7)<4,PV_U=i=>!PV_G(i)&&((i*11)%5)===0;
+let pvSel=40;
+function spGrRender(n){const box=$('spGr');if(n===null){box.hidden=true;return}$('spPic').hidden=true;box.hidden=false;box.dataset.n=n;
+  const img=GRID_IMG[n],m=img?gridM(n):0,W=Math.min(300,innerWidth-90),B=img?W*(1-2*m):W-6,o=(-m/(1-2*m)*100).toFixed(3)+'%',z=(100/(1-2*m)).toFixed(3)+'%',gc=GRID_COLOR[n];
+  box.innerHTML=`<div class="grPrev"><div class="pvBoard ${img?'img':'plain'}" style="${gc?`--line:${gc};--thin:${gc}88;`:''}--cell:${B/9}px;width:${B}px;height:${B}px">`+
+    Array.from({length:81},(_,i)=>`<div class="c" data-i="${i}"></div>`).join('')+
+    (img?`<img class="gridimg" src="${img}" alt=""${GRID_M[n]?` style="left:${o};top:${o};width:${z};height:${z}"`:''}>`:'')+`</div></div>`+
+    `<div class="lab2">選んだときの色<small>（盤のマスをさわって試せます）</small></div><div class="colRow">${SEL_COL.map((c,i)=>`<button data-c="${i}" class="${(S.selCol||0)===i?'on':''}"><i style="background:${c.sel}"></i>${c.nm}</button>`).join('')}</div>`+
+    `<div class="lyRow youRow"><b>入れた数字</b>${YOU_COL.map((c,i)=>`<button data-y="${i}" class="${(S.youCol||0)===i?'on':''}"><span style="color:${c.c};font-size:20px;font-weight:700">7</span> ${c.nm}</button>`).join('')}</div>`;
+  const pb=box.querySelector('.pvBoard');selColApply(pb);pvPaint(pb)}
+function pvPaint(pb){const cells=pb.querySelectorAll('.c'),sv=+PV_SOL[pvSel]&&(PV_G(pvSel)||PV_U(pvSel))?+PV_SOL[pvSel]:0;
+  cells.forEach((e,i)=>{const show=PV_G(i)||PV_U(i),v=show?+PV_SOL[i]:0;let c='c'+(PV_G(i)?' g':'');
+    if(i===pvSel)c+=' s';else if(sv&&v===sv)c+=' same';else if(R(i)===R(pvSel)||C(i)===C(pvSel)||B(i)===B(pvSel))c+=' h';
+    e.className=c;e.textContent=v||'';e.style.color=''})}
+$('spGr').onclick=e=>{const cc=e.target.closest('.pvBoard .c');if(cc){pvSel=+cc.dataset.i;pvPaint(cc.parentElement);return}const y=e.target.closest('button[data-y]');if(y){S.youCol=+y.dataset.y;save();se('btn');spGrRender(+$('spGr').dataset.n);return}const b=e.target.closest('button[data-c]');if(!b)return;S.selCol=+b.dataset.c;save();se('btn');spGrRender(+$('spGr').dataset.n)};
+$('spLy').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;S.padLy=padLy();S.padLy[b.dataset.k]=+b.dataset.v;save();se('btn');spLyRender(+$('spLy').dataset.sk)};
 $('skPrev').onclick=e=>{if(e.target.id==='skPrev')$('skPrev').classList.remove('on')};
 $('optKid').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.kid=b.dataset.v==='1';save();renderSnd();se('btn');toast('変更しました')};
 $('optBgm').onclick=$('optSe').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.snd[b.dataset.k]=b.dataset.v==='1';save();renderSnd();bgmUpdate();se('btn');toast('変更しました')};
@@ -2704,7 +2803,7 @@ $('iconCopy').onclick=async()=>{const t=NEW_URL;try{await navigator.clipboard.wr
 $('iconAdd').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;renderIcon()};
 
 /* 自動で最新にする：開いたときと、アプリに戻ってきたときに、新しい版があれば読み直す */
-const VER='20261231085650';
+const VER='20261231122506';
 async function checkVer(){if(!onNew||TEST)return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==VER&&new URLSearchParams(location.search).get('v')!==v){save();location.replace(location.pathname+'?v='+encodeURIComponent(v))}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('game').classList.contains('on')){checkVer();checkYday()}});
@@ -3187,7 +3286,16 @@ if(TEST){$('testSec').hidden=false;
  document.querySelectorAll('[data-v6test]').forEach(b=>b.onclick=()=>runTest(b.dataset.v6test));
 }
 /* お知らせ：新しいお知らせは、その日はじめて開いたときに1回だけ出す。あとはホームの下の「お知らせ」でいつでも見られる */
-const NOTES=[{id:'v2.1',ver:'Ver.2.1',date:'2026年12月31日 4:06 更新',items:['◎コインGETミッション実装','◎タイムチャレンジ実装','◎名刺実装','・ランキングの印実装','・称号調整','・早解き称号の基準変更','・「ふつうに遊ぶ」を「トレーニング」に変更','・背景の拡大表示追加','・ガチャのスキップ追加','・称号の赤い点が消えない不具合を修正'],
+const NOTES=[{id:'v2.2',ver:'Ver.2.2',date:'2026年12月31日 12:19 更新',items:['◎着せ替えのプレビュー実装','・数字ボタンの並べ方の選択追加','・選んだマスの色の選択追加','・入れた数字の色の選択追加','・遊ぶ画面のレイアウト変更','・入れた数字の色を見やすく変更','・タイムチャレンジの家族ランキング実装','・タイムチャレンジの「はじめから」追加'],
+  detail:[['◎着せ替えのプレビュー実装','着せ替えで数字ボタンや罫線をタップすると、遊ぶ画面と同じ見え方で確かめられます。'],
+   ['・数字ボタンの並べ方の選択追加','数字ボタンをタップした画面で、2列・1列、数字の間（ふつう・つめる）、1列のときの罫線の枠を選べます。'],
+   ['・選んだマスの色の選択追加','罫線をタップした画面で、マスを選んだときの色を5色から選べます。盤のマスをさわって試せます。'],
+   ['・入れた数字の色の選択追加','罫線をタップした画面で、自分で入れた数字の色を青か赤から選べます。'],
+   ['・遊ぶ画面のレイアウト変更','数字ボタンを下に、盤を上の空いたところのまん中にしました。マスも大きくなりました。'],
+   ['・入れた数字の色を見やすく変更','自分で入れた数字を、最初からある黒い数字と見分けやすい青にしました。'],
+   ['・タイムチャレンジの家族ランキング実装','タイムチャレンジの記録が家族のランキングに届くようになりました。'],
+   ['・タイムチャレンジの「はじめから」追加','途中の問題をやめて、はじめから挑戦できます。']]},
+ {id:'v2.1',ver:'Ver.2.1',date:'2026年12月31日 4:06 更新',items:['◎コインGETミッション実装','◎タイムチャレンジ実装','◎名刺実装','・ランキングの印実装','・称号調整','・早解き称号の基準変更','・「ふつうに遊ぶ」を「トレーニング」に変更','・背景の拡大表示追加','・ガチャのスキップ追加','・称号の赤い点が消えない不具合を修正'],
   detail:[['◎コインGETミッション実装','ホームの段位の下から開けます。毎日のミッションと、日がわりのミッション2つがあります。達成したらタップしてコインを受け取ってください。問題を解くたびにもらえていたコインは、ミッションに変わりました。'],
    ['◎タイムチャレンジ実装','46マスの問題を解いて、家族の歴代ベスト10を競います。'],
    ['◎名刺実装','今日の家族ランキングで名前をタップすると、その人の名刺が見られます。'],
