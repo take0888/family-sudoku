@@ -391,11 +391,6 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 .pad button.done{opacity:.3}
 /* おためし版だけ：遊びながら配置を切りかえる（どれにするか決まったら、決まったものだけ残す） */
 #topP{position:relative}
-#lyTog{position:absolute;left:50%;transform:translateX(-50%);bottom:-2px;font:inherit;font-size:11px;font-weight:700;color:var(--sub);background:transparent;border:0;padding:0 8px;min-height:18px;line-height:18px;z-index:2}
-#lyBar{position:absolute;left:4px;right:4px;top:calc(100% + 4px);z-index:60;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:center;padding:8px;font-size:13px;color:var(--sub);background:light-dark(rgb(251 247 238/.97),rgb(29 26 22/.97));border-radius:12px;box-shadow:0 4px 16px #0004}
-#lyBar[hidden]{display:none}
-#lyBar button{flex:1;font:inherit;font-size:13px;font-weight:700;padding:6px 2px;border:1.5px solid var(--thin);border-radius:9px;color:var(--sub);background:transparent;min-height:34px}
-#lyBar button:disabled{opacity:.35}#lyBar button.on{background:var(--ai);border-color:var(--ai);color:#fff}
 #game.ly-down.on{display:flex;flex-direction:column;min-height:100dvh;padding-bottom:calc(max(8px,env(safe-area-inset-bottom)) + 3dvh)}
 /* 元に戻す・消す・メモ・ヒントは、横並びで小さめ（数字ボタンより目立たせない） */
 #game.ly-down .tools button{min-height:44px;flex-direction:row;gap:4px;font-size:15px;white-space:nowrap}#game.ly-down .tools svg{width:22px;height:22px}#game.ly-down .tools i{font-size:12px}
@@ -416,7 +411,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
 #msg{min-height:0;text-align:center;font-size:17px;color:var(--shu);margin-top:8px}
 </style>
 <section id="game" class="view">
-  <div class="panel top" id="topP"><button id="gBack">‹ もどる</button><b id="lvName"></b><b id="timer">0:00</b><button id="lyTog" hidden aria-label="おためし：配置の切りかえ">配置▾</button><div id="lyBar" hidden><button data-ly="one">数字1列</button><button data-ly="gap">数字の間つめる</button><button data-ly="frame">数字の枠：なし</button></div></div>
+  <div class="panel top" id="topP"><button id="gBack">‹ もどる</button><b id="lvName"></b><b id="timer">0:00</b></div>
   <div id="board" role="grid" aria-label="数独の盤面"></div>
   <div class="panel bot" id="botP"><div class="tools">
     <button id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>元に戻す</button>
@@ -1992,7 +1987,6 @@ function fitBoard(){
   padGeo={w:$('botP').clientWidth-8,board:size,tight:g.classList.contains('tight2')?2:g.classList.contains('tight')?1:0};try{localStorage.setItem('fs_padGeo',JSON.stringify(padGeo))}catch(e){}
 }
 addEventListener('resize',fitBoard);
-const LY_FR=['なし','そのまま','アップ'];
 /* 数字ボタンを罫線の枠に入れてアップするときの、絵ごとの倍率・ずらし（%）・すき間をうめる色。
    2026-12-31に数字の絵を調べて決めた。新しい数字ボタンを足したら、ここにも足す */
 const NUM_FIT={1:[1.308,1.04,-0.69,'#433323'],2:[1.355,1.04,-1.04,'#f4e1dd'],3:[1.875,0.0,-2.78,'#ece2db'],4:[1.355,1.39,-0.35,'#f3e9e3'],5:[1.442,0.69,-0.69,'#f4e9dd'],6:[1.607,0.0,-0.69,'#deb9a4'],7:[2.5,0.0,13.54,'#b83829'],8:[1.278,0.69,-4.17,'#a06c3f'],9:[1.48,0.35,-0.69,'#506982'],10:[1.607,1.74,0.0,'#3a2f26'],11:[1.52,0.69,0.0,'#c3a47b'],12:[1.786,1.74,0.35,'#515332'],13:[1.705,0.69,-0.69,'#e1e2ca'],14:[1.355,0.69,-1.74,'#8f8a80'],15:[1.339,0.69,-0.69,'#eedad0'],16:[1.48,1.74,0.0,'#4c453a'],17:[1.324,-0.35,-2.43,'#8a8880'],18:[1.48,1.74,0.0,'#4f3b2f'],19:[1.355,0.69,-1.74,'#8e877b'],20:[1.278,-0.35,-1.39,'#eed3b7'],21:[1.48,1.04,-1.39,'#f5cec7'],22:[1.607,0.35,-1.39,'#e7d1c4'],23:[1.461,1.04,-1.74,'#aa6b5c']};
@@ -2001,11 +1995,7 @@ const NUM_FIT_PAPER={7:1,8:1};
 const NUM_W={1:1.0,2:1.0,3:1.0,4:1.0,5:1.0,6:0.958,7:0.965,8:0.688,9:0.972,10:0.972,11:0.965,12:0.889,13:0.868,14:0.972,15:0.958,16:0.972,17:0.972,18:0.972,19:0.972,20:0.972,21:0.972,22:0.965,23:0.965};/* 形を見せる絵（扇子・木札）は、紙の色の上にのせる */
 /* 盤は上の空きのまん中・数字は下・マスは大きく、で固定（ユーザーの希望。2026-12-31） */
 function lyApply(){const g=$('game'),L=padLy();g.classList.add('ly-down','ly-mid','ly-big');g.classList.toggle('ly-one',!!L.one);g.classList.toggle('ly-gap',!L.one&&!!L.gap);
-  g.classList.toggle('ly-f1',false);g.classList.toggle('ly-f2',!!L.one&&!!L.frame);
-  $('lyTog').hidden=true;$('lyBar').querySelectorAll('button').forEach(b=>{const k=b.dataset.ly;b.classList.toggle('on',k==='frame'?!!L.frame:!!L[k]);
-    if(k==='frame'){b.textContent='数字の枠：'+LY_FR[L.frame||0]+(L.one?'':'（1列のとき）')}})}
-$('lyTog').onclick=()=>{$('lyBar').hidden=!$('lyBar').hidden};
-$('lyBar').onclick=e=>{const b=e.target.closest('button[data-ly]');if(!b||b.disabled)return;S.ly=S.ly||{};const k=b.dataset.ly;if(k==='frame')S.ly.frame=((S.ly.frame||0)+1)%3;else S.ly[k]=!S.ly[k];save();lyApply();fitBoard()};
+  g.classList.toggle('ly-f1',false);g.classList.toggle('ly-f2',!!L.one&&!!L.frame);}
 async function openGame(){lyApply();
   if(!S.cur.bg)S.cur.bg=pickBg(0);
   if(!numOk(S.skin.num))S.skin.num=0;if(!gridOk(S.skin.grid))S.skin.grid=0;
@@ -2390,7 +2380,6 @@ function zoomStamp(k){
   setTimeout(suppon,250)}
 /* 真ん中を通るときの「カチッ」 */
 function kachi(){
-  dbg('カチッ ac='+(ac?ac.state:'なし')+' se='+S.snd.se);
   if(!S.snd.se||!ac)return;
   try{const t=ac.currentTime,len=.025,buf=ac.createBuffer(1,Math.floor(ac.sampleRate*len),ac.sampleRate),dd=buf.getChannelData(0);
     for(let i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/dd.length,4);
@@ -2437,19 +2426,17 @@ let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.ad
 /* ---- 音 ---- */
 let ac=null,bgm=null,master=null,kgOn=false;
 /* おためし版だけ：音の状態を画面の下に出す（iPhoneで音が鳴らない原因さがし用。原因がわかったら消す） */
-function dbg(m){return;/* 原因がわかった（iPhoneの音が止まったまま）ので表示しない */if(!TEST)return;let b=document.getElementById('dbgAu');if(!b){b=document.createElement('div');b.id='dbgAu';b.style.cssText='position:fixed;left:4px;right:4px;bottom:4px;z-index:99999;background:#000c;color:#fff;font:12px/1.35 monospace;padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre-wrap;max-height:40vh;overflow:hidden';document.body.appendChild(b);dbg.l=[]}
-  const t=new Date();dbg.l.push(t.getMinutes()+':'+String(t.getSeconds()).padStart(2,'0')+' '+m);if(dbg.l.length>14)dbg.l.shift();b.textContent=dbg.l.join('\n')}
 function audioStart(){
   /* iPhoneは「音を消す」スイッチが入っていると Web Audio の効果音が鳴らないので、音楽と同じ扱いにする */
   try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
-  try{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(A){ac=new A();dbg('音の準備 ac作成 '+ac.state);try{ac.addEventListener('statechange',()=>dbg('ac状態 → '+ac.state))}catch(e){}const c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=6;master=ac.createGain();master.gain.value=2.5;master.connect(c).connect(ac.destination)}}if(ac&&ac.state==='suspended')ac.resume()}catch(e){}
+  try{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(A){ac=new A();const c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=6;master=ac.createGain();master.gain.value=2.5;master.connect(c).connect(ac.destination)}}if(ac&&ac.state==='suspended')ac.resume()}catch(e){}
   bgmUpdate();
 }
 function bgmUpdate(){
   try{
     if(S.snd.bgm&&!document.hidden&&!kgOn){
       if(!bgm){bgm=new Audio('bgm.mp3');bgm.loop=true;bgm.volume=.22}
-      if(bgm.paused)bgm.play().then(()=>dbg('通常BGM 再生')).catch(e=>dbg('通常BGM 失敗 '+(e&&e.name)));
+      if(bgm.paused)bgm.play().catch(()=>{});
     }else if(bgm&&!bgm.paused)bgm.pause();
   }catch(e){}
 }
@@ -2827,14 +2814,14 @@ let kgAud=null,kgPlaying=false,kgBuf=null,kgSrc=null,kgLoad=null;
 /* iPhone・iPad は audio の volume が効かない（値を入れても無視される）ので、ふだんの音楽は元の大きさで鳴っている。それに合わせる */
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const volWorks=!isIOS&&(()=>{try{const a=new Audio();a.volume=.5;return a.volume===.5}catch(e){return true}})();
-function kgMusic(on){kgPlaying=on;dbg('ガチャBGM '+(on?'開始':'停止')+' ac='+(ac?ac.state:'なし')+' bgm設定='+S.snd.bgm+' 読込済='+!!kgBuf);
+function kgMusic(on){kgPlaying=on;
   if(!on){if(kgSrc){try{kgSrc.stop()}catch(e){}kgSrc=null}if(kgAud)kgAud.pause();return}
   if(!S.snd.bgm)return;
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   if(!ac)audioStart();else if(ac.state==='suspended')ac.resume();
   if(!ac){if(!kgAud){kgAud=new Audio('gacha/bgm_gacha.mp3');kgAud.loop=true;kgAud.volume=.22}kgAud.play().catch(()=>{});return}
-  const go=()=>{if(!kgPlaying||kgSrc||!kgBuf)return;const src=ac.createBufferSource(),g=ac.createGain();src.buffer=kgBuf;src.loop=true;g.gain.value=volWorks?.22:1;src.connect(g).connect(ac.destination);src.start();kgSrc=src;dbg('ガチャBGM 再生した ac='+ac.state)};
-  if(kgBuf)go();else if(!kgLoad)kgLoad=fetch('gacha/bgm_gacha.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>ac.decodeAudioData(b,ok,ng))).then(buf=>{kgBuf=buf;dbg('ガチャBGM 読み込みOK');go()}).catch(e=>{kgLoad=null;dbg('ガチャBGM 読み込み失敗 '+e)})}
+  const go=()=>{if(!kgPlaying||kgSrc||!kgBuf)return;const src=ac.createBufferSource(),g=ac.createGain();src.buffer=kgBuf;src.loop=true;g.gain.value=volWorks?.22:1;src.connect(g).connect(ac.destination);src.start();kgSrc=src};
+  if(kgBuf)go();else if(!kgLoad)kgLoad=fetch('gacha/bgm_gacha.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>ac.decodeAudioData(b,ok,ng))).then(buf=>{kgBuf=buf;go()}).catch(()=>{kgLoad=null})}
 const RORD={N:0,R:1,U:2};
 function kgPull(n){n=KG_FREE?n:Math.min(n,S.kg.t||0);if(n<1)n=1;const items=[];let best='N';
   for(let i=0;i<n;i++){
