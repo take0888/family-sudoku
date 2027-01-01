@@ -1890,7 +1890,7 @@ const nwSet=k=>new Set(NEWMARK&&S.seen?NW[k]().map(String):[]);
 
 /* ---- コインGETミッション（ユーザーの希望。数や条件を変えるときは要確認）
    数・枚数はこの表だけを書きかえれば変わる。n＝達成に必要な回数、coin＝もらえる枚数。
-   fix：毎日かならず出るもの。rnd：毎日この中からRND_N個を一人ずつ別に選んで出す */
+   fix：毎日かならず出るもの。rnd：毎日この中からRND_N個を一人ずつ別に選んで出す。w＝出やすさ（大きいほど出やすい、0は出ない） */
 const MS={
   fix:[
     /* ログインボーナス：開くだけで達成（ユーザーの希望） */
@@ -1901,12 +1901,12 @@ const MS={
     {id:'x3',name:n=>'たつじんを'+n+'問解く',n:3,coin:12,f:t=>t.by.x},
     {id:'ta3',name:n=>'今日のタイムアタックを'+n+'問クリア',n:3,coin:3,f:t=>t.ta}],
   rnd:[
-    {id:'nh1',name:n=>'ヒントなしで'+n+'問解く',n:1,coin:1,f:t=>t.noHint},
-    {id:'pt90',name:n=>'ぴったり率'+MS.PT+'%以上でハンコを押す'+(n>1?'（'+n+'回）':''),n:1,coin:1,f:t=>t.pt90},
-    {id:'ch1',name:n=>'タイムチャレンジに'+n+'回挑戦する',n:1,coin:1,f:t=>t.ch},
-    {id:'lv2',name:n=>n+'つの難易度を解く',n:2,coin:1,f:t=>t.lvN},
-    {id:'x1',name:n=>'たつじんを'+n+'問解く',n:1,coin:1,f:t=>t.by.x},
-    {id:'g1',name:n=>'ガチャを'+n+'回引く',n:1,coin:1,f:t=>t.gacha}],
+    {id:'nh1',name:n=>'ヒントなしで'+n+'問解く',n:1,coin:1,w:1,f:t=>t.noHint},
+    {id:'pt90',name:n=>'ぴったり率'+MS.PT+'%以上でハンコを押す'+(n>1?'（'+n+'回）':''),n:1,coin:1,w:1,f:t=>t.pt90},
+    {id:'ch1',name:n=>'タイムチャレンジに'+n+'回挑戦する',n:1,coin:1,w:1,f:t=>t.ch},
+    {id:'lv2',name:n=>n+'つの難易度を解く',n:2,coin:1,w:1,f:t=>t.lvN},
+    {id:'x1',name:n=>'たつじんを'+n+'問解く',n:1,coin:1,w:1,f:t=>t.by.x},
+    {id:'g1',name:n=>'ガチャを'+n+'回引く',n:1,coin:1,w:1,f:t=>t.gacha}],
   RND_N:2,PT:90};
 const ptRate=a=>Math.floor(Math.max(0,(1-Math.abs(a)/120)*100)*10)/10;
 function msStat(){const d=today(),hs=S.hist.filter(h=>h.d===d),by={e:0,n:0,h:0,x:0};
@@ -1919,9 +1919,10 @@ function msStat(){const d=today(),hs=S.hist.filter(h=>h.d===d),by={e:0,n:0,h:0,x
     ch:chDayN('n'),
     gacha:((S.kg&&S.kg.log)||[]).filter(x=>dOf(x.at)===d).length}}
 function msToday(){const d=today();
-  if(!S.ms||S.ms.d!==d){const R0=seeded('ms:'+(S.pid||S.msSeed||(S.msSeed=String(Math.random()).slice(2)))+':'+d),pool=MS.rnd.map(m=>m.id);
-    for(let i=pool.length-1;i>0;i--){const j=Math.floor(R0()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
-    S.ms={d,rnd:pool.slice(0,MS.RND_N),got:{}};save()}
+  if(!S.ms||S.ms.d!==d){const R0=seeded('ms:'+(S.pid||S.msSeed||(S.msSeed=String(Math.random()).slice(2)))+':'+d),pool=MS.rnd.filter(m=>m.w>0),pick=[];
+    /* 出やすさの重みで、1つずつ選ぶ（同じものは2回出さない） */
+    while(pick.length<MS.RND_N&&pool.length){const sum=pool.reduce((a,m)=>a+m.w,0);let r=R0()*sum,k=0;while(k<pool.length-1&&(r-=pool[k].w)>=0)k++;pick.push(pool.splice(k,1)[0].id)}
+    S.ms={d,rnd:pick,got:{}};save()}
   const t=msStat(),mk=m=>({...m,name:typeof m.name==='function'?m.name(m.n):m.name,cur:Math.min(m.n,m.f(t)||0),got:!!S.ms.got[m.id]});
   return{fix:MS.fix.map(mk),rnd:S.ms.rnd.map(id=>MS.rnd.find(m=>m.id===id)).filter(Boolean).map(mk)}}
 const msAll=()=>{const m=msToday();return m.fix.concat(m.rnd)};
