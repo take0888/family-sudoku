@@ -1896,18 +1896,25 @@ const MS={
     /* ログインボーナス：開くだけで達成（ユーザーの希望） */
     {id:'lg1',name:()=>'ログインする',n:1,coin:1,f:()=>1},
     {id:'e3',name:n=>'やさしいを'+n+'問解く',n:3,coin:3,f:t=>t.by.e},
-    {id:'n3',name:n=>'ふつうを'+n+'問解く',n:3,coin:6,f:t=>t.by.n},
-    {id:'h3',name:n=>'むずかしいを'+n+'問解く',n:3,coin:9,f:t=>t.by.h},
-    {id:'x3',name:n=>'たつじんを'+n+'問解く',n:3,coin:12,f:t=>t.by.x},
+    {id:'n3',name:n=>'ふつうを'+n+'問解く',n:2,coin:4,f:t=>t.by.n},
+    {id:'h3',name:n=>'むずかしいを'+n+'問解く',n:1,coin:3,f:t=>t.by.h},
+    {id:'x3',name:n=>'たつじんを'+n+'問解く',n:1,coin:5,f:t=>t.by.x},
     {id:'ta3',name:n=>'今日のタイムアタックを'+n+'問クリア',n:3,coin:3,f:t=>t.ta}],
   rnd:[
-    {id:'nh1',name:n=>'ヒントなしで'+n+'問解く',n:1,coin:1,w:1,f:t=>t.noHint},
-    {id:'pt90',name:n=>'ぴったり率'+MS.PT+'%以上でハンコを押す'+(n>1?'（'+n+'回）':''),n:1,coin:1,w:1,f:t=>t.pt90},
-    {id:'ch1',name:n=>'タイムチャレンジに'+n+'回挑戦する',n:1,coin:1,w:1,f:t=>t.ch},
-    {id:'lv2',name:n=>n+'つの難易度を解く',n:2,coin:1,w:1,f:t=>t.lvN},
-    {id:'x1',name:n=>'たつじんを'+n+'問解く',n:1,coin:1,w:1,f:t=>t.by.x},
-    {id:'g1',name:n=>'ガチャを'+n+'回引く',n:1,coin:1,w:1,f:t=>t.gacha}],
-  RND_N:2,PT:90};
+    {id:'nh1',name:n=>'ヒントなしで'+n+'問解く',n:1,coin:1,w:3,f:t=>t.noHint},
+    {id:'pt90',name:n=>'ぴったり率'+MS.PT+'%以上でハンコを押す'+(n>1?'（'+n+'回）':''),n:1,coin:1,w:3,f:t=>t.pt90},
+    {id:'ch1',name:n=>'タイムチャレンジに'+n+'回挑戦する',n:1,coin:1,w:3,f:t=>t.ch},
+    {id:'lv2',name:n=>n+'つの難易度を解く',n:2,coin:1,w:2,f:t=>t.lvN},
+    {id:'x1',name:n=>'たつじんを'+n+'問解く',n:1,coin:2,w:1,f:t=>t.by.x},
+    {id:'g1',name:n=>'ガチャを'+n+'回引く',n:1,coin:1,w:3,f:t=>t.gacha},
+    /* 2027-01-02 ユーザーが足したもの */
+    {id:'cd1',name:()=>'自分以外の名刺(プロフィール)を見る',n:1,coin:1,w:2,f:t=>t.card},
+    {id:'sk1',name:()=>'着せ替えをする',n:1,coin:1,w:2,f:t=>t.skin},
+    {id:'tr1',name:n=>'トレーニングを'+n+'回する',n:1,coin:1,w:2,f:t=>t.train}],
+  RND_N:3,PT:90};
+/* 名刺を見た回数・着せ替えた回数（その日の分） */
+function msDayAdd(k){const d=today();if(!S.msDay||S.msDay.d!==d)S.msDay={d};S.msDay[k]=(S.msDay[k]||0)+1;save();if(GACHA)renderMsBar()}
+const msDayN=k=>S.msDay&&S.msDay.d===today()?S.msDay[k]||0:0;
 const ptRate=a=>Math.floor(Math.max(0,(1-Math.abs(a)/120)*100)*10)/10;
 function msStat(){const d=today(),hs=S.hist.filter(h=>h.d===d),by={e:0,n:0,h:0,x:0};
   for(const h of hs)if(by[h.lv]!==undefined)by[h.lv]++;
@@ -1917,7 +1924,8 @@ function msStat(){const d=today(),hs=S.hist.filter(h=>h.d===d),by={e:0,n:0,h:0,x
     noHint:hs.filter(h=>h.hn===0).length+chDayN('nh'),
     pt90:hs.filter(h=>(h.angs||[]).some(a=>ptRate(a)>=MS.PT)).length,
     ch:chDayN('n'),
-    gacha:((S.kg&&S.kg.log)||[]).filter(x=>dOf(x.at)===d).length}}
+    gacha:((S.kg&&S.kg.log)||[]).filter(x=>dOf(x.at)===d).length,
+    card:msDayN('card'),skin:msDayN('skin'),train:hs.filter(h=>!h.daily).length}}
 function msToday(){const d=today();
   if(!S.ms||S.ms.d!==d){const R0=seeded('ms:'+(S.pid||S.msSeed||(S.msSeed=String(Math.random()).slice(2)))+':'+d),pool=MS.rnd.filter(m=>m.w>0),pick=[];
     /* 出やすさの重みで、1つずつ選ぶ（同じものは2回出さない） */
@@ -1932,7 +1940,7 @@ function renderMsBar(){if(!GACHA)return;const a=msAll(),done=a.filter(m=>m.got).
 function renderMs(){const m=msToday();
   const row=x=>`<div class="ms${x.got?' got':''}"><div class="mt"><b>${x.name}</b><div class="mq"><i class="bar"><i style="width:${Math.round(x.cur/x.n*100)}%"></i></i><span>${x.cur} / ${x.n}</span></div></div>`+
     (x.got?`<div class="mr">受け取りずみ</div>`:x.cur>=x.n?`<button class="mGet" data-ms="${x.id}"><span><i class="coinI"></i> ＋${x.coin}</span><small>タップ</small></button>`:`<div class="mr"><i class="coinI"></i> ${x.coin}枚</div>`)+`</div>`;
-  $('msList').innerHTML=`<div class="sec"><h2>毎日のミッション</h2>${m.fix.map(row).join('')}</div><div class="sec"><h2>今日のミッション<small>日がわりで2つ</small></h2>${m.rnd.map(row).join('')}</div>`}
+  $('msList').innerHTML=`<div class="sec"><h2>毎日のミッション</h2>${m.fix.map(row).join('')}</div><div class="sec"><h2>今日のミッション<small>日がわりで${m.rnd.length}つ</small></h2>${m.rnd.map(row).join('')}</div>`}
 $('msList').onclick=e=>{const b=e.target.closest('button[data-ms]');if(!b)return;const id=b.dataset.ms,x=msAll().find(m=>m.id===id);if(!x||x.got||x.cur<x.n)return;
   S.ms.got[id]=1;S.kg.t=(S.kg.t||0)+x.coin;save();coinSE(x.coin>=3);renderMs();toast('コイン ＋'+x.coin+'枚（いま '+S.kg.t+'枚）')};
 /* 解いたときのお知らせ用：その1問で新しく達成したミッション */
@@ -2570,7 +2578,7 @@ $('profEdit').onclick=()=>openProf(true);
 $('optNum').onclick=e=>{const b=e.target.closest('[data-num]');if(!b)return;const n=+b.dataset.num;
   if(GACHA){if(!numOk(n)){$('lockNote').textContent='🔒 まだ持っていません。ガチャで当たると使えます';return}skPreview('n',n);return}
   if(!numOk(n)){$('lockNote').textContent=GACHA?'🔒 ガチャで当たると使えます':'🔒 「'+awName(UNLOCK_NUM[n])+'」でつかえるようになります';return}
-  $('lockNote').textContent='';if(NEWMARK&&S.seen&&n)S.seen.kg.push(kgId('n',n));S.skin.num=n;save();renderSkin();preloadAll();toast('変更しました')};
+  $('lockNote').textContent='';if(NEWMARK&&S.seen&&n)S.seen.kg.push(kgId('n',n));if(S.skin.num!==n)msDayAdd('skin');S.skin.num=n;save();renderSkin();preloadAll();toast('変更しました')};
 
 /* 着せ替え（ガチャ版）：タップすると大きく見せて、着せ替えるか選んでもらう。見たら赤丸は消す */
 const plainSvg=c=>{const th=c||'#3a312a',tn=c?c+'88':'#c9bca5';let l='';for(let i=1;i<9;i++){const x=(4+i*92/9).toFixed(2),w=i%3?.35:1;
@@ -2585,7 +2593,7 @@ function skPreview(t,n){const ok=t==='n'?numOk(n):gridOk(n),id=n?kgId(t,n):'',rk
   const on=t==='n'?S.skin.num===n:S.skin.grid===n,c=n?(S.kg.own[id]||0):0;
   $('spN').textContent=!ok?'🔒 ガチャで当たると使えます':on?'いま使っています':c>1?`${c}こ持っています`:'';
   $('spYes').hidden=!ok||on;
-  $('spYes').onclick=()=>{if(t==='n')S.skin.num=n;else S.skin.grid=n;save();$('skPrev').classList.remove('on');renderSkin();preloadAll();toast('着せ替えました')};
+  $('spYes').onclick=()=>{if((t==='n'?S.skin.num:S.skin.grid)!==n)msDayAdd('skin');if(t==='n')S.skin.num=n;else S.skin.grid=n;save();$('skPrev').classList.remove('on');renderSkin();preloadAll();toast('着せ替えました')};
   spLyRender(t==='n'&&ok?n:null);spGrRender(t==='g'?n:null);
   $('skPrev').classList.add('on')}
 $('spNo').onclick=()=>$('skPrev').classList.remove('on');
@@ -2628,7 +2636,7 @@ $('optBgm').onclick=$('optSe').onclick=e=>{const b=e.target.closest('[data-k]');
 $('optGrid').onclick=e=>{const b=e.target.closest('[data-grid]');if(!b)return;const n=+b.dataset.grid;
   if(GACHA){if(!gridOk(n)){$('lockNote').textContent='🔒 まだ持っていません。ガチャで当たると使えます';return}skPreview('g',n);return}
   if(!gridOk(n)){$('lockNote').textContent=GACHA?'🔒 ガチャで当たると使えます':'🔒 「'+awName(UNLOCK_GRID[n])+'」でつかえるようになります';return}
-  $('lockNote').textContent='';if(NEWMARK&&S.seen&&n)S.seen.kg.push(kgId('g',n));S.skin.grid=n;save();renderSkin();preloadAll();toast('変更しました')};
+  $('lockNote').textContent='';if(NEWMARK&&S.seen&&n)S.seen.kg.push(kgId('g',n));if(S.skin.grid!==n)msDayAdd('skin');S.skin.grid=n;save();renderSkin();preloadAll();toast('変更しました')};
 
 $('gBack').onclick=()=>show('home');
 $('board').onclick=e=>{const c=e.target.closest('.c');if(!c)return;sel=+c.dataset.i;se('sel');renderBoard()};
@@ -2793,7 +2801,7 @@ async function rkLoad(){
       const a=document.createElement('div');a.className='no';a.textContent=p.avg!==null?no+'位':'未完';
       const b=document.createElement('div');b.className='nm';b.innerHTML=rkNameHtml(p);
       const cd=canCard&&(p.pid===RS.pid&&!rkDemo?Object.assign(myCard(),{first:(cards[p.pid]||{}).first||0}):cards[p.pid]);
-      if(cd){b.classList.add('cdLink');b.setAttribute('role','button');b.onclick=()=>showCard(cd)}
+      if(cd){b.classList.add('cdLink');b.setAttribute('role','button');b.onclick=()=>{if(p.pid!==RS.pid&&!rkDemo)msDayAdd('card');showCard(cd)}}
       const c=document.createElement('div');c.className='av';c.textContent=p.avg!==null?'平均 '+fmt(p.avg):p.c+'/3問';
       const t=document.createElement('div');t.className='ts';t.textContent=[1,2,3].map(n=>n+'問目 '+(p.t[n]!==undefined?fmt(p.t[n]):'—')).join('　');
       row.append(a,b,c,t);$('rkList').append(row)}
@@ -3128,7 +3136,7 @@ retry10.addEventListener('click',()=>{const m=kgMax();if(m<2)return;kgN=m;reset(
 root.querySelector('.kgMulti').onclick=e=>{const b=e.target.closest('.kgT');if(b)skPreview(b.dataset.t,+b.dataset.n)};
 function close(){if(phase==='opening'||phase==='video')return;reset();kgMusic(false);ov.hidden=true;kgOn=false;bgmUpdate();renderSkin();renderHome()}
 $('kgClose').onclick=close;root.querySelector('.kgBack').onclick=close;
-root.querySelector('.kgUse').onclick=()=>{const it=prize&&prize.it;if(!it)return;if(it.t==='n')S.skin.num=it.n;else S.skin.grid=it.n;save();preloadAll();showPrize();toast('変更しました')};
+root.querySelector('.kgUse').onclick=()=>{const it=prize&&prize.it;if(!it)return;if((it.t==='n'?S.skin.num:S.skin.grid)!==it.n)msDayAdd('skin');if(it.t==='n')S.skin.num=it.n;else S.skin.grid=it.n;save();preloadAll();showPrize();toast('変更しました')};
 kgOpen=(n)=>{if(!kgCan())return;kgN=n||1;kgMusic(true);wakeAudio();loadTraceAudio();
   if(!art.getAttribute('src'))art.src=art.dataset.src;
   for(const v of Object.values(videos))if(!v.getAttribute('src')){v.src=v.dataset.src;v.load()}
