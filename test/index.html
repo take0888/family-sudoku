@@ -549,7 +549,7 @@ body.bgon::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--
   </div>
   <div class="sec" id="kidSec" hidden>
     <h2>こどもモード</h2>
-    <div class="lab">こどもが遊ぶときにオンにします。最初から入っている数字が増え、ヒントが3回使えます（大人は1回）</div><div class="opts sw" id="optKid"></div><div id="kidNSec" hidden><div class="lab">（おためし版だけ）こどもモードで増やす数：やさしい〜たつじん・今日のタイムアタック</div><div class="opts sw" id="optKidN"></div></div>
+    <div class="lab">こどもが遊ぶときにオンにします。最初から入っている数字が増え、ヒントが3回使えます（大人は1回）</div><div class="opts sw" id="optKid"></div>
   </div>
   <div class="sec">
     <h2>音</h2>
@@ -1626,8 +1626,8 @@ body.newmenu #home .menu .btn {font-size:17px;min-height:48px;padding:8px 4px}
 {
 const CHALLENGE_BLANKS=46;
 /* こどもモードで、最初から入っている数字を増やす数（ユーザーの希望なので変えるときは要確認）。
-   タイムチャレンジは3つ固定。ほかの遊び方は今は3つ。おためし版だけ、3と5を切りかえて試せる */
-const KID_CH=3,kidAdd=()=>TEST&&S.kidN===5?5:3;
+   タイムチャレンジは3つ固定。ほかの遊び方（やさしい〜たつじん・今日のタイムアタック）は、問題ごとに4か5をランダム */
+const KID_CH=3,kidAdd=()=>4+Math.floor(Math.random()*2);
 const chBlankN=()=>CHALLENGE_BLANKS-(S.kid?KID_CH:0),chBlanksOk=b=>b===CHALLENGE_BLANKS||b===CHALLENGE_BLANKS-KID_CH;
 const LV=[
  {k:'e',name:'やさしい',givens:48,dots:1},
@@ -1865,7 +1865,6 @@ function renderSnd(){
   const sw=(k)=>['オン','オフ'].map((t,n)=>`<button data-k="${k}" data-v="${n?0:1}" class="${(S.snd[k]?0:1)===n?'on':''}">${t}</button>`).join('');
   $('optBgm').innerHTML=sw('bgm');$('optSe').innerHTML=sw('se');
   $('optKid').innerHTML=['オン','オフ'].map((t,n)=>`<button data-v="${n?0:1}" class="${(S.kid?0:1)===n?'on':''}">${t}</button>`).join('');
-  $('kidNSec').hidden=!TEST;$('optKidN').innerHTML=[3,5].map(n=>`<button data-v="${n}" class="${kidAdd()===n?'on':''}">${n}つ</button>`).join('');
 }
 const numOk=n=>!n||S.test||(GACHA?kgHas('n',n):!!S.awards[UNLOCK_NUM[n]]),gridOk=n=>!n||S.test||(GACHA?kgHas('g',n):!!S.awards[UNLOCK_GRID[n]]);
 const awName=id=>(AWID[id]||{}).desc||'';
@@ -2530,7 +2529,7 @@ function se2(kind){
 }
 addEventListener('pointerdown',audioStart,{capture:true});
 /* メニューなどのボタンを押したときのタップ音（おためし版）。ゲーム中の盤とボタン、ガチャの魔法陣、もともと音が鳴るボタンは除く */
-if(NEW)addEventListener('click',e=>{if(e.target.closest('#game,#kgOv .torii-touch,#optCal,#optKid,#optKidN,#optBgm,#optSe'))return;
+if(NEW)addEventListener('click',e=>{if(e.target.closest('#game,#kgOv .torii-touch,#optCal,#optKid,#optBgm,#optSe'))return;
   const b=e.target.closest('button,.lv,summary,a.btn');if(b&&!b.disabled)se('btn')},{capture:true});
 document.addEventListener('visibilitychange',bgmUpdate);
 
@@ -2623,7 +2622,6 @@ function pvPaint(pb){const cells=pb.querySelectorAll('.c'),sv=+PV_SOL[pvSel]&&(P
 $('spGr').onclick=e=>{const cc=e.target.closest('.pvBoard .c');if(cc){pvSel=+cc.dataset.i;pvPaint(cc.parentElement);return}const y=e.target.closest('button[data-y]');if(y){S.youCol=+y.dataset.y;save();se('btn');spGrRender(+$('spGr').dataset.n);return}const b=e.target.closest('button[data-c]');if(!b)return;S.selCol=+b.dataset.c;save();se('btn');spGrRender(+$('spGr').dataset.n)};
 $('spLy').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;S.padLy=padLy();S.padLy[b.dataset.k]=+b.dataset.v;save();se('btn');spLyRender(+$('spLy').dataset.sk)};
 $('skPrev').onclick=e=>{if(e.target.id==='skPrev')$('skPrev').classList.remove('on')};
-$('optKidN').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.kidN=+b.dataset.v;save();renderSnd();se('btn');toast('変更しました。次の新しい問題から変わります')};
 $('optKid').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.kid=b.dataset.v==='1';save();renderSnd();se('btn');toast('変更しました')};
 $('optBgm').onclick=$('optSe').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.snd[b.dataset.k]=b.dataset.v==='1';save();renderSnd();bgmUpdate();se('btn');toast('変更しました')};
 $('optGrid').onclick=e=>{const b=e.target.closest('[data-grid]');if(!b)return;const n=+b.dataset.grid;
