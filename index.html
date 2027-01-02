@@ -2869,7 +2869,7 @@ $('iconCopy').onclick=async()=>{const t=NEW_URL;try{await navigator.clipboard.wr
 $('iconAdd').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;renderIcon()};
 
 /* 自動で最新にする：開いたときと、アプリに戻ってきたときに、新しい版があれば読み直す */
-const VER='20270102220254';
+const VER='20270102221424';
 async function checkVer(){if(!onNew||TEST)return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==VER&&new URLSearchParams(location.search).get('v')!==v){save();location.replace(location.pathname+'?v='+encodeURIComponent(v))}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('game').classList.contains('on')){checkVer();checkYday()}});
@@ -3354,7 +3354,12 @@ if(TEST){$('testSec').hidden=false;
  document.querySelectorAll('[data-v6test]').forEach(b=>b.onclick=()=>runTest(b.dataset.v6test));
 }
 /* お知らせ：新しいお知らせは、その日はじめて開いたときに1回だけ出す。あとはホームの下の「お知らせ」でいつでも見られる */
-const NOTES=[{id:'v2.3',ver:'Ver.2.3',date:'2027年1月1日 05:47 更新',items:['・ガチャの素材追加','・レア度追加'],
+const NOTES=[{id:'v2.4',ver:'Ver.2.4',date:'2027年1月2日 22:02 更新',items:['◎タイムチャレンジの称号追加','◎コインGETミッション調整','・遊ぶ画面のレイアウト変更','・罫線のずれを修正'],
+  detail:[['◎タイムチャレンジの称号追加','タイムチャレンジに挑戦した回数で、称号とコインがもらえます。これまでに挑戦した分の称号も入っています。'],
+   ['◎コインGETミッション調整','日がわりのミッションが1日3つになりました。新しいミッションも増えました。'],
+   ['・遊ぶ画面のレイアウト変更','「元に戻す」などのボタンと数字ボタンを、盤の下のあいたところのまん中に置きました。その上の短い線を長押しすると、上下に動かせます。動かした場所は、次の問題でもそのままです。'],
+   ['・罫線のずれを修正','一部の罫線で、線とマスの位置がずれていたのを直しました。']]},
+  {id:'v2.3',ver:'Ver.2.3',date:'2027年1月1日 05:47 更新',items:['・ガチャの素材追加','・レア度追加'],
   detail:[['・ガチャの素材追加','罫線と数字ボタンがたくさん増えました。'],['・レア度追加','新しく「スーパーレア」ができました。']]},
   {id:'v2.2',ver:'Ver.2.2',date:'2026年12月31日 12:19 更新',items:['◎着せ替えのプレビュー実装','・数字ボタンの並べ方の選択追加','・選んだマスの色の選択追加','・入れた数字の色の選択追加','・遊ぶ画面のレイアウト変更','・入れた数字の色を見やすく変更','・タイムチャレンジの家族ランキング実装','・タイムチャレンジの「はじめから」追加'],
   detail:[['◎着せ替えのプレビュー実装','着せ替えで数字ボタンや罫線をタップすると、遊ぶ画面と同じ見え方で確かめられます。'],
